@@ -62,5 +62,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // Skip static files and API routes (webhooks and hooks authenticate themselves).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|fonts/|api/).*)"],
+  // Static files (fonts, logos, icons, social images) skip the session check.
+  matcher: ["/((?!_next/static|_next/image|fonts/|brand/|api/|.*\\.(?:ico|png|svg|webmanifest|txt|xml)$).*)"],
 }

@@ -91,3 +91,9 @@ They set up two-step sign-in the next time they log in.
 - Who recorded a check, approved a service or reviewed a document is stamped by the database from the signed-in coordinator, not taken from the form. Every move goes in `caregiver_status_events` and the audit log.
 - What referees say goes in the reference check's notes, which only staff can read. Caregivers can add and remove references but cannot change one, or remove one a coordinator has called.
 - Check results store the verification provider's pass/fail reference only, never a full ID or NIN number.
+
+## Home page and brand
+
+- `/` is the public home page: services and prices, how booking works, safety, booking from abroad, working as a caregiver, questions and the footer. Header links go to sections of the page until each gets its own page in build step 12.
+- Every price, fee, percentage, minimum and cancellation rule on the page is read from the `services`, `packages` and `settings` tables (`src/lib/public/rates.ts`). The page is cached and rebuilt in the background at most every 10 minutes, so a change in the database shows within 10 minutes. If the database can't be reached, the page leaves prices out rather than show old ones.
+- Logo files and usage are in `public/brand/README.md`. Favicons, the app icon and the social preview image are in `src/app`.

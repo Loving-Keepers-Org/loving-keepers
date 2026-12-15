@@ -1,0 +1,77 @@
+import "server-only"
+import { createPublicClient } from "@/lib/supabase/public"
+
+export type CancellationRule = { min_hours_before: number; caregiver_share_bps: number }
+
+export type PublicRates = {
+  services: { code: string; name: string; description: string; hourlyRateKobo: number; minHours: number; needsReview: boolean; transportAtCost: boolean }[]
+  packages: { code: string; name: string; kind: string; priceKobo: number; commissionBps: number; specialNeedsUplift: boolean; needsReview: boolean }[]
+  areas: string[]
+  familyFeeBps: { local: number; international: number }
+  commissionBps: { hourly: number; shift: number; weekly: number; monthly: number }
+  careAssessmentFeeKobo: number
+  specialNeedsUpliftBps: number
+  minHours: number
+  minLeadTimeHours: number
+  familyCancellation: CancellationRule[]
+  paymentMode: string
+}
+
+/**
+ * The live rate card for the public site, read from the services, packages and settings tables so
+ * a change in admin shows on the site. Returns null if the database can't be reached; pages then
+ * leave prices out rather than show wrong ones.
+ */
+export async function getPublicRates(): Promise<PublicRates | null> {
+  const supabase = createPublicClient()
+  if (!supabase) return null
+  try {
+    const [services, packages, settings, areas] = await Promise.all([
+      supabase.from("services").select("*").eq("active", true).order("sort_order"),
+      supabase.from("packages").select("*").eq("active", true).order("sort_order"),
+      supabase.from("settings").select("key, value").eq("is_public", true),
+      supabase.from("service_areas").select("name").eq("active", true).order("name"),
+    ])
+    if (services.error || packages.error || settings.error || areas.error) return null
+    const s = Object.fromEntries((settings.data ?? []).map((r) => [r.key, r.value])) as Record<string, unknown>
+    const need = ["family_fee_bps", "commission_bps", "care_assessment_fee_kobo", "special_needs_package_uplift_bps", "min_hours", "min_lead_time_hours", "cancellation_rules", "payment_mode"]
+    if (need.some((k) => s[k] === undefined)) return null
+
+    return {
+      services: services.data.map((r) => ({
+        code: r.code,
+        name: r.name,
+        description: r.description,
+        hourlyRateKobo: Number(r.hourly_rate_kobo),
+        minHours: Number(r.min_hours),
+        needsReview: r.needs_review,
+        transportAtCost: r.transport_at_cost,
+      })),
+      packages: packages.data.map((r) => ({
+        code: r.code,
+        name: r.name,
+        kind: r.kind,
+        priceKobo: Number(r.price_kobo),
+        commissionBps: r.commission_bps,
+        specialNeedsUplift: r.special_needs_uplift,
+        needsReview: r.needs_review,
+      })),
+      areas: areas.data.map((a) => a.name),
+      familyFeeBps: s.family_fee_bps as PublicRates["familyFeeBps"],
+      commissionBps: s.commission_bps as PublicRates["commissionBps"],
+      careAssessmentFeeKobo: Number(s.care_assessment_fee_kobo),
+      specialNeedsUpliftBps: Number(s.special_needs_package_uplift_bps),
+      minHours: Number(s.min_hours),
+      minLeadTimeHours: Number(s.min_lead_time_hours),
+      familyCancellation: ((s.cancellation_rules as { family?: CancellationRule[] }).family ?? []).toSorted(
+        (a, b) => b.min_hours_before - a.min_hours_before,
+      ),
+      paymentMode: String(s.payment_mode),
+    }
+  } catch {
+    return null
+  }
+}
+
+/** 2000 basis points → "20%". */
+export const percent = (bps: number) => `${(bps / 100).toLocaleString("en-NG", { maximumFractionDigits: 2 })}%`
