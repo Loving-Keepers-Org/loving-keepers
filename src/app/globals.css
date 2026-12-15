@@ -59,17 +59,19 @@
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 
-/* Loving Keepers design tokens (PRD "Brand"). Components use these, never raw hex. */
 /* Loving Keepers design tokens (PRD "Brand"). Components use these, never raw hex.
-   Contrast (WCAG 2.2): text/bg 9.80, muted/bg 5.97, white/accent 4.69, white/accent-hover 6.25. */
+   December 2026: backgrounds moved from mint tints to neutral cool greys, so teal stays for the
+   main action and the signature curve only. --sage is kept for the logo's inner curve.
+   Contrast (WCAG 2.2): text/bg 9.60, muted/bg 5.85, text/mist 9.09, muted/mist 5.54,
+   white/accent 4.69, white/accent-hover 6.25, white/ink 10.29. */
 :root {
   --text: #294451;
   --text-muted: #4a6470;
-  --bg: #f7faf9;
+  --bg: #f6f7f9;
   --surface: #ffffff;
-  --mist: #e6f1f3;
+  --mist: #eef1f5;
   --sage: #b8cec7;
-  --line: #d9e5e2;
+  --line: #dde2e8;
   --accent: #2d7f83;
   --accent-hover: #246a6e;
   --danger: #b3261e; /* errors only: 6.4:1 on white */
@@ -175,5 +177,15 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Photos fade in when a care finder tab changes (opacity only; off under reduced motion). */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

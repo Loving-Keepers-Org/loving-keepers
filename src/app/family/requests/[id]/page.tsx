@@ -3,6 +3,8 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { CancelRequest } from "@/components/family/request-actions"
+import { Shortlist, type ShortlistProfile } from "@/components/family/shortlist"
+import { SIGNED_URL_SECONDS } from "@/lib/caregiver/data"
 import { FormMessage } from "@/components/ui/field"
 import { getFamily } from "@/lib/family/data"
 import { lagosDateTime } from "@/lib/dates"
@@ -14,8 +16,9 @@ export const metadata: Metadata = { title: "Your care request | Loving Keepers" 
 const NEXT_STEP: Record<keyof typeof REQUEST_STATUS_LABEL, string> = {
   requested:
     "A coordinator reads your request, checks which caregivers are free and suitable, and phones them to confirm. You then get 1 to 3 caregiver profiles to choose from.",
-  shortlisted: "A coordinator is confirming caregivers with you in mind. You will get their profiles to choose from.",
-  booked: "This request is booked.",
+  shortlisted:
+    "A coordinator rang each of these caregivers and they are free for your times. Choose the one you would like. Their surname and phone number are shared once the booking is paid.",
+  booked: "You chose your caregiver. Next, you pay to confirm the booking.",
   no_match: "We could not find a suitable caregiver for this request.",
   cancelled: "This request was cancelled. Nothing was charged.",
 }
@@ -47,6 +50,28 @@ export default async function RequestPage({
   const days = rule?.weekdays ? WEEKDAYS.filter((d) => rule.weekdays!.includes(d.value)).map((d) => d.label) : []
   const open = r.status === "requested" || r.status === "shortlisted"
 
+  let profiles: ShortlistProfile[] = []
+  if (r.status === "shortlisted" || r.status === "booked") {
+    const { data: rows } = await supabase.rpc("request_shortlist", { p_request_id: r.id })
+    const visible = (rows ?? []).filter((row) => r.status === "shortlisted" || row.chosen)
+    profiles = await Promise.all(
+      visible.map(async (row) => ({
+        id: row.shortlist_id,
+        firstName: row.first_name,
+        photoUrl: row.photo_path
+          ? ((await supabase.storage.from("caregiver-photos").createSignedUrl(row.photo_path, SIGNED_URL_SECONDS)).data?.signedUrl ?? null)
+          : null,
+        services: row.services,
+        yearsExperience: row.years_experience,
+        languages: row.languages,
+        bio: row.bio,
+        rating: row.rating === null ? null : Number(row.rating),
+        reviewCount: row.review_count,
+        chosen: row.chosen,
+      })),
+    )
+  }
+
   return (
     <>
       <Link href="/family" className="inline-flex min-h-11 items-center underline underline-offset-4">
@@ -65,6 +90,15 @@ export default async function RequestPage({
         <Panel title={REQUEST_STATUS_LABEL[r.status]}>
           <p>{r.status === "no_match" && r.no_match_reason ? `${NEXT_STEP.no_match} ${r.no_match_reason}` : NEXT_STEP[r.status]}</p>
         </Panel>
+
+        {profiles.length > 0 && (
+          <section aria-labelledby="shortlist-heading">
+            <h2 id="shortlist-heading" className="mb-4 text-2xl">
+              {r.status === "shortlisted" ? `Caregivers for ${recipientName ?? "your relative"}` : "Your caregiver"}
+            </h2>
+            <Shortlist profiles={profiles} open={r.status === "shortlisted"} />
+          </section>
+        )}
 
         <Panel title="What you asked for">
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr]">

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     "Book vetted, independent caregivers in Lagos by the hour, shift, week or month. A coordinator confirms every match.",
 };
 
-export const viewport: Viewport = { themeColor: "#2D7F83" };
+export const viewport: Viewport = { themeColor: "#FFFFFF" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

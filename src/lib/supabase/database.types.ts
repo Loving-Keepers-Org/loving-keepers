@@ -216,10 +216,14 @@ export type Database = {
           hours: number
           id: string
           is_diaspora: boolean
+          needs_review: boolean
           no_match_reason: string | null
           notes: string
           package_code: string | null
           quoted_service_kobo: number
+          review_note: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           schedule_rule: Json | null
           service_code: string
           start_at: string
@@ -238,10 +242,14 @@ export type Database = {
           hours: number
           id?: string
           is_diaspora?: boolean
+          needs_review?: boolean
           no_match_reason?: string | null
           notes?: string
           package_code?: string | null
           quoted_service_kobo: number
+          review_note?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           schedule_rule?: Json | null
           service_code: string
           start_at: string
@@ -259,10 +267,14 @@ export type Database = {
           hours?: number
           id?: string
           is_diaspora?: boolean
+          needs_review?: boolean
           no_match_reason?: string | null
           notes?: string
           package_code?: string | null
           quoted_service_kobo?: number
+          review_note?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           schedule_rule?: Json | null
           service_code?: string
           start_at?: string
@@ -298,6 +310,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "packages"
             referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "booking_requests_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "booking_requests_service_code_fkey"
@@ -501,6 +520,7 @@ export type Database = {
           family_profile_id: string
           health_notes: string
           id: string
+          languages: string[]
           lat: number | null
           lng: number | null
           mobility_notes: string
@@ -524,6 +544,7 @@ export type Database = {
           family_profile_id: string
           health_notes?: string
           id?: string
+          languages?: string[]
           lat?: number | null
           lng?: number | null
           mobility_notes?: string
@@ -546,6 +567,7 @@ export type Database = {
           family_profile_id?: string
           health_notes?: string
           id?: string
+          languages?: string[]
           lat?: number | null
           lng?: number | null
           mobility_notes?: string
@@ -1952,6 +1974,10 @@ export type Database = {
         Args: { p_version: string }
         Returns: string
       }
+      add_to_shortlist: {
+        Args: { p_caregiver_id: string; p_request_id: string }
+        Returns: string
+      }
       cancel_booking_request: {
         Args: { p_request_id: string }
         Returns: undefined
@@ -1967,6 +1993,11 @@ export type Database = {
           item: string
           stage: Database["public"]["Enums"]["caregiver_status"]
         }[]
+      }
+      choose_caregiver: { Args: { p_shortlist_id: string }; Returns: string }
+      confirm_shortlist_availability: {
+        Args: { p_confirmed: boolean; p_shortlist_id: string }
+        Returns: undefined
       }
       create_booking_request: {
         Args: {
@@ -1992,6 +2023,28 @@ export type Database = {
         Returns: string
       }
       leave_care_circle: { Args: { p_contact_id: string }; Returns: undefined }
+      mark_no_match: {
+        Args: { p_reason: string; p_request_id: string }
+        Returns: undefined
+      }
+      match_candidates: {
+        Args: { p_request_id: string }
+        Returns: {
+          caregiver_id: string
+          completed_count: number
+          distance_km: number
+          full_name: string
+          home_area: string
+          languages: string[]
+          phone: string
+          rating: number
+          reasons: Json
+          review_count: number
+          score: number
+          shortlist_id: string
+          years_experience: number
+        }[]
+      }
       move_caregiver_stage: {
         Args: {
           p_caregiver_id: string
@@ -2040,6 +2093,34 @@ export type Database = {
           p_recipient_id: string
         }
         Returns: string
+      }
+      remove_from_shortlist: {
+        Args: { p_shortlist_id: string }
+        Returns: undefined
+      }
+      request_shortlist: {
+        Args: { p_request_id: string }
+        Returns: {
+          bio: string
+          caregiver_id: string
+          chosen: boolean
+          first_name: string
+          languages: string[]
+          photo_path: string
+          rating: number
+          review_count: number
+          services: string[]
+          shortlist_id: string
+          years_experience: number
+        }[]
+      }
+      review_booking_request: {
+        Args: { p_note: string; p_request_id: string }
+        Returns: undefined
+      }
+      send_shortlist: {
+        Args: { p_request_id: string; p_shortlist_ids: string[] }
+        Returns: number
       }
       submit_caregiver_application: {
         Args: Record<PropertyKey, never>

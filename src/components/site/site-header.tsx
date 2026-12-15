@@ -5,11 +5,11 @@ import { BOOK_CARE_HREF, MORE } from "./links"
 import { NavLinks } from "./nav-links"
 
 const navLink =
-  "inline-flex min-h-11 items-center rounded-sm px-2 text-foreground underline-offset-4 transition-colors duration-150 hover:text-accent-hover hover:underline"
+  "inline-flex min-h-11 items-center rounded-sm px-2 text-foreground underline-offset-4 transition-colors duration-150 hover:underline"
 export const primaryButton =
   "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md bg-primary px-5 font-bold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-accent-hover active:translate-y-px"
 export const secondaryButton =
-  "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md border-2 border-accent bg-surface px-5 font-bold text-accent transition-[background-color,transform] duration-150 hover:bg-mist active:translate-y-px"
+  "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md border-2 border-foreground bg-surface px-5 font-bold text-foreground transition-[background-color,transform] duration-150 hover:bg-mist active:translate-y-px"
 
 // Server-rendered; the phone menu is a native <details>, so it works without JavaScript.
 export function SiteHeader() {

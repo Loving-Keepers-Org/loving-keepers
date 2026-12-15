@@ -4,13 +4,20 @@ import { requireArea } from "@/lib/auth/session"
 import { stageCounts } from "@/lib/admin/data"
 import { STAGES } from "@/lib/admin/pipeline"
 import { AdminNav } from "@/components/admin/admin-nav"
+import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Admin console | Loving Keepers" }
 
 export default async function AdminHome() {
   const access = await requireArea("admin")
   if (!access.allowed) return null
-  const counts = await stageCounts()
+  const supabase = await createClient()
+  const [counts, toMatch, toReview, waiting_family] = await Promise.all([
+    stageCounts(),
+    supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "requested"),
+    supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "requested").eq("needs_review", true).is("reviewed_at", null),
+    supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "shortlisted"),
+  ])
   const waiting = counts.applied + counts.checks + counts.interview
 
   return (
@@ -20,6 +27,19 @@ export default async function AdminHome() {
       <p className="mt-2 text-muted-foreground">
         Signed in as {access.session.profile.role === "admin" ? "an admin" : "a coordinator"}, with two-step sign-in.
       </p>
+      <section className="mt-8 rounded-xl bg-card p-6">
+        <h2 className="text-xl">Care requests</h2>
+        <p className="mt-2">
+          {toMatch.count ? `${toMatch.count} to match` : "Nothing to match"}
+          {toReview.count ? `, ${toReview.count} of them sensitive and waiting for review` : ""}.{" "}
+          {waiting_family.count ? `${waiting_family.count} waiting for the family to choose.` : ""}
+        </p>
+        <p className="mt-4">
+          <Link href="/admin/requests" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            Open the requests
+          </Link>
+        </p>
+      </section>
       <section className="mt-8 rounded-xl bg-card p-6">
         <h2 className="text-xl">Caregiver applications</h2>
         <p className="mt-2 text-muted-foreground">

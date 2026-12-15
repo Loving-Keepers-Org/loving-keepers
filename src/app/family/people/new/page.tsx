@@ -33,6 +33,7 @@ export default async function NewRecipient() {
                 healthNotes: "",
                 mobilityNotes: "",
                 routines: "",
+                languages: [],
                 emergencyContactName: "",
                 emergencyContactPhone: "",
               }}

@@ -9,6 +9,7 @@ const recipient = {
   healthNotes: "",
   mobilityNotes: "",
   routines: "",
+  languages: ["Yoruba"],
   emergencyContactName: "Chidi Okafor",
   emergencyContactPhone: "0803 123 4567",
 }

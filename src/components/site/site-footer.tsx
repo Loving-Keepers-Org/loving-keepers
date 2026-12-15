@@ -4,7 +4,7 @@ import { Wordmark } from "@/components/brand/wordmark"
 import { COMPANY } from "@/content/company"
 import { BECOME_CAREGIVER_HREF, BOOK_CARE_HREF, MORE, NAV } from "./links"
 
-// Ink background. Contrast: white 10.29:1, mist links 8.94:1, sage small print 6.22:1; white focus ring.
+// Ink background. Contrast: white 10.29:1, mist links 9.09:1, line-grey small print 7.90:1; white focus ring.
 const footLink = "inline-flex min-h-11 items-center text-mist underline-offset-4 hover:text-white hover:underline"
 
 const SOCIAL_LABEL = { instagram: "Instagram", facebook: "Facebook", x: "X", linkedin: "LinkedIn", tiktok: "TikTok" } as const
@@ -127,7 +127,7 @@ export function SiteFooter() {
         </Column>
       </div>
 
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 pt-6 pb-10 text-base text-sage">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 pt-6 pb-10 text-base text-line">
         <p className="text-mist">
           Payments by Paystack: Visa, Mastercard and Verve cards, and bank transfer.
         </p>

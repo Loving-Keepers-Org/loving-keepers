@@ -45,6 +45,7 @@ export async function saveRecipient(id: string | null, input: RecipientInput): P
     health_notes: v.healthNotes,
     mobility_notes: v.mobilityNotes,
     routines: v.routines,
+    languages: v.languages,
     emergency_contact_name: v.emergencyContactName,
     emergency_contact_phone: v.emergencyContactPhone,
   }
@@ -249,6 +250,18 @@ export async function cancelRequest(id: string): Promise<ActionResult> {
   if (!uuid.safeParse(id).success) return SAVE_FAILED
   const { supabase } = await getFamily()
   const { error } = await supabase.rpc("cancel_booking_request", { p_request_id: id })
+  if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
+  refresh()
+  return { ok: true }
+}
+
+// ---------------------------------------------------------------------------
+// Choosing a caregiver
+// ---------------------------------------------------------------------------
+export async function chooseCaregiver(shortlistId: string): Promise<ActionResult> {
+  if (!uuid.safeParse(shortlistId).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  const { error } = await supabase.rpc("choose_caregiver", { p_shortlist_id: shortlistId })
   if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
   refresh()
   return { ok: true }

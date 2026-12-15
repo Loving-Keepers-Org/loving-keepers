@@ -102,6 +102,22 @@ They set up two-step sign-in the next time they log in.
 - `/family/requests/<id>`: what was asked for, the quoted care price, what happens next, and cancel while it is still open. No payment is taken at this step.
 - Not yet: invitation emails (step 10), family ID check and payment (step 7), matching (step 6).
 
+## Matching (build step 6)
+
+- `/admin/requests` lists care requests by status: to match (soonest start first), waiting for the family, chosen, no match, cancelled. Sensitive requests waiting for review are marked.
+- `/admin/requests/<id>`: the request, the person (including address, notes and Support Passport), the review for sensitive requests, the shortlist and the ranked caregivers.
+- Filters (`private.match_rows()`): caregiver approved, approved for the service, works with the person's age group, within their travel radius (home area centre unless exact coordinates are known), free for every visit (weekly hours cover it, no day off, no other booking within the travel buffer), and not blocked by the family. Weekly and monthly requests are checked visit by visit.
+- Score out of 100 from `settings.match_weights`: experience, distance, rating (half points with no ratings yet), completed bookings, a language spoken at home, and previous bookings with this family. Each part is listed as a reason with its points.
+- A coordinator adds people to the shortlist, rings them, marks who is free, then sends 1 to 3 (`settings.shortlist_max_send`). Sending checks the filters again. Postpartum, special-needs, overnight and live-in requests need a written review first.
+- The family sees each sent profile: first name, photo, approved services, experience, languages and rating. Never the surname or phone. Choosing one checks availability again and creates the booking, awaiting payment, with amounts from the stored quote and the rate card.
+- Every coordinator change is in the audit log. A request can be closed with no match and a reason the family sees.
+
+## Look and photos (December 2026)
+
+- Backgrounds are neutral cool greys (`--bg`, `--mist`, `--line` in `globals.css`); teal is for the main button and the signature curve only. The safety band is ink.
+- Stock photos from Pexels are in `src/assets/photos/` with `CREDITS.md`. They illustrate; replace them with our own photos (with written consent) when we have them.
+- Custom icons in `src/components/brand/care-icons.tsx` (same stroke weight as lucide). `PersonAvatar` shows a photo or initials held in the brand curve.
+
 ## Home page and brand
 
 - Public pages live in `src/app/(site)`: home `/`, `/services` (every service in detail, packages, fees, cancellation and a price estimator), `/how-it-works`, `/safety`, `/for-caregivers` (earnings tables), `/faq` and `/about`. The home page summarises each and links to it. `sitemap.xml` and `robots.txt` are generated.

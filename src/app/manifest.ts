@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Trusted caregivers for your family",
     start_url: "/dashboard",
     display: "standalone",
-    background_color: "#F7FAF9",
-    theme_color: "#2D7F83",
+    background_color: "#FFFFFF",
+    theme_color: "#FFFFFF",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

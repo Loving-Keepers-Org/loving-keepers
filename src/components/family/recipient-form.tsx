@@ -9,7 +9,8 @@ import { Select } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { useActionForm } from "@/hooks/use-action-form"
 import { saveRecipient } from "@/app/family/actions"
-import { AGE_BANDS, AGE_BAND_LABEL, recipientSchema, type RecipientInput } from "@/lib/validation/family"
+import { CheckboxRow } from "@/components/ui/checkbox-row"
+import { AGE_BANDS, AGE_BAND_LABEL, LANGUAGES, recipientSchema, type RecipientInput } from "@/lib/validation/family"
 
 export function RecipientForm({
   id,
@@ -87,6 +88,15 @@ export function RecipientForm({
       >
         {(a) => <Textarea {...a} rows={3} {...form.register("routines")} />}
       </Field>
+      <fieldset className="flex flex-col">
+        <legend className="mb-1 font-bold">Languages spoken at home (optional)</legend>
+        <p className="mb-2 text-base text-muted-foreground">We look for a caregiver who speaks at least one of them.</p>
+        <div className="grid gap-x-4 sm:grid-cols-2">
+          {LANGUAGES.map((l) => (
+            <CheckboxRow key={l} label={l} value={l} {...form.register("languages")} />
+          ))}
+        </div>
+      </fieldset>
       <fieldset className="flex flex-col gap-5">
         <legend className="mb-3 text-lg font-bold">Emergency contact</legend>
         <Field id="emergencyContactName" label="Name" error={e.emergencyContactName?.message}>

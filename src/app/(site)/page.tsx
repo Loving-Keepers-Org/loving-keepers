@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
+import Image, { type StaticImageData } from "next/image"
 import Link from "next/link"
-import { HeldUnderline, Mark } from "@/components/brand/mark"
+import { AbroadIcon, CheckedIcon } from "@/components/brand/care-icons"
+import { HeldUnderline } from "@/components/brand/mark"
 import {
   CallToAction,
   CheckList,
@@ -20,6 +22,14 @@ import { EXAMPLE_SERVICE } from "@/content/services"
 import { faqGroups } from "@/content/faq"
 import { applyBps, formatNaira } from "@/lib/money"
 import { getPublicRates, percent, type PublicRates } from "@/lib/public/rates"
+// Stock photos (Pexels licence), used to illustrate. See src/assets/photos/CREDITS.md.
+import careAtHome from "@/assets/photos/care-at-home.jpg"
+import caregiverPortrait from "@/assets/photos/caregiver-portrait.jpg"
+import childPhoto from "@/assets/photos/child.jpg"
+import extraNeeds from "@/assets/photos/extra-needs.jpg"
+import newMother from "@/assets/photos/new-mother.jpg"
+import olderParents from "@/assets/photos/older-parents.jpg"
+import parentInLagos from "@/assets/photos/parent-in-lagos.jpg"
 
 // Rebuilt in the background at most every 10 minutes, so rate card changes in admin reach the site.
 export const revalidate = 600
@@ -35,7 +45,8 @@ export default async function Home() {
   const rates = await getPublicRates()
   return (
     <>
-      <Hero rates={rates} />
+      <Hero />
+      {rates && <Finder rates={rates} />}
       <HowItWorks />
       <Services rates={rates} />
       <Safety />
@@ -50,30 +61,38 @@ export default async function Home() {
   )
 }
 
-const FINDER: { key: string; label: string; intro: string; codes: string[] }[] = [
+const FINDER: { key: string; label: string; intro: string; codes: string[]; photo: StaticImageData; photoAlt: string }[] = [
   {
     key: "older",
     label: "An older parent",
     intro: "Company, help at home and someone to go with them to appointments.",
     codes: ["companionship", "appointment_accompaniment", "domestic_help"],
+    photo: olderParents,
+    photoAlt: "Two older women in head wraps, smiling together at home",
   },
   {
     key: "child",
     label: "A child",
     intro: "Care at home for babies and children, including school runs.",
     codes: ["childcare", "special_needs_companion"],
+    photo: childPhoto,
+    photoAlt: "A baby in a purple head wrap laughing while an adult plays with her on the floor",
   },
   {
     key: "mother",
     label: "A new mother",
     intro: "Rest, meals, baby care and help around the house after the birth.",
     codes: ["postpartum", "childcare", "domestic_help"],
+    photo: newMother,
+    photoAlt: "A smiling mother in a blue head wrap holding her newborn",
   },
   {
     key: "extra",
     label: "Someone with extra needs",
     intro: "A trained companion who follows their Special Needs Support Passport.",
     codes: ["special_needs_companion", "companionship", "appointment_accompaniment"],
+    photo: extraNeeds,
+    photoAlt: "A young woman and a girl smiling at each other while they put things away at home",
   },
 ]
 
@@ -83,6 +102,8 @@ function finderTabs(rates: PublicRates): FinderTab[] {
     key: t.key,
     label: t.label,
     intro: t.intro,
+    photo: t.photo,
+    photoAlt: t.photoAlt,
     services: t.codes.flatMap((code) => {
       const s = byCode.get(code)
       if (!s) return []
@@ -101,16 +122,15 @@ function finderTabs(rates: PublicRates): FinderTab[] {
   })).filter((t) => t.services.length > 0)
 }
 
-function Hero({ rates }: { rates: PublicRates | null }) {
-  const tabs = rates ? finderTabs(rates) : []
+function Hero() {
   return (
-    <section className="bg-mist">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-12 pb-14 sm:pt-16 sm:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+    <section className="bg-surface">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-10 pb-14 sm:pt-14 sm:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div>
           <h1 className="text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-7xl">
             Trusted caregivers for <HeldUnderline>your family</HeldUnderline>
           </h1>
-          <p className="mt-6 max-w-[48ch] text-xl">
+          <p className="mt-6 max-w-[46ch] text-xl">
             Vetted carers for children, older parents and loved ones with extra needs, booked by the hour or the month
             in Lagos. A coordinator confirms every match.
           </p>
@@ -124,19 +144,32 @@ function Hero({ rates }: { rates: PublicRates | null }) {
           </div>
           <p className="mt-6 text-muted-foreground">Opening in Lagos on 30 December 2026.</p>
         </div>
-
-        {rates && tabs.length > 0 && (
-          <CareFinder
-            tabs={tabs}
-            bookHref={BOOK_CARE_HREF}
-            feeNote={`Totals include the ${percent(rates.familyFeeBps.local)} payment and protection fee (${percent(rates.familyFeeBps.international)} for cards issued outside Nigeria).`}
-          />
-        )}
+        <Image
+          src={careAtHome}
+          alt="A young woman sitting on the floor at home, playing with a small child"
+          priority
+          placeholder="blur"
+          sizes="(min-width: 1024px) 520px, 100vw"
+          className="aspect-[4/3] w-full rounded-[20px] object-cover object-top lg:aspect-[4/5]"
+        />
       </div>
     </section>
   )
 }
 
+function Finder({ rates }: { rates: PublicRates }) {
+  const tabs = finderTabs(rates)
+  if (tabs.length === 0) return null
+  return (
+    <Section id="who-needs-care" className="bg-bg">
+      <CareFinder
+        tabs={tabs}
+        bookHref={BOOK_CARE_HREF}
+        feeNote={`Totals include the ${percent(rates.familyFeeBps.local)} payment and protection fee (${percent(rates.familyFeeBps.international)} for cards issued outside Nigeria).`}
+      />
+    </Section>
+  )
+}
 
 function HowItWorks() {
   const steps = [
@@ -154,7 +187,7 @@ function HowItWorks() {
     },
   ]
   return (
-    <Section id="how-it-works">
+    <Section id="how-it-works" className="bg-surface">
       <H2>How booking works</H2>
       <ol className="mt-10 grid gap-10 md:grid-cols-3">
         {steps.map((s, i) => (
@@ -179,7 +212,7 @@ function HowItWorks() {
 
 function Services({ rates }: { rates: PublicRates | null }) {
   return (
-    <Section id="services" className="bg-surface">
+    <Section id="services" className="bg-bg">
       <H2>Care by the hour</H2>
       <p className="mt-3 max-w-[60ch] text-muted-foreground">
         Our caregivers give everyday care and company. They are not nurses, and we don&apos;t offer nursing care.
@@ -199,10 +232,12 @@ function Services({ rates }: { rates: PublicRates | null }) {
 
 function Safety() {
   return (
-    <section id="safety" className="scroll-mt-4 bg-accent text-white [&_:focus-visible]:outline-white">
+    <section id="safety" className="scroll-mt-4 bg-foreground text-white [&_:focus-visible]:outline-white">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
         <div>
-          <Mark tone="white" className="size-14" />
+          <span className="inline-flex size-14 items-center justify-center rounded-md bg-white/10">
+            <CheckedIcon className="size-8" />
+          </span>
           <h2 className="mt-6 text-3xl sm:text-5xl lg:text-6xl">Every caregiver is checked before their first booking.</h2>
           <CheckList
             tone="inherit"
@@ -215,14 +250,11 @@ function Safety() {
               "Each service they offer is approved on its own",
             ]}
           />
-          <Link
-            href="/safety"
-            className="mt-8 inline-flex min-h-11 items-center font-bold underline underline-offset-4"
-          >
+          <Link href="/safety" className="mt-8 inline-flex min-h-11 items-center font-bold underline underline-offset-4">
             How we keep care safe
           </Link>
         </div>
-        <div className="self-end rounded-xl bg-accent-hover p-6 sm:p-8">
+        <div className="self-end rounded-[20px] bg-white/10 p-6 sm:p-8">
           <h3 className="text-2xl">On every booking</h3>
           <CheckList
             tone="inherit"
@@ -242,22 +274,36 @@ function Safety() {
 
 function FromAbroad() {
   return (
-    <Section>
-      <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
-        <H2>Booking for a parent in Lagos from abroad</H2>
-        <div className="flex flex-col gap-4 text-lg">
-          <p>
-            You can book and pay from anywhere. Add the address in Lagos and a local emergency contact, and add brothers,
-            sisters or a neighbour as contacts who can see visit updates too.
-          </p>
-          <div>
-            <MoreLink href="/how-it-works#from-abroad">How booking from abroad works</MoreLink>
+    <Section className="bg-bg">
+      <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+        <Image
+          src={parentInLagos}
+          alt="An older woman in a head wrap, smiling, in black and white"
+          placeholder="blur"
+          sizes="(min-width: 1024px) 480px, 100vw"
+          className="aspect-[4/3] w-full rounded-[20px] object-cover object-[50%_30%] lg:aspect-[4/5]"
+        />
+        <div>
+          <span className="inline-flex size-12 items-center justify-center rounded-md bg-surface">
+            <AbroadIcon className="size-7" />
+          </span>
+          <H2 className="mt-5">Booking for a parent in Lagos from abroad</H2>
+          <div className="mt-5 flex flex-col gap-4 text-lg">
+            <p>
+              You can book and pay from anywhere. Add the address in Lagos and a local emergency contact, and add
+              brothers, sisters or a neighbour as contacts who can see visit updates too.
+            </p>
+            <p>A coordinator rings each caregiver before you see their profile, and you choose who comes.</p>
+            <div>
+              <MoreLink href="/how-it-works#from-abroad">How booking from abroad works</MoreLink>
+            </div>
           </div>
         </div>
       </div>
     </Section>
   )
 }
+
 
 function ForCaregivers({ rates }: { rates: PublicRates | null }) {
   const example = rates?.services.find((s) => s.code === EXAMPLE_SERVICE) ?? rates?.services[0]
@@ -288,7 +334,15 @@ function ForCaregivers({ rates }: { rates: PublicRates | null }) {
             <MoreLink href="/for-caregivers">Pay, requirements and how it works</MoreLink>
           </div>
         </div>
-        <div className="rounded-xl bg-mist p-6 sm:p-8">
+        <div className="flex flex-col gap-6">
+          <Image
+            src={caregiverPortrait}
+            alt="A smiling woman in a patterned head wrap and dress"
+            placeholder="blur"
+            sizes="(min-width: 1024px) 520px, 100vw"
+            className="aspect-[4/3] w-full rounded-[20px] object-cover object-[50%_20%]"
+          />
+          <div className="rounded-[20px] bg-bg p-6 sm:p-8">
           <h3 className="text-2xl">What you need to apply</h3>
           <CheckList
             className="mt-5"
@@ -302,6 +356,7 @@ function ForCaregivers({ rates }: { rates: PublicRates | null }) {
           <p className="mt-5 text-muted-foreground">
             The application saves as you go, so you can stop and finish it later.
           </p>
+          </div>
         </div>
       </div>
     </Section>
@@ -313,7 +368,7 @@ function Questions({ rates }: { rates: PublicRates | null }) {
   const pick = ["Are the caregivers employed by Loving Keepers?", "What if the caregiver can't come?", "What if I need to cancel?", "How do I pay?", "Do you offer nursing or medical care?"]
   const items = pick.map((q) => all.find((i) => i.q === q)).filter((i) => !!i)
   return (
-    <Section id="questions">
+    <Section id="questions" className="bg-surface">
       <H2>Questions families ask</H2>
       <div className="mt-8">
         <QuestionList items={items} />

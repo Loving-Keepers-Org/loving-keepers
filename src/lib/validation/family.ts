@@ -1,10 +1,10 @@
 import { z } from "zod"
 import { normalisePhone } from "@/lib/phone"
-import { AGE_BANDS } from "./caregiver"
+import { AGE_BANDS, LANGUAGES } from "./caregiver"
 
 // Family portal rules, shared by the browser forms and the server actions.
 
-export { AGE_BANDS, AGE_BAND_LABEL } from "./caregiver"
+export { AGE_BANDS, AGE_BAND_LABEL, LANGUAGES } from "./caregiver"
 
 const phone = z
   .string()
@@ -22,6 +22,7 @@ export const recipientSchema = z.object({
   healthNotes: notes(2000),
   mobilityNotes: notes(2000),
   routines: notes(2000),
+  languages: z.array(z.enum(LANGUAGES)).max(LANGUAGES.length),
   emergencyContactName: z.string().trim().min(2, { error: "Enter the emergency contact's name" }).max(80),
   emergencyContactPhone: phone,
 })
@@ -128,9 +129,9 @@ export const WEEKDAYS: { value: number; label: string }[] = [
 ]
 
 export const REQUEST_STATUS_LABEL = {
-  requested: "Waiting for a coordinator",
-  shortlisted: "Caregivers being confirmed",
-  booked: "Booked",
+  requested: "Finding caregivers",
+  shortlisted: "Choose your caregiver",
+  booked: "Caregiver chosen",
   no_match: "No caregiver found",
   cancelled: "Cancelled",
 } as const

@@ -10,7 +10,9 @@ import { FormMessage } from "@/components/ui/field"
 import { buttonVariants } from "@/components/ui/button"
 import { getActiveAreas, getFamily } from "@/lib/family/data"
 import { lagosDate } from "@/lib/dates"
-import { CONSENT_BASIS_LABEL } from "@/lib/validation/family"
+import { CONSENT_BASIS_LABEL, type RecipientInput } from "@/lib/validation/family"
+
+type RecipientLanguages = RecipientInput["languages"]
 
 export const metadata: Metadata = { title: "Care details | Loving Keepers" }
 
@@ -124,6 +126,7 @@ export default async function RecipientPage({
               healthNotes: r.health_notes,
               mobilityNotes: r.mobility_notes,
               routines: r.routines,
+              languages: r.languages as RecipientLanguages,
               emergencyContactName: r.emergency_contact_name,
               emergencyContactPhone: r.emergency_contact_phone,
             }}

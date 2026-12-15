@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
+import Image, { type StaticImageData } from "next/image"
 import Link from "next/link"
 import { cn } from "cn"
 
@@ -12,7 +13,14 @@ export type FinderService = {
   total: string // service amount for the minimum hours plus the local fee
 }
 
-export type FinderTab = { key: string; label: string; intro: string; services: FinderService[] }
+export type FinderTab = {
+  key: string
+  label: string
+  intro: string
+  services: FinderService[]
+  photo: StaticImageData
+  photoAlt: string
+}
 
 /**
  * "Who needs care?": tabs by who the care is for, each showing the matching services with live
@@ -50,11 +58,11 @@ export function CareFinder({
 
   const tab = tabs[active]
   return (
-    <div className="rounded-xl bg-surface p-5 sm:p-7">
-      <h2 id="care-finder-title" className="text-2xl sm:text-3xl">
+    <div>
+      <h2 id="care-finder-title" className="text-3xl sm:text-4xl lg:text-5xl">
         Who needs care?
       </h2>
-      <div role="tablist" aria-labelledby="care-finder-title" className="mt-5 grid grid-cols-2 gap-2">
+      <div role="tablist" aria-labelledby="care-finder-title" className="mt-8 grid grid-cols-2 gap-2 md:flex md:flex-wrap">
         {tabs.map((t, i) => (
           <button
             key={t.key}
@@ -70,7 +78,7 @@ export function CareFinder({
             onClick={() => setActive(i)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              "min-h-11 rounded-md border px-3 py-2 text-base font-bold transition-colors duration-150 active:translate-y-px",
+              "min-h-11 rounded-md border px-4 py-2 text-base font-bold transition-colors duration-150 active:translate-y-px",
               i === active
                 ? "border-foreground bg-foreground text-white"
                 : "border-input bg-surface text-foreground hover:bg-mist",
@@ -86,9 +94,18 @@ export function CareFinder({
         id={`finder-panel-${tab.key}`}
         aria-labelledby={`finder-tab-${tab.key}`}
         tabIndex={0}
-        className="mt-5 rounded-md focus-visible:outline-offset-4"
+        className="mt-6 grid gap-6 rounded-[20px] bg-surface p-4 focus-visible:outline-offset-4 sm:p-6 lg:grid-cols-[1fr_1.1fr] lg:gap-10"
       >
-        <p className="text-muted-foreground">{tab.intro}</p>
+        <Image
+          key={tab.key}
+          src={tab.photo}
+          alt={tab.photoAlt}
+          placeholder="blur"
+          sizes="(min-width: 1024px) 520px, 100vw"
+          className="aspect-[4/3] w-full rounded-xl object-cover motion-safe:animate-[fade-in_250ms_ease-out]"
+        />
+        <div className="flex flex-col">
+        <p className="text-lg">{tab.intro}</p>
         <ul className="mt-4 flex flex-col gap-3">
           {tab.services.map((s) => (
             <li key={s.code} className="rounded-md bg-bg px-4 py-3">
@@ -115,6 +132,7 @@ export function CareFinder({
           <Link href="/#services" className="inline-flex min-h-11 items-center underline underline-offset-4">
             See every price
           </Link>
+        </div>
         </div>
       </div>
     </div>

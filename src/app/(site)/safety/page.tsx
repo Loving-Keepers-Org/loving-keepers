@@ -50,7 +50,7 @@ export default async function SafetyPage() {
         </p>
       </PageIntro>
 
-      <section id="vetting" className="scroll-mt-4 bg-accent text-white [&_:focus-visible]:outline-white">
+      <section id="vetting" className="scroll-mt-4 bg-foreground text-white [&_:focus-visible]:outline-white">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
           <Mark tone="white" className="size-14" />
           <h2 className="mt-6 max-w-[22ch] text-3xl sm:text-5xl lg:text-6xl">

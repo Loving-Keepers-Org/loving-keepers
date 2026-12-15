@@ -3,6 +3,7 @@ import { cn } from "cn"
 
 const LINKS = [
   { key: "overview", href: "/admin", label: "Overview" },
+  { key: "requests", href: "/admin/requests", label: "Requests" },
   { key: "caregivers", href: "/admin/caregivers", label: "Caregivers" },
 ] as const
 

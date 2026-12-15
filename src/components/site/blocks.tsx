@@ -4,6 +4,7 @@ import { cn } from "cn"
 import { formatNaira } from "@/lib/money"
 import { percent, type CancellationRule, type PublicRates } from "@/lib/public/rates"
 import { SERVICE_GROUPS } from "@/content/services"
+import { ChildIcon, HomeHelpIcon, OlderParentIcon } from "@/components/brand/care-icons"
 import { primaryButton, secondaryButton } from "./site-header"
 import { BOOK_CARE_HREF } from "./links"
 
@@ -54,7 +55,7 @@ export function CheckList({ items, tone = "accent", className }: { items: React.
     <ul className={cn("flex flex-col gap-3", className)}>
       {items.map((c, i) => (
         <li key={i} className="flex gap-3">
-          <Check aria-hidden className={cn("mt-1 size-5 shrink-0", tone === "accent" && "text-accent")} />
+          <Check aria-hidden className={cn("mt-1 size-5 shrink-0", tone === "accent" && "text-text-muted")} />
           <span>{c}</span>
         </li>
       ))}
@@ -64,7 +65,7 @@ export function CheckList({ items, tone = "accent", className }: { items: React.
 
 export function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:text-accent-hover">
+    <Link href={href} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:text-text-muted">
       {children}
     </Link>
   )
@@ -124,8 +125,9 @@ export function ServiceGroups({ rates, linkToDetail = false }: { rates: PublicRa
       {grouped
         .filter((g) => g.items.length)
         .map((g) => (
-          <div key={g.title} className="rounded-xl bg-bg p-6">
-            <h3 className="text-xl">{g.title}</h3>
+          <div key={g.title} className="rounded-xl bg-surface p-6 ring-1 ring-line">
+            <GroupIcon title={g.title} />
+            <h3 className="mt-4 text-xl">{g.title}</h3>
             <ul className="mt-4 flex flex-col gap-6">
               {g.items.map((s) => (
                 <li key={s.code}>
@@ -149,6 +151,16 @@ export function ServiceGroups({ rates, linkToDetail = false }: { rates: PublicRa
           </div>
         ))}
     </div>
+  )
+}
+
+// The icon for each service group, matched by who the group is for.
+function GroupIcon({ title }: { title: string }) {
+  const Icon = /older/i.test(title) ? OlderParentIcon : /child|mother/i.test(title) ? ChildIcon : HomeHelpIcon
+  return (
+    <span className="inline-flex size-12 items-center justify-center rounded-md bg-mist">
+      <Icon className="size-7" />
+    </span>
   )
 }
 
@@ -217,7 +229,7 @@ export function QuestionList({ items }: { items: QA[] }) {
   return (
     <div className="flex max-w-3xl flex-col gap-3">
       {items.map(({ q, a }) => (
-        <details key={q} className="group rounded-md bg-surface">
+        <details key={q} className="group rounded-md bg-surface ring-1 ring-line">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-md px-5 py-4 font-bold hover:bg-mist [&::-webkit-details-marker]:hidden">
             {q}
             <span aria-hidden className="text-2xl leading-none transition-transform duration-150 group-open:rotate-45">

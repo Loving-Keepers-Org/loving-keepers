@@ -52,7 +52,7 @@ export default async function FamilyHome() {
                 <li key={r.id}>
                   <Link
                     href={`/family/requests/${r.id}`}
-                    className="flex min-h-11 flex-col rounded-md bg-mist px-3 py-2.5 hover:bg-sage/40 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="flex min-h-11 flex-col rounded-md bg-mist px-3 py-2.5 hover:bg-line focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <span className="font-bold">
                       {r.services?.name ?? r.service_code} for {r.care_recipients?.name ?? circleName.get(r.care_recipient_id) ?? "your relative"}
@@ -80,7 +80,7 @@ export default async function FamilyHome() {
                   <li key={r.id}>
                     <Link
                       href={`/family/people/${r.id}`}
-                      className="flex min-h-11 flex-col rounded-md bg-mist px-3 py-2.5 hover:bg-sage/40 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className="flex min-h-11 flex-col rounded-md bg-mist px-3 py-2.5 hover:bg-line focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                       <span className="font-bold">{r.name}</span>
                       <span className="text-base text-muted-foreground">
