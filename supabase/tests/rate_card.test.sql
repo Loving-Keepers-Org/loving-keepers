@@ -1,7 +1,7 @@
 -- The seeded rate card matches the PRD (acceptance for build step 1).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(19);
+select plan(20);
 
 select results_eq(
   $$ select code, hourly_rate_kobo, min_hours from public.services order by sort_order $$,
@@ -48,6 +48,7 @@ select is((select value -> 'family' from public.settings where key = 'cancellati
   '[{"min_hours_before": 24, "caregiver_share_bps": 0}, {"min_hours_before": 5, "caregiver_share_bps": 2500}, {"min_hours_before": 0, "caregiver_share_bps": 5000}]'::jsonb,
   'family cancellation rules');
 select is((select count(*)::int from public.service_areas where active and city = 'Lagos'), 3, 'three Lagos clusters');
+select is((select value from public.settings where key = 'require_phone_verification'), 'false'::jsonb, 'phone verification paused until an SMS provider is chosen');
 
 select * from finish();
 rollback;

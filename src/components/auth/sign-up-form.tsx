@@ -51,7 +51,7 @@ export function SignUpForm({ role }: { role: "family" | "caregiver" }) {
       <Field
         id="phone"
         label="Mobile number"
-        hint="We text you a code to check it. Outside Nigeria, start with + and your country code."
+        hint="Coordinators use it to reach you about bookings. Outside Nigeria, start with + and your country code."
         error={errors.phone?.message}
       >
         {(a) => <Input {...a} type="tel" autoComplete="tel" inputMode="tel" {...form.register("phone")} />}

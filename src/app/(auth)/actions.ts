@@ -64,16 +64,16 @@ export async function signUp(input: SignUpInput): Promise<ActionResult> {
     email,
     password,
     options: {
-      emailRedirectTo: `${siteUrl()}/auth/callback?next=/verify-phone`,
+      emailRedirectTo: `${siteUrl()}/auth/callback?next=/dashboard`,
       // Read by the database when it creates the profile. Staff roles cannot be requested.
       data: { role, full_name: fullName, phone, country },
     },
   })
   if (error) return { ok: false, message: friendly(error) }
-  if (data.session) redirect("/verify-phone")
+  if (data.session) redirect("/dashboard")
   return {
     ok: true,
-    message: `We have sent a link to ${email}. Open it on this device to confirm your email, then you will verify your phone.`,
+    message: `We have sent a link to ${email}. Open it on this device to confirm your email and finish signing up.`,
   }
 }
 

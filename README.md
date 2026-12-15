@@ -48,7 +48,8 @@ Business numbers live in `services`, `packages` and `settings`. Change them ther
 
 ## Sign-in (build step 2)
 
-- Families and caregivers sign up with email and password, then verify their phone with a 6-digit SMS code before they can open their dashboard.
+- Families and caregivers sign up with email and password and confirm their email by link.
+- Phone verification by SMS code is **paused** (`settings.require_phone_verification = false`) until an SMS provider is chosen. Phones are saved but unverified. Set the value to `true` to require a code before people can use their dashboard; the SMS hook and provider interface are already in place.
 - Coordinators and admins must use two-step sign-in (an authenticator app) every time. The database only gives staff rights to sessions that passed it.
 - Sessions end after 30 days without a visit (`src/middleware.ts`).
 - `/dashboard` sends anyone signed in to the right place: their home, phone verification, or two-step sign-in.
@@ -58,9 +59,9 @@ Business numbers live in `services`, `packages` and `settings`. Change them ther
 | Where | Setting |
 | --- | --- |
 | Authentication → URL Configuration | Site URL: the production address. Redirect URLs: `http://localhost:3000/**` and the Vercel preview pattern, e.g. `https://loving-keepers-*.vercel.app/**` |
-| Authentication → Sign In / Providers → Phone | Turn on phone. SMS OTP expiry: 600 seconds |
-| Authentication → Auth Hooks → Send SMS | HTTPS hook to `https://<site>/api/auth/send-sms`. Copy the generated secret into `SUPABASE_SEND_SMS_HOOK_SECRET` |
-| Authentication → Emails → SMTP Settings | Custom SMTP through Resend. Supabase's built-in email only reaches project team members |
+| Authentication → Sign In / Providers → Phone | When phone verification is switched on: turn on phone, SMS OTP expiry 600 seconds |
+| Authentication → Auth Hooks → Send SMS | When phone verification is switched on: HTTPS hook to `https://<site>/api/auth/send-sms`, secret in `SUPABASE_SEND_SMS_HOOK_SECRET` |
+| Authentication → Emails → SMTP Settings | Custom SMTP through Resend (`smtp.resend.com`, port 465, user `resend`) |
 | Authentication → Multi-Factor | TOTP on |
 
 ### Making a staff account

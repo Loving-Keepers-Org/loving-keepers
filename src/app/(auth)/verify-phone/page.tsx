@@ -12,7 +12,7 @@ export default async function VerifyPhonePage() {
   if (!session) redirect("/log-in?next=/verify-phone")
   const { role, phone, phone_verified } = session.profile
   if (isStaff(role)) redirect("/staff/two-step")
-  if (phone_verified) redirect(homeFor(role))
+  if (phone_verified || !session.phoneCheckRequired) redirect(homeFor(role))
 
   return (
     <AuthShell

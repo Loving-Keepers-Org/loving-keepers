@@ -19,6 +19,8 @@ export type Session = {
   profile: SessionProfile
   /** aal2 once two-step sign-in is done. Staff rights in the database need it. */
   aal: "aal1" | "aal2"
+  /** settings.require_phone_verification: SMS check before families and caregivers get in. */
+  phoneCheckRequired: boolean
 }
 
 /** The signed-in person and their profile, read once per request (through RLS). */
@@ -36,11 +38,16 @@ export const getSession = cache(async (): Promise<Session | null> => {
     .single()
   if (!profile) return null
 
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  const [{ data: aal }, { data: setting }] = await Promise.all([
+    supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+    supabase.from("settings").select("value").eq("key", "require_phone_verification").maybeSingle(),
+  ])
   return {
     userId: user.id,
     profile: profile as SessionProfile,
     aal: aal?.currentLevel === "aal2" ? "aal2" : "aal1",
+    // If the setting cannot be read, keep the stricter rule.
+    phoneCheckRequired: setting ? setting.value !== false : true,
   }
 })
 
@@ -48,7 +55,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
 export function nextStepFor(session: Session): string {
   const { role, phone_verified } = session.profile
   if (isStaff(role)) return session.aal === "aal2" ? "/admin" : "/staff/two-step"
-  if (!phone_verified) return "/verify-phone"
+  if (session.phoneCheckRequired && !phone_verified) return "/verify-phone"
   return homeFor(role)
 }
 
@@ -58,8 +65,9 @@ export type AreaAccess =
 
 /**
  * Gate for each portal's layout. Sends people who are signed out to log in, staff without
- * two-step sign-in to the code screen, and families and caregivers without a verified phone to
- * phone verification. Anyone else in the wrong area is refused.
+ * two-step sign-in to the code screen, and (while settings.require_phone_verification is on)
+ * families and caregivers without a verified phone to phone verification. Anyone else in the
+ * wrong area is refused.
  */
 export async function requireArea(area: "family" | "caregiver" | "admin"): Promise<AreaAccess> {
   const session = await getSession()
@@ -72,7 +80,7 @@ export async function requireArea(area: "family" | "caregiver" | "admin"): Promi
   if (!roleMatches) return { allowed: false, reason: "wrong-role", session }
 
   if (area === "admin" && session.aal !== "aal2") redirect("/staff/two-step")
-  if (area !== "admin" && !phone_verified) redirect("/verify-phone")
+  if (area !== "admin" && session.phoneCheckRequired && !phone_verified) redirect("/verify-phone")
 
   return { allowed: true, session }
 }
