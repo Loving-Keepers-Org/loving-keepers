@@ -1,35 +1,151 @@
 import type { Metadata } from "next"
-import { requireArea } from "@/lib/auth/session"
-import { createClient } from "@/lib/supabase/server"
+import Link from "next/link"
+import { Check } from "lucide-react"
+import { Panel } from "@/components/caregiver/wizard-shell"
+import { FormMessage } from "@/components/ui/field"
+import { getMissing, getMyCaregiver } from "@/lib/caregiver/data"
+import { STEPS, stepHref, stepIsDone } from "@/lib/caregiver/steps"
 
 export const metadata: Metadata = { title: "Your caregiver dashboard | Loving Keepers" }
 
 const STATUS_TEXT: Record<string, string> = {
-  applied: "Your application is open. Finish it so a coordinator can review it.",
+  applied: "A coordinator will review your application and contact you.",
   checks: "A coordinator is checking your ID, address and references.",
   interview: "A coordinator will contact you to arrange your interview and practical assessment.",
-  approved: "You are approved. Offers for your approved services will appear here.",
-  suspended: "Your account is on hold while a coordinator reviews it.",
-  rejected: "Your application was not successful this time.",
+  suspended: "Your account is on hold while a coordinator reviews it. They will contact you.",
+  rejected: "Your application was not successful this time. Contact us if you have questions.",
 }
 
-export default async function CaregiverHome() {
-  const access = await requireArea("caregiver")
-  if (!access.allowed) return null
-  const supabase = await createClient()
-  const { data: caregiver } = await supabase
-    .from("caregivers")
-    .select("status")
-    .eq("profile_id", access.session.profile.id)
-    .single()
-  const firstName = access.session.profile.full_name.split(" ")[0]
+const SERVICE_STATUS = { pending: "Waiting for review", approved: "Approved", rejected: "Not approved" } as const
+
+const primaryLink =
+  "inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-5 font-bold text-primary-foreground hover:bg-accent-hover"
+const textLink = "inline-flex min-h-11 items-center underline underline-offset-4"
+
+const fmtDate = (d: string) =>
+  new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "Africa/Lagos" }).format(new Date(d))
+
+export default async function CaregiverHome({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
+  const { session, caregiver, supabase } = await getMyCaregiver()
+  const { sent } = await searchParams
+  const firstName = session.profile.full_name.split(" ")[0]
+
+  // Not sent yet: show progress and where to carry on.
+  if (!caregiver.application_submitted_at) {
+    const missing = await getMissing()
+    const steps = STEPS.filter((s) => s.slug !== "review")
+    const started = caregiver.application_step > 1
+    return (
+      <>
+        <h1 className="text-3xl">{started ? `Welcome back, ${firstName}` : `Welcome, ${firstName}`}</h1>
+        <p className="mt-3 text-muted-foreground">
+          Finish your application so a coordinator can review it. It takes about 15 minutes, and your answers are saved as
+          you go.
+        </p>
+        <div className="mt-8">
+          <Panel>
+            <ol className="flex flex-col gap-1">
+              {steps.map((s, i) => {
+                const done = stepIsDone(s.slug, missing)
+                return (
+                  <li key={s.slug}>
+                    <Link href={stepHref(s.slug)} className="flex min-h-11 items-center gap-3 rounded-md px-2 hover:bg-mist">
+                      <span
+                        aria-hidden
+                        className={
+                          "flex size-7 shrink-0 items-center justify-center rounded-full text-base " +
+                          (done ? "bg-foreground text-background" : "border border-input")
+                        }
+                      >
+                        {done ? <Check className="size-4" /> : i + 1}
+                      </span>
+                      <span>{s.title}</span>
+                      <span className="sr-only">{done ? "(done)" : "(to do)"}</span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ol>
+            <Link href="/caregiver/application" className={`${primaryLink} mt-6 w-full`}>
+              {started ? "Carry on with my application" : "Start my application"}
+            </Link>
+          </Panel>
+        </div>
+      </>
+    )
+  }
+
+  const { data: services } = await supabase
+    .from("caregiver_services")
+    .select("service_code, status, services(name)")
+    .eq("caregiver_id", caregiver.id)
+
+  const approved = caregiver.status === "approved"
+  const nextAction = !approved
+    ? null
+    : !caregiver.agreement_accepted_at
+      ? { href: "/caregiver/agreement", label: "Read and accept the agreement", text: "You are approved. Next, accept the provider agreement, then add the bank account we pay you into." }
+      : !caregiver.paystack_subaccount_code
+        ? { href: "/caregiver/payouts", label: "Add my bank account", text: "Add the bank account we pay you into. Then you are ready for offers." }
+        : null
+
   return (
     <>
       <h1 className="text-3xl">Welcome, {firstName}</h1>
-      <section className="mt-8 rounded-xl bg-card p-6">
-        <h2 className="text-xl">Your application</h2>
-        <p className="mt-2 text-muted-foreground">{STATUS_TEXT[caregiver?.status ?? "applied"]}</p>
-      </section>
+      {sent && (
+        <div className="mt-6">
+          <FormMessage tone="info">Your application has been sent. We will contact you about the next steps.</FormMessage>
+        </div>
+      )}
+      <div className="mt-8 flex flex-col gap-8">
+        <Panel title={approved ? "You are approved" : "Your application"}>
+          <p className="text-muted-foreground">Sent on {fmtDate(caregiver.application_submitted_at)}.</p>
+          {nextAction ? (
+            <>
+              <p className="mt-3">{nextAction.text}</p>
+              <Link href={nextAction.href} className={`${primaryLink} mt-5`}>
+                {nextAction.label}
+              </Link>
+            </>
+          ) : (
+            <p className="mt-3">
+              {approved ? "You are ready for offers. New offers will appear here." : STATUS_TEXT[caregiver.status]}
+            </p>
+          )}
+        </Panel>
+
+        <Panel title="Your services">
+          <ul className="flex flex-col gap-1">
+            {(services ?? []).map((s) => (
+              <li key={s.service_code} className="flex flex-wrap justify-between gap-2 py-1">
+                <span>{(s.services as { name: string } | null)?.name ?? s.service_code}</span>
+                <span className="text-muted-foreground">{SERVICE_STATUS[s.status]}</span>
+              </li>
+            ))}
+          </ul>
+          <Link href={stepHref("services")} className={textLink}>
+            Offer another service
+          </Link>
+        </Panel>
+
+        <Panel title="Your week">
+          <p className="text-muted-foreground">Keep your working times and days off up to date so we only offer you shifts you can take.</p>
+          <Link href="/caregiver/availability" className={textLink}>
+            Change working times or add days off
+          </Link>
+        </Panel>
+
+        <Panel title="Documents">
+          <Link href={stepHref("documents")} className={textLink}>
+            See or add documents
+          </Link>
+          {approved && caregiver.agreement_accepted_at && (
+            <Link href="/caregiver/agreement" className={`${textLink} ml-6`}>
+              Provider agreement
+            </Link>
+          )}
+        </Panel>
+      </div>
     </>
   )
 }

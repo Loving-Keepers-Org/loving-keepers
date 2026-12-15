@@ -844,6 +844,7 @@ export type Database = {
           agreement_accepted_at: string | null
           agreement_version: string | null
           application_step: number
+          application_submitted_at: string | null
           bank_name: string | null
           bio: string
           created_at: string
@@ -869,6 +870,7 @@ export type Database = {
           agreement_accepted_at?: string | null
           agreement_version?: string | null
           application_step?: number
+          application_submitted_at?: string | null
           bank_name?: string | null
           bio?: string
           created_at?: string
@@ -893,6 +895,7 @@ export type Database = {
           agreement_accepted_at?: string | null
           agreement_version?: string | null
           application_step?: number
+          application_submitted_at?: string | null
           bank_name?: string | null
           bio?: string
           created_at?: string
@@ -1895,7 +1898,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_provider_agreement: {
+        Args: { p_version: string }
+        Returns: string
+      }
+      caregiver_application_missing: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      submit_caregiver_application: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
     }
     Enums: {
       age_band: "infant" | "child" | "teen" | "adult" | "older_adult"

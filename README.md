@@ -73,3 +73,11 @@ update public.profiles set role = 'coordinator' where email = 'name@lovingkeeper
 ```
 
 They set up two-step sign-in the next time they log in.
+
+## Caregiver portal (build step 3)
+
+- `/caregiver/application` opens the first unfinished step of a 5-step wizard: about you (with photo), services and travel, working times and days off, documents and references with consent to checks, then check and send. Every step saves as it goes.
+- The database decides what is missing (`caregiver_application_missing()`) and refuses to submit an incomplete application (`submit_caregiver_application()`).
+- Files upload from the phone straight into private storage through one-time signed links; images are shrunk first to save data. Documents open through links that expire in 10 minutes.
+- After a coordinator approves them, caregivers accept the provider agreement (`accept_provider_agreement()`, current version only, time from the database clock) and add a payout account. The bank confirms the account holder's name, a Paystack subaccount is created, and only the bank name and last 4 digits are kept. Changing the account later goes through a coordinator.
+- The agreement text lives in `src/content/provider-agreement.tsx`, keyed by `settings.agreement_version`. Version `2026-12-v1` is a plain-language draft until the lawyer's final text arrives.
