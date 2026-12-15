@@ -784,6 +784,55 @@ export type Database = {
           },
         ]
       }
+      caregiver_status_events: {
+        Row: {
+          actor_id: string | null
+          caregiver_id: string
+          created_at: string
+          from_status: Database["public"]["Enums"]["caregiver_status"]
+          id: string
+          note: string
+          to_status: Database["public"]["Enums"]["caregiver_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          caregiver_id: string
+          created_at?: string
+          from_status: Database["public"]["Enums"]["caregiver_status"]
+          id?: string
+          note?: string
+          to_status: Database["public"]["Enums"]["caregiver_status"]
+          updated_at?: string
+        }
+        Update: {
+          actor_id?: string | null
+          caregiver_id?: string
+          created_at?: string
+          from_status?: Database["public"]["Enums"]["caregiver_status"]
+          id?: string
+          note?: string
+          to_status?: Database["public"]["Enums"]["caregiver_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregiver_status_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caregiver_status_events_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       caregiver_strikes: {
         Row: {
           booking_id: string | null
@@ -1905,6 +1954,22 @@ export type Database = {
       caregiver_application_missing: {
         Args: Record<PropertyKey, never>
         Returns: string[]
+      }
+      caregiver_checklist: {
+        Args: { p_caregiver_id: string }
+        Returns: {
+          done: boolean
+          item: string
+          stage: Database["public"]["Enums"]["caregiver_status"]
+        }[]
+      }
+      move_caregiver_stage: {
+        Args: {
+          p_caregiver_id: string
+          p_note?: string
+          p_to: Database["public"]["Enums"]["caregiver_status"]
+        }
+        Returns: undefined
       }
       submit_caregiver_application: {
         Args: Record<PropertyKey, never>

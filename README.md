@@ -81,3 +81,13 @@ They set up two-step sign-in the next time they log in.
 - Files upload from the phone straight into private storage through one-time signed links; images are shrunk first to save data. Documents open through links that expire in 10 minutes.
 - After a coordinator approves them, caregivers accept the provider agreement (`accept_provider_agreement()`, current version only, time from the database clock) and add a payout account. The bank confirms the account holder's name, a Paystack subaccount is created, and only the bank name and last 4 digits are kept. Changing the account later goes through a coordinator.
 - The agreement text lives in `src/content/provider-agreement.tsx`, keyed by `settings.agreement_version`. Version `2026-12-v1` is a plain-language draft until the lawyer's final text arrives.
+
+## Caregiver pipeline (build step 4)
+
+- `/admin/caregivers` lists applicants by stage: Applied, Checks, Interview, Approved, Suspended, Rejected, plus applications started but not sent. Oldest first. `/admin` shows the counts.
+- `/admin/caregivers/<id>` shows the applicant's details, documents (open, verify or reject with a note, set an expiry date), references (mark as called), checks (record ID, address, reference, guarantor, interview and practical results), per-service approval, working hours and the stage history.
+- Stages only move through `move_caregiver_stage()`. Allowed moves: Applied → Checks; Checks → Interview; Interview → Approved; Approved → Suspended; Suspended → Approved; any of these back one stage; Rejected from Applied, Checks, Interview or Suspended. Rejecting or suspending needs a reason.
+- The checklist (`caregiver_checklist()`) gates each move. Interview needs a verified ID document and passed ID, address and reference checks. Approved needs those plus a passed interview, a passed practical and at least one approved service. The latest result of each check counts.
+- Who recorded a check, approved a service or reviewed a document is stamped by the database from the signed-in coordinator, not taken from the form. Every move goes in `caregiver_status_events` and the audit log.
+- What referees say goes in the reference check's notes, which only staff can read. Caregivers can add and remove references but cannot change one, or remove one a coordinator has called.
+- Check results store the verification provider's pass/fail reference only, never a full ID or NIN number.
