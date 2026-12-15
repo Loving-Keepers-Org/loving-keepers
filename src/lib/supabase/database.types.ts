@@ -1,3 +1,2168 @@
-// Placeholder until the Supabase project is linked. Regenerate with: pnpm db:types
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type Database = any;
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          after: Json | null
+          before: Json | null
+          created_at: string
+          entity: string
+          entity_id: string | null
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          after?: Json | null
+          before?: Json | null
+          created_at?: string
+          entity: string
+          entity_id?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          after?: Json | null
+          before?: Json | null
+          created_at?: string
+          entity?: string
+          entity_id?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_log_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      authorised_contacts: {
+        Row: {
+          accepted_at: string | null
+          can_manage_bookings: boolean
+          can_view_updates: boolean
+          care_recipient_id: string
+          contact_profile_id: string | null
+          created_at: string
+          family_profile_id: string
+          id: string
+          invite_email: string | null
+          invite_phone: string | null
+          revoked_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          can_manage_bookings?: boolean
+          can_view_updates?: boolean
+          care_recipient_id: string
+          contact_profile_id?: string | null
+          created_at?: string
+          family_profile_id: string
+          id?: string
+          invite_email?: string | null
+          invite_phone?: string | null
+          revoked_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          can_manage_bookings?: boolean
+          can_view_updates?: boolean
+          care_recipient_id?: string
+          contact_profile_id?: string | null
+          created_at?: string
+          family_profile_id?: string
+          id?: string
+          invite_email?: string | null
+          invite_phone?: string | null
+          revoked_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "authorised_contacts_care_recipient_id_fkey"
+            columns: ["care_recipient_id"]
+            isOneToOne: false
+            referencedRelation: "care_recipients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "authorised_contacts_contact_profile_id_fkey"
+            columns: ["contact_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "authorised_contacts_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      availability: {
+        Row: {
+          caregiver_id: string
+          created_at: string
+          end_time: string
+          id: string
+          start_time: string
+          updated_at: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          caregiver_id: string
+          created_at?: string
+          end_time: string
+          id?: string
+          start_time: string
+          updated_at?: string
+          weekday: number
+        }
+        Update: {
+          caregiver_id?: string
+          created_at?: string
+          end_time?: string
+          id?: string
+          start_time?: string
+          updated_at?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "availability_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      availability_blocks: {
+        Row: {
+          caregiver_id: string
+          created_at: string
+          ends_on: string
+          id: string
+          reason: string
+          starts_on: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          caregiver_id: string
+          created_at?: string
+          ends_on: string
+          id?: string
+          reason?: string
+          starts_on: string
+          updated_at?: string
+        }
+        Update: {
+          caregiver_id?: string
+          created_at?: string
+          ends_on?: string
+          id?: string
+          reason?: string
+          starts_on?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "availability_blocks_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_requests: {
+        Row: {
+          area_id: string | null
+          care_recipient_id: string
+          created_at: string
+          duties: string
+          end_at: string
+          family_profile_id: string
+          hours: number
+          id: string
+          is_diaspora: boolean
+          no_match_reason: string | null
+          notes: string
+          package_code: string | null
+          quoted_service_kobo: number
+          schedule_rule: Json | null
+          service_code: string
+          start_at: string
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+          urgent_override_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          area_id?: string | null
+          care_recipient_id: string
+          created_at?: string
+          duties?: string
+          end_at: string
+          family_profile_id: string
+          hours: number
+          id?: string
+          is_diaspora?: boolean
+          no_match_reason?: string | null
+          notes?: string
+          package_code?: string | null
+          quoted_service_kobo: number
+          schedule_rule?: Json | null
+          service_code: string
+          start_at: string
+          status?: Database["public"]["Enums"]["request_status"]
+          updated_at?: string
+          urgent_override_by?: string | null
+        }
+        Update: {
+          area_id?: string | null
+          care_recipient_id?: string
+          created_at?: string
+          duties?: string
+          end_at?: string
+          family_profile_id?: string
+          hours?: number
+          id?: string
+          is_diaspora?: boolean
+          no_match_reason?: string | null
+          notes?: string
+          package_code?: string | null
+          quoted_service_kobo?: number
+          schedule_rule?: Json | null
+          service_code?: string
+          start_at?: string
+          status?: Database["public"]["Enums"]["request_status"]
+          updated_at?: string
+          urgent_override_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_requests_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "service_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_requests_care_recipient_id_fkey"
+            columns: ["care_recipient_id"]
+            isOneToOne: false
+            referencedRelation: "care_recipients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_requests_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_requests_package_code_fkey"
+            columns: ["package_code"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "booking_requests_service_code_fkey"
+            columns: ["service_code"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "booking_requests_urgent_override_by_fkey"
+            columns: ["urgent_override_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bookings: {
+        Row: {
+          assessment_credit_kobo: number
+          assessment_fee_kobo: number
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          care_recipient_id: string
+          caregiver_id: string
+          caregiver_net_kobo: number
+          commission_bps: number
+          commission_kobo: number
+          completed_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          end_at: string
+          family_profile_id: string
+          fee_kobo: number
+          id: string
+          request_id: string
+          review_window_ends_at: string | null
+          service_kobo: number
+          start_at: string
+          status: Database["public"]["Enums"]["booking_status"]
+          transport_kobo: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assessment_credit_kobo?: number
+          assessment_fee_kobo?: number
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          care_recipient_id: string
+          caregiver_id: string
+          caregiver_net_kobo: number
+          commission_bps: number
+          commission_kobo: number
+          completed_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          end_at: string
+          family_profile_id: string
+          fee_kobo: number
+          id?: string
+          request_id: string
+          review_window_ends_at?: string | null
+          service_kobo: number
+          start_at: string
+          status?: Database["public"]["Enums"]["booking_status"]
+          transport_kobo?: number
+          updated_at?: string
+        }
+        Update: {
+          assessment_credit_kobo?: number
+          assessment_fee_kobo?: number
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          care_recipient_id?: string
+          caregiver_id?: string
+          caregiver_net_kobo?: number
+          commission_bps?: number
+          commission_kobo?: number
+          completed_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          end_at?: string
+          family_profile_id?: string
+          fee_kobo?: number
+          id?: string
+          request_id?: string
+          review_window_ends_at?: string | null
+          service_kobo?: number
+          start_at?: string
+          status?: Database["public"]["Enums"]["booking_status"]
+          transport_kobo?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_cancelled_by_fkey"
+            columns: ["cancelled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_care_recipient_id_fkey"
+            columns: ["care_recipient_id"]
+            isOneToOne: false
+            referencedRelation: "care_recipients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "booking_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      care_circle_subscriptions: {
+        Row: {
+          amount_kobo: number
+          created_at: string
+          family_profile_id: string
+          id: string
+          notes: string
+          period_end: string
+          period_start: string
+          recorded_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kobo: number
+          created_at?: string
+          family_profile_id: string
+          id?: string
+          notes?: string
+          period_end: string
+          period_start: string
+          recorded_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_kobo?: number
+          created_at?: string
+          family_profile_id?: string
+          id?: string
+          notes?: string
+          period_end?: string
+          period_start?: string
+          recorded_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "care_circle_subscriptions_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "care_circle_subscriptions_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      care_recipients: {
+        Row: {
+          address: string
+          age_band: Database["public"]["Enums"]["age_band"]
+          archived_at: string | null
+          area_id: string | null
+          consent_basis: Database["public"]["Enums"]["consent_basis"] | null
+          consent_by: string | null
+          consent_recorded_at: string | null
+          consent_wording_version: string | null
+          created_at: string
+          emergency_contact_name: string
+          emergency_contact_phone: string
+          family_profile_id: string
+          health_notes: string
+          id: string
+          lat: number | null
+          lng: number | null
+          mobility_notes: string
+          name: string
+          routines: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          age_band: Database["public"]["Enums"]["age_band"]
+          archived_at?: string | null
+          area_id?: string | null
+          consent_basis?: Database["public"]["Enums"]["consent_basis"] | null
+          consent_by?: string | null
+          consent_recorded_at?: string | null
+          consent_wording_version?: string | null
+          created_at?: string
+          emergency_contact_name?: string
+          emergency_contact_phone?: string
+          family_profile_id: string
+          health_notes?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          mobility_notes?: string
+          name: string
+          routines?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          age_band?: Database["public"]["Enums"]["age_band"]
+          archived_at?: string | null
+          area_id?: string | null
+          consent_basis?: Database["public"]["Enums"]["consent_basis"] | null
+          consent_by?: string | null
+          consent_recorded_at?: string | null
+          consent_wording_version?: string | null
+          created_at?: string
+          emergency_contact_name?: string
+          emergency_contact_phone?: string
+          family_profile_id?: string
+          health_notes?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          mobility_notes?: string
+          name?: string
+          routines?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "care_recipients_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "service_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "care_recipients_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      caregiver_checks: {
+        Row: {
+          caregiver_id: string
+          check_type: Database["public"]["Enums"]["check_type"]
+          checked_at: string | null
+          checked_by: string | null
+          created_at: string
+          id: string
+          notes: string
+          provider_ref: string | null
+          result: Database["public"]["Enums"]["check_result"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          caregiver_id: string
+          check_type: Database["public"]["Enums"]["check_type"]
+          checked_at?: string | null
+          checked_by?: string | null
+          created_at?: string
+          id?: string
+          notes?: string
+          provider_ref?: string | null
+          result?: Database["public"]["Enums"]["check_result"]
+          updated_at?: string
+        }
+        Update: {
+          caregiver_id?: string
+          check_type?: Database["public"]["Enums"]["check_type"]
+          checked_at?: string | null
+          checked_by?: string | null
+          created_at?: string
+          id?: string
+          notes?: string
+          provider_ref?: string | null
+          result?: Database["public"]["Enums"]["check_result"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregiver_checks_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caregiver_checks_checked_by_fkey"
+            columns: ["checked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      caregiver_documents: {
+        Row: {
+          caregiver_id: string
+          created_at: string
+          expires_on: string | null
+          id: string
+          review_note: string
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["document_status"]
+          storage_path: string
+          type: Database["public"]["Enums"]["document_type"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          caregiver_id: string
+          created_at?: string
+          expires_on?: string | null
+          id?: string
+          review_note?: string
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["document_status"]
+          storage_path: string
+          type: Database["public"]["Enums"]["document_type"]
+          updated_at?: string
+        }
+        Update: {
+          caregiver_id?: string
+          created_at?: string
+          expires_on?: string | null
+          id?: string
+          review_note?: string
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["document_status"]
+          storage_path?: string
+          type?: Database["public"]["Enums"]["document_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregiver_documents_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caregiver_documents_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      caregiver_references: {
+        Row: {
+          caregiver_id: string
+          contacted_at: string | null
+          created_at: string
+          id: string
+          name: string
+          notes: string
+          phone: string
+          relationship: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          caregiver_id: string
+          contacted_at?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string
+          phone: string
+          relationship?: string
+          updated_at?: string
+        }
+        Update: {
+          caregiver_id?: string
+          contacted_at?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string
+          phone?: string
+          relationship?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregiver_references_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      caregiver_services: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          caregiver_id: string
+          created_at: string
+          id: string
+          notes: string
+          service_code: string
+          status: Database["public"]["Enums"]["caregiver_service_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          caregiver_id: string
+          created_at?: string
+          id?: string
+          notes?: string
+          service_code: string
+          status?: Database["public"]["Enums"]["caregiver_service_status"]
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          caregiver_id?: string
+          created_at?: string
+          id?: string
+          notes?: string
+          service_code?: string
+          status?: Database["public"]["Enums"]["caregiver_service_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregiver_services_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caregiver_services_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caregiver_services_service_code_fkey"
+            columns: ["service_code"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      caregiver_strikes: {
+        Row: {
+          booking_id: string | null
+          caregiver_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          reason: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id?: string | null
+          caregiver_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          reason: string
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string | null
+          caregiver_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          reason?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregiver_strikes_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caregiver_strikes_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caregiver_strikes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      caregivers: {
+        Row: {
+          account_last4: string | null
+          age_groups: Database["public"]["Enums"]["age_band"][]
+          agreement_accepted_at: string | null
+          agreement_version: string | null
+          application_step: number
+          bank_name: string | null
+          bio: string
+          created_at: string
+          date_of_birth: string | null
+          home_area_id: string | null
+          home_lat: number | null
+          home_lng: number | null
+          id: string
+          languages: string[]
+          paystack_subaccount_code: string | null
+          photo_path: string | null
+          profile_id: string
+          reliability_strikes: number
+          status: Database["public"]["Enums"]["caregiver_status"]
+          travel_radius_km: number
+          updated_at: string
+          years_experience: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_last4?: string | null
+          age_groups?: Database["public"]["Enums"]["age_band"][]
+          agreement_accepted_at?: string | null
+          agreement_version?: string | null
+          application_step?: number
+          bank_name?: string | null
+          bio?: string
+          created_at?: string
+          date_of_birth?: string | null
+          home_area_id?: string | null
+          home_lat?: number | null
+          home_lng?: number | null
+          id?: string
+          languages?: string[]
+          paystack_subaccount_code?: string | null
+          photo_path?: string | null
+          profile_id: string
+          reliability_strikes?: number
+          status?: Database["public"]["Enums"]["caregiver_status"]
+          travel_radius_km?: number
+          updated_at?: string
+          years_experience?: number | null
+        }
+        Update: {
+          account_last4?: string | null
+          age_groups?: Database["public"]["Enums"]["age_band"][]
+          agreement_accepted_at?: string | null
+          agreement_version?: string | null
+          application_step?: number
+          bank_name?: string | null
+          bio?: string
+          created_at?: string
+          date_of_birth?: string | null
+          home_area_id?: string | null
+          home_lat?: number | null
+          home_lng?: number | null
+          id?: string
+          languages?: string[]
+          paystack_subaccount_code?: string | null
+          photo_path?: string | null
+          profile_id?: string
+          reliability_strikes?: number
+          status?: Database["public"]["Enums"]["caregiver_status"]
+          travel_radius_km?: number
+          updated_at?: string
+          years_experience?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregivers_home_area_id_fkey"
+            columns: ["home_area_id"]
+            isOneToOne: false
+            referencedRelation: "service_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caregivers_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consents: {
+        Row: {
+          created_at: string
+          given_at: string
+          id: string
+          profile_id: string
+          subject: Database["public"]["Enums"]["consent_subject"]
+          subject_id: string | null
+          updated_at: string
+          withdrawn_at: string | null
+          wording_version: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          given_at?: string
+          id?: string
+          profile_id: string
+          subject: Database["public"]["Enums"]["consent_subject"]
+          subject_id?: string | null
+          updated_at?: string
+          withdrawn_at?: string | null
+          wording_version: string
+        }
+        Update: {
+          created_at?: string
+          given_at?: string
+          id?: string
+          profile_id?: string
+          subject?: Database["public"]["Enums"]["consent_subject"]
+          subject_id?: string | null
+          updated_at?: string
+          withdrawn_at?: string | null
+          wording_version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consents_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_blocks: {
+        Row: {
+          caregiver_id: string
+          created_at: string
+          family_profile_id: string
+          id: string
+          reason: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          caregiver_id: string
+          created_at?: string
+          family_profile_id: string
+          id?: string
+          reason?: string
+          updated_at?: string
+        }
+        Update: {
+          caregiver_id?: string
+          created_at?: string
+          family_profile_id?: string
+          id?: string
+          reason?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_blocks_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_blocks_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      issues: {
+        Row: {
+          booking_id: string | null
+          closed_at: string | null
+          created_at: string
+          description: string
+          disputed_kobo: number
+          id: string
+          notes: string
+          outcome: string | null
+          owner_id: string | null
+          raised_by: string
+          severity: Database["public"]["Enums"]["issue_severity"]
+          status: Database["public"]["Enums"]["issue_status"]
+          type: Database["public"]["Enums"]["issue_type"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id?: string | null
+          closed_at?: string | null
+          created_at?: string
+          description: string
+          disputed_kobo?: number
+          id?: string
+          notes?: string
+          outcome?: string | null
+          owner_id?: string | null
+          raised_by: string
+          severity?: Database["public"]["Enums"]["issue_severity"]
+          status?: Database["public"]["Enums"]["issue_status"]
+          type: Database["public"]["Enums"]["issue_type"]
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string | null
+          closed_at?: string | null
+          created_at?: string
+          description?: string
+          disputed_kobo?: number
+          id?: string
+          notes?: string
+          outcome?: string | null
+          owner_id?: string | null
+          raised_by?: string
+          severity?: Database["public"]["Enums"]["issue_severity"]
+          status?: Database["public"]["Enums"]["issue_status"]
+          type?: Database["public"]["Enums"]["issue_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "issues_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "issues_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "issues_raised_by_fkey"
+            columns: ["raised_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          channel: Database["public"]["Enums"]["notification_channel"]
+          created_at: string
+          error: string | null
+          id: string
+          payload: NonNullable<Json>
+          profile_id: string | null
+          provider_ref: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["notification_status"]
+          template: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: Database["public"]["Enums"]["notification_channel"]
+          created_at?: string
+          error?: string | null
+          id?: string
+          payload?: NonNullable<Json>
+          profile_id?: string | null
+          provider_ref?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["notification_status"]
+          template: string
+          updated_at?: string
+        }
+        Update: {
+          channel?: Database["public"]["Enums"]["notification_channel"]
+          created_at?: string
+          error?: string | null
+          id?: string
+          payload?: NonNullable<Json>
+          profile_id?: string | null
+          provider_ref?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["notification_status"]
+          template?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offers: {
+        Row: {
+          booking_id: string
+          caregiver_id: string
+          created_at: string
+          decline_reason: string | null
+          expires_at: string | null
+          id: string
+          responded_at: string | null
+          status: Database["public"]["Enums"]["offer_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          caregiver_id: string
+          created_at?: string
+          decline_reason?: string | null
+          expires_at?: string | null
+          id?: string
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["offer_status"]
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string
+          caregiver_id?: string
+          created_at?: string
+          decline_reason?: string | null
+          expires_at?: string | null
+          id?: string
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["offer_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offers_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      packages: {
+        Row: {
+          active: boolean
+          code: string
+          commission_bps: number
+          created_at: string
+          days: number
+          hours: number
+          id: string
+          kind: Database["public"]["Enums"]["package_kind"]
+          name: string
+          needs_review: boolean
+          price_kobo: number
+          service_code: string | null
+          sort_order: number
+          special_needs_uplift: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          commission_bps: number
+          created_at?: string
+          days: number
+          hours: number
+          id?: string
+          kind: Database["public"]["Enums"]["package_kind"]
+          name: string
+          needs_review?: boolean
+          price_kobo: number
+          service_code?: string | null
+          sort_order?: number
+          special_needs_uplift?: boolean
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          commission_bps?: number
+          created_at?: string
+          days?: number
+          hours?: number
+          id?: string
+          kind?: Database["public"]["Enums"]["package_kind"]
+          name?: string
+          needs_review?: boolean
+          price_kobo?: number
+          service_code?: string | null
+          sort_order?: number
+          special_needs_uplift?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packages_service_code_fkey"
+            columns: ["service_code"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount_kobo: number
+          booking_id: string
+          card_country: string | null
+          channel: string | null
+          created_at: string
+          currency: string
+          fee_kobo: number
+          id: string
+          paid_at: string | null
+          payer_profile_id: string
+          paystack_reference: string
+          raw_event: Json | null
+          status: Database["public"]["Enums"]["payment_status"]
+          updated_at: string
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kobo: number
+          booking_id: string
+          card_country?: string | null
+          channel?: string | null
+          created_at?: string
+          currency?: string
+          fee_kobo: number
+          id?: string
+          paid_at?: string | null
+          payer_profile_id: string
+          paystack_reference: string
+          raw_event?: Json | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          amount_kobo?: number
+          booking_id?: string
+          card_country?: string | null
+          channel?: string | null
+          created_at?: string
+          currency?: string
+          fee_kobo?: number
+          id?: string
+          paid_at?: string | null
+          payer_profile_id?: string
+          paystack_reference?: string
+          raw_event?: Json | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_payer_profile_id_fkey"
+            columns: ["payer_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payouts: {
+        Row: {
+          amount_kobo: number
+          booking_id: string
+          caregiver_id: string
+          created_at: string
+          eligible_at: string | null
+          held_kobo: number
+          hold_reason: string | null
+          id: string
+          paystack_transfer_code: string | null
+          released_at: string | null
+          released_by: string | null
+          status: Database["public"]["Enums"]["payout_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kobo: number
+          booking_id: string
+          caregiver_id: string
+          created_at?: string
+          eligible_at?: string | null
+          held_kobo?: number
+          hold_reason?: string | null
+          id?: string
+          paystack_transfer_code?: string | null
+          released_at?: string | null
+          released_by?: string | null
+          status?: Database["public"]["Enums"]["payout_status"]
+          updated_at?: string
+        }
+        Update: {
+          amount_kobo?: number
+          booking_id?: string
+          caregiver_id?: string
+          created_at?: string
+          eligible_at?: string | null
+          held_kobo?: number
+          hold_reason?: string | null
+          id?: string
+          paystack_transfer_code?: string | null
+          released_at?: string | null
+          released_by?: string | null
+          status?: Database["public"]["Enums"]["payout_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payouts_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payouts_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payouts_released_by_fkey"
+            columns: ["released_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      paystack_events: {
+        Row: {
+          created_at: string
+          event_key: string
+          event_type: string
+          id: string
+          payload: NonNullable<Json>
+          processed_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_key: string
+          event_type: string
+          id?: string
+          payload: NonNullable<Json>
+          processed_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          event_key?: string
+          event_type?: string
+          id?: string
+          payload?: NonNullable<Json>
+          processed_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          country: string
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          phone: string | null
+          phone_verified: boolean
+          role: Database["public"]["Enums"]["user_role"]
+          status: Database["public"]["Enums"]["profile_status"]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          country?: string
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          phone?: string | null
+          phone_verified?: boolean
+          role?: Database["public"]["Enums"]["user_role"]
+          status?: Database["public"]["Enums"]["profile_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          phone?: string | null
+          phone_verified?: boolean
+          role?: Database["public"]["Enums"]["user_role"]
+          status?: Database["public"]["Enums"]["profile_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      refunds: {
+        Row: {
+          amount_kobo: number
+          created_at: string
+          created_by: string | null
+          id: string
+          payment_id: string
+          paystack_refund_id: string | null
+          reason: string
+          status: Database["public"]["Enums"]["refund_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kobo: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          payment_id: string
+          paystack_refund_id?: string | null
+          reason: string
+          status?: Database["public"]["Enums"]["refund_status"]
+          updated_at?: string
+        }
+        Update: {
+          amount_kobo?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          payment_id?: string
+          paystack_refund_id?: string | null
+          reason?: string
+          status?: Database["public"]["Enums"]["refund_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "refunds_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "refunds_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reviews: {
+        Row: {
+          booking_id: string
+          caregiver_id: string
+          comment: string
+          created_at: string
+          family_profile_id: string
+          id: string
+          rating: number
+          updated_at: string
+          visible: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          caregiver_id: string
+          comment?: string
+          created_at?: string
+          family_profile_id: string
+          id?: string
+          rating: number
+          updated_at?: string
+          visible?: boolean
+        }
+        Update: {
+          booking_id?: string
+          caregiver_id?: string
+          comment?: string
+          created_at?: string
+          family_profile_id?: string
+          id?: string
+          rating?: number
+          updated_at?: string
+          visible?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_areas: {
+        Row: {
+          active: boolean
+          centre_lat: number
+          centre_lng: number
+          city: string
+          created_at: string
+          id: string
+          name: string
+          radius_km: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          centre_lat: number
+          centre_lng: number
+          city?: string
+          created_at?: string
+          id?: string
+          name: string
+          radius_km: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          centre_lat?: number
+          centre_lng?: number
+          city?: string
+          created_at?: string
+          id?: string
+          name?: string
+          radius_km?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      services: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          description: string
+          hourly_rate_kobo: number
+          id: string
+          is_clinical: boolean
+          min_hours: number
+          name: string
+          needs_review: boolean
+          sort_order: number
+          transport_at_cost: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          description?: string
+          hourly_rate_kobo: number
+          id?: string
+          is_clinical?: boolean
+          min_hours: number
+          name: string
+          needs_review?: boolean
+          sort_order?: number
+          transport_at_cost?: boolean
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          description?: string
+          hourly_rate_kobo?: number
+          id?: string
+          is_clinical?: boolean
+          min_hours?: number
+          name?: string
+          needs_review?: boolean
+          sort_order?: number
+          transport_at_cost?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      settings: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          is_public: boolean
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          is_public?: boolean
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          is_public?: boolean
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shortlists: {
+        Row: {
+          availability_confirmed: boolean
+          caregiver_id: string
+          chosen: boolean
+          confirmed_by: string | null
+          created_at: string
+          id: string
+          reasons: NonNullable<Json>
+          request_id: string
+          score: number
+          sent_to_family_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          availability_confirmed?: boolean
+          caregiver_id: string
+          chosen?: boolean
+          confirmed_by?: string | null
+          created_at?: string
+          id?: string
+          reasons?: NonNullable<Json>
+          request_id: string
+          score?: number
+          sent_to_family_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          availability_confirmed?: boolean
+          caregiver_id?: string
+          chosen?: boolean
+          confirmed_by?: string | null
+          created_at?: string
+          id?: string
+          reasons?: NonNullable<Json>
+          request_id?: string
+          score?: number
+          sent_to_family_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shortlists_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shortlists_confirmed_by_fkey"
+            columns: ["confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shortlists_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "booking_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_passports: {
+        Row: {
+          appointments: string
+          care_recipient_id: string
+          communication: string
+          created_at: string
+          do_not_do: string
+          id: string
+          mobility: string
+          routines: string
+          sensory: string
+          triggers: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          appointments?: string
+          care_recipient_id: string
+          communication?: string
+          created_at?: string
+          do_not_do?: string
+          id?: string
+          mobility?: string
+          routines?: string
+          sensory?: string
+          triggers?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          appointments?: string
+          care_recipient_id?: string
+          communication?: string
+          created_at?: string
+          do_not_do?: string
+          id?: string
+          mobility?: string
+          routines?: string
+          sensory?: string
+          triggers?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_passports_care_recipient_id_fkey"
+            columns: ["care_recipient_id"]
+            isOneToOne: true
+            referencedRelation: "care_recipients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_passports_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      visits: {
+        Row: {
+          booking_id: string
+          caregiver_note: string
+          check_in_at: string | null
+          check_in_lat: number | null
+          check_in_lng: number | null
+          check_out_at: string | null
+          check_out_lat: number | null
+          check_out_lng: number | null
+          created_at: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          caregiver_note?: string
+          check_in_at?: string | null
+          check_in_lat?: number | null
+          check_in_lng?: number | null
+          check_out_at?: string | null
+          check_out_lat?: number | null
+          check_out_lng?: number | null
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string
+          caregiver_note?: string
+          check_in_at?: string | null
+          check_in_lat?: number | null
+          check_in_lng?: number | null
+          check_out_at?: string | null
+          check_out_lat?: number | null
+          check_out_lng?: number | null
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visits_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      age_band: "infant" | "child" | "teen" | "adult" | "older_adult"
+      booking_status:
+        | "awaiting_payment"
+        | "confirmed"
+        | "in_progress"
+        | "review_window"
+        | "issue_raised"
+        | "completed"
+        | "cancelled"
+      caregiver_service_status: "pending" | "approved" | "rejected"
+      caregiver_status:
+        | "applied"
+        | "checks"
+        | "interview"
+        | "approved"
+        | "suspended"
+        | "rejected"
+      check_result: "pending" | "passed" | "failed"
+      check_type:
+        | "id"
+        | "address"
+        | "guarantor"
+        | "reference"
+        | "interview"
+        | "practical"
+      consent_basis:
+        | "recipient_consent"
+        | "legal_authority"
+        | "parent_or_guardian"
+      consent_subject:
+        | "background_checks"
+        | "provider_agreement"
+        | "recipient_care"
+        | "authorised_contact_sharing"
+        | "privacy_notice"
+      document_status: "uploaded" | "verified" | "rejected" | "expired"
+      document_type:
+        | "id"
+        | "certificate"
+        | "reference"
+        | "police_certificate"
+        | "other"
+      issue_severity: "low" | "medium" | "high" | "critical"
+      issue_status: "open" | "investigating" | "resolved" | "closed"
+      issue_type: "complaint" | "dispute" | "incident" | "emergency"
+      notification_channel: "email" | "sms" | "whatsapp"
+      notification_status: "queued" | "sent" | "failed"
+      offer_status: "sent" | "accepted" | "declined" | "expired"
+      package_kind: "shift" | "weekly" | "monthly"
+      payment_status:
+        | "initialized"
+        | "paid"
+        | "failed"
+        | "refunded"
+        | "partially_refunded"
+      payout_status: "pending" | "eligible" | "on_hold" | "released" | "failed"
+      profile_status: "active" | "suspended" | "deleted"
+      refund_status: "pending" | "processed" | "failed"
+      request_status:
+        | "requested"
+        | "shortlisted"
+        | "booked"
+        | "no_match"
+        | "cancelled"
+      user_role: "family" | "caregiver" | "coordinator" | "admin"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      age_band: ["infant", "child", "teen", "adult", "older_adult"],
+      booking_status: [
+        "awaiting_payment",
+        "confirmed",
+        "in_progress",
+        "review_window",
+        "issue_raised",
+        "completed",
+        "cancelled",
+      ],
+      caregiver_service_status: ["pending", "approved", "rejected"],
+      caregiver_status: [
+        "applied",
+        "checks",
+        "interview",
+        "approved",
+        "suspended",
+        "rejected",
+      ],
+      check_result: ["pending", "passed", "failed"],
+      check_type: [
+        "id",
+        "address",
+        "guarantor",
+        "reference",
+        "interview",
+        "practical",
+      ],
+      consent_basis: [
+        "recipient_consent",
+        "legal_authority",
+        "parent_or_guardian",
+      ],
+      consent_subject: [
+        "background_checks",
+        "provider_agreement",
+        "recipient_care",
+        "authorised_contact_sharing",
+        "privacy_notice",
+      ],
+      document_status: ["uploaded", "verified", "rejected", "expired"],
+      document_type: [
+        "id",
+        "certificate",
+        "reference",
+        "police_certificate",
+        "other",
+      ],
+      issue_severity: ["low", "medium", "high", "critical"],
+      issue_status: ["open", "investigating", "resolved", "closed"],
+      issue_type: ["complaint", "dispute", "incident", "emergency"],
+      notification_channel: ["email", "sms", "whatsapp"],
+      notification_status: ["queued", "sent", "failed"],
+      offer_status: ["sent", "accepted", "declined", "expired"],
+      package_kind: ["shift", "weekly", "monthly"],
+      payment_status: [
+        "initialized",
+        "paid",
+        "failed",
+        "refunded",
+        "partially_refunded",
+      ],
+      payout_status: ["pending", "eligible", "on_hold", "released", "failed"],
+      profile_status: ["active", "suspended", "deleted"],
+      refund_status: ["pending", "processed", "failed"],
+      request_status: [
+        "requested",
+        "shortlisted",
+        "booked",
+        "no_match",
+        "cancelled",
+      ],
+      user_role: ["family", "caregiver", "coordinator", "admin"],
+    },
+  },
+} as const
