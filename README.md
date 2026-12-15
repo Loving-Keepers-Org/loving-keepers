@@ -45,3 +45,30 @@ Rules the schema enforces:
 - Every staff or system change to people, money and settings is written to `audit_log`, which nobody can edit or delete.
 
 Business numbers live in `services`, `packages` and `settings`. Change them there, never in code.
+
+## Sign-in (build step 2)
+
+- Families and caregivers sign up with email and password, then verify their phone with a 6-digit SMS code before they can open their dashboard.
+- Coordinators and admins must use two-step sign-in (an authenticator app) every time. The database only gives staff rights to sessions that passed it.
+- Sessions end after 30 days without a visit (`src/middleware.ts`).
+- `/dashboard` sends anyone signed in to the right place: their home, phone verification, or two-step sign-in.
+
+### Supabase dashboard settings
+
+| Where | Setting |
+| --- | --- |
+| Authentication → URL Configuration | Site URL: the production address. Redirect URLs: `http://localhost:3000/**` and the Vercel preview pattern, e.g. `https://loving-keepers-*.vercel.app/**` |
+| Authentication → Sign In / Providers → Phone | Turn on phone. SMS OTP expiry: 600 seconds |
+| Authentication → Auth Hooks → Send SMS | HTTPS hook to `https://<site>/api/auth/send-sms`. Copy the generated secret into `SUPABASE_SEND_SMS_HOOK_SECRET` |
+| Authentication → Emails → SMTP Settings | Custom SMTP through Resend. Supabase's built-in email only reaches project team members |
+| Authentication → Multi-Factor | TOTP on |
+
+### Making a staff account
+
+Staff sign up like anyone else, then an admin promotes them in the SQL editor:
+
+```sql
+update public.profiles set role = 'coordinator' where email = 'name@lovingkeepers.com';  -- or 'admin'
+```
+
+They set up two-step sign-in the next time they log in.

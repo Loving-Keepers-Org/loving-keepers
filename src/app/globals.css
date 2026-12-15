@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 /* Self-hosted fonts (SIL Open Font License, public/fonts/OFL.txt).
    latin-ext carries the naira sign and Yoruba/Igbo letters such as ẹ, ọ and ṣ. */
@@ -58,6 +60,8 @@
 }
 
 /* Loving Keepers design tokens (PRD "Brand"). Components use these, never raw hex. */
+/* Loving Keepers design tokens (PRD "Brand"). Components use these, never raw hex.
+   Contrast (WCAG 2.2): text/bg 9.80, muted/bg 5.97, white/accent 4.69, white/accent-hover 6.25. */
 :root {
   --text: #294451;
   --text-muted: #4a6470;
@@ -68,13 +72,31 @@
   --line: #d9e5e2;
   --accent: #2d7f83;
   --accent-hover: #246a6e;
-
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --danger: #b3261e; /* errors only: 6.4:1 on white */
 
   --font-nunito: "Nunito";
   --font-nunito-sans: "Nunito Sans";
+
+  /* shadcn/ui variable names, mapped onto the tokens above */
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: #ffffff;
+  --secondary: var(--mist);
+  --secondary-foreground: var(--text);
+  --muted: var(--mist);
+  --muted-foreground: var(--text-muted);
+  --accent-foreground: #ffffff;
+  --destructive: var(--danger);
+  --border: var(--line);
+  --field-border: #76909a; /* 3.37:1 on white: form fields need 3:1 */
+  --input: var(--field-border);
+  --ring: var(--accent);
+  --radius: 12px;
 }
 
 @theme inline {
@@ -87,36 +109,59 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
-  --font-display: var(--font-nunito);
-  --font-sans: var(--font-nunito-sans);
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
+  --color-danger: var(--danger);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-nunito-sans), system-ui, sans-serif;
+  --font-heading: var(--font-nunito), system-ui, sans-serif;
+
+  /* Three corner radii only: 8, 12, 20 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
 }
 
-html {
-  font-size: 100%;
-}
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-nunito-sans), system-ui, sans-serif;
-  font-size: 1.125rem; /* 18px */
-  line-height: 1.5;
-}
-
-h1,
-h2,
-h3 {
-  font-family: var(--font-nunito), system-ui, sans-serif;
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    font-size: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-size: 1.125rem; /* 18px */
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,91 @@
+"use client"
+
+import { useEffect, useState, useTransition } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Field, FormMessage } from "@/components/ui/field"
+import { useActionForm } from "@/hooks/use-action-form"
+import { codeSchema, phoneSchema, type ActionResult } from "@/lib/validation/auth"
+import { sendPhoneCode, verifyPhoneCode } from "@/app/(auth)/actions"
+
+const RESEND_SECONDS = 60
+const schema = phoneSchema.extend(codeSchema.shape)
+type Values = z.infer<typeof schema>
+
+// Two stages on one screen: send a code to the number, then type the code in.
+export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
+  const [sent, setSent] = useState<ActionResult | null>(null)
+  const [sending, startSending] = useTransition()
+  const [wait, setWait] = useState(0)
+
+  const form = useForm<Values>({
+    resolver: zodResolver(sent?.ok ? schema : phoneSchema.extend({ code: z.string() })),
+    defaultValues: { phone: initialPhone, code: "" },
+  })
+  const { pending, result, onSubmit } = useActionForm(form, verifyPhoneCode)
+  const errors = form.formState.errors
+
+  useEffect(() => {
+    if (wait <= 0) return
+    const t = setTimeout(() => setWait((s) => s - 1), 1000)
+    return () => clearTimeout(t)
+  }, [wait])
+
+  const send = form.handleSubmit(({ phone }) =>
+    startSending(async () => {
+      const res = await sendPhoneCode({ phone })
+      setSent(res)
+      if (res.fieldErrors?.phone) form.setError("phone", { message: res.fieldErrors.phone })
+      if (res.ok) setWait(RESEND_SECONDS)
+    }),
+  )
+
+  return (
+    <form onSubmit={sent?.ok ? onSubmit : send} noValidate className="flex flex-col gap-5">
+      {sent && !sent.ok && sent.message && <FormMessage tone="error">{sent.message}</FormMessage>}
+      {sent?.ok && <FormMessage tone="info">{sent.message}</FormMessage>}
+      {result?.message && <FormMessage tone="error">{result.message}</FormMessage>}
+
+      <Field id="phone" label="Mobile number" error={errors.phone?.message}>
+        {(a) => (
+          <Input {...a} type="tel" autoComplete="tel" inputMode="tel" readOnly={sent?.ok} {...form.register("phone")} />
+        )}
+      </Field>
+
+      {sent?.ok ? (
+        <>
+          <Field id="code" label="6-digit code" error={errors.code?.message}>
+            {(a) => (
+              <Input
+                {...a}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                className="text-xl tracking-[0.3em]"
+                {...form.register("code")}
+              />
+            )}
+          </Field>
+          <Button type="submit" size="full" loading={pending}>
+            Verify my number
+          </Button>
+          <div className="flex flex-wrap gap-x-6">
+            <Button type="button" variant="link" disabled={wait > 0 || sending} onClick={() => send()}>
+              {wait > 0 ? `Send a new code in ${wait}s` : "Send a new code"}
+            </Button>
+            <Button type="button" variant="link" onClick={() => { setSent(null); form.setValue("code", "") }}>
+              Change number
+            </Button>
+          </div>
+        </>
+      ) : (
+        <Button type="submit" size="full" loading={sending}>
+          Text me a code
+        </Button>
+      )}
+    </form>
+  )
+}
