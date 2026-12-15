@@ -157,6 +157,11 @@
     font-family: var(--font-heading);
     font-weight: 800;
     line-height: 1.2;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  h1 {
+    letter-spacing: -0.025em;
   }
   :focus-visible {
     outline: 3px solid var(--ring);

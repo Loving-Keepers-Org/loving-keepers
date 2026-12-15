@@ -96,4 +96,6 @@ They set up two-step sign-in the next time they log in.
 
 - `/` is the public home page: services and prices, how booking works, safety, booking from abroad, working as a caregiver, questions and the footer. Header links go to sections of the page until each gets its own page in build step 12.
 - Every price, fee, percentage, minimum and cancellation rule on the page is read from the `services`, `packages` and `settings` tables (`src/lib/public/rates.ts`). The page is cached and rebuilt in the background at most every 10 minutes, so a change in the database shows within 10 minutes. If the database can't be reached, the page leaves prices out rather than show old ones.
+- The "Who needs care?" panel at the top groups services by who the care is for, with live hourly prices and the total for the minimum booking including the fee.
+- Company and contact details for the footer (CAC number, address, phone, WhatsApp, email, social links) are in `src/content/company.ts`. Anything left empty is not shown.
 - Logo files and usage are in `public/brand/README.md`. Favicons, the app icon and the social preview image are in `src/app`.

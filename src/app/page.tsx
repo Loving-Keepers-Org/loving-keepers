@@ -5,6 +5,7 @@ import { HeldUnderline, Mark } from "@/components/brand/mark"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader, primaryButton, secondaryButton } from "@/components/site/site-header"
 import { BECOME_CAREGIVER_HREF, BOOK_CARE_HREF } from "@/components/site/links"
+import { CareFinder, type FinderTab } from "@/components/site/care-finder"
 import { getPublicRates, percent, type PublicRates } from "@/lib/public/rates"
 import { applyBps, formatNaira } from "@/lib/money"
 
@@ -61,20 +62,68 @@ export default async function Home() {
   )
 }
 
-function Hero({ rates }: { rates: PublicRates | null }) {
-  const example = rates?.services.find((s) => s.code === EXAMPLE_SERVICE) ?? rates?.services[0]
-  const hours = example ? Math.max(example.minHours, rates!.minHours) : 0
-  const amount = example ? example.hourlyRateKobo * hours : 0
-  const fee = example ? applyBps(amount, rates!.familyFeeBps.local) : 0
+// Who the care is for → the services that fit, in order of how often families need them.
+const FINDER: { key: string; label: string; intro: string; codes: string[] }[] = [
+  {
+    key: "older",
+    label: "An older parent",
+    intro: "Company, help at home and someone to go with them to appointments.",
+    codes: ["companionship", "appointment_accompaniment", "domestic_help"],
+  },
+  {
+    key: "child",
+    label: "A child",
+    intro: "Care at home for babies and children, including school runs.",
+    codes: ["childcare", "special_needs_companion"],
+  },
+  {
+    key: "mother",
+    label: "A new mother",
+    intro: "Rest, meals, baby care and help around the house after the birth.",
+    codes: ["postpartum", "childcare", "domestic_help"],
+  },
+  {
+    key: "extra",
+    label: "Someone with extra needs",
+    intro: "A trained companion who follows their Special Needs Support Passport.",
+    codes: ["special_needs_companion", "companionship", "appointment_accompaniment"],
+  },
+]
 
+function finderTabs(rates: PublicRates): FinderTab[] {
+  const byCode = new Map(rates.services.map((s) => [s.code, s]))
+  return FINDER.map((t) => ({
+    key: t.key,
+    label: t.label,
+    intro: t.intro,
+    services: t.codes.flatMap((code) => {
+      const s = byCode.get(code)
+      if (!s) return []
+      const hours = Math.max(s.minHours, rates.minHours)
+      const amount = s.hourlyRateKobo * hours
+      return [
+        {
+          code,
+          name: s.name,
+          hourly: formatNaira(s.hourlyRateKobo),
+          hours,
+          total: formatNaira(amount + applyBps(amount, rates.familyFeeBps.local)),
+        },
+      ]
+    }),
+  })).filter((t) => t.services.length > 0)
+}
+
+function Hero({ rates }: { rates: PublicRates | null }) {
+  const tabs = rates ? finderTabs(rates) : []
   return (
     <section className="bg-mist">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 sm:py-20 lg:grid-cols-[1.25fr_1fr]">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-12 pb-14 sm:pt-16 sm:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
         <div>
-          <h1 className="text-[2.5rem] leading-[1.1] sm:text-6xl">
+          <h1 className="text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-7xl">
             Trusted caregivers for <HeldUnderline>your family</HeldUnderline>
           </h1>
-          <p className="mt-6 max-w-[52ch] text-xl">
+          <p className="mt-6 max-w-[48ch] text-xl">
             Vetted carers for children, older parents and loved ones with extra needs, booked by the hour or the month
             in Lagos. A coordinator confirms every match.
           </p>
@@ -89,35 +138,12 @@ function Hero({ rates }: { rates: PublicRates | null }) {
           <p className="mt-6 text-muted-foreground">Opening in Lagos on 30 December 2026.</p>
         </div>
 
-        {example && rates && (
-          <figure className="rounded-xl bg-surface p-6 sm:p-8">
-            <figcaption className="font-heading text-xl font-extrabold">
-              What {hours} hours of {example.name.toLowerCase().split(" /")[0]} costs
-            </figcaption>
-            <dl className="mt-5 flex flex-col gap-3">
-              <div className="flex justify-between gap-4">
-                <dt>
-                  {hours} hours at {formatNaira(example.hourlyRateKobo)} an hour
-                </dt>
-                <dd className="font-bold tabular-nums">{formatNaira(amount)}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt>Payment and protection fee ({percent(rates.familyFeeBps.local)})</dt>
-                <dd className="font-bold tabular-nums">{formatNaira(fee)}</dd>
-              </div>
-              <div className="flex justify-between gap-4 rounded-md bg-mist px-3 py-2 text-xl">
-                <dt className="font-bold">You pay</dt>
-                <dd className="font-heading font-extrabold tabular-nums">{formatNaira(amount + fee)}</dd>
-              </div>
-            </dl>
-            <p className="mt-4 text-base text-muted-foreground">
-              From our current rate card. Cards issued outside Nigeria pay a {percent(rates.familyFeeBps.international)}{" "}
-              fee.
-            </p>
-            <Link href="/#services" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">
-              See every price
-            </Link>
-          </figure>
+        {rates && tabs.length > 0 && (
+          <CareFinder
+            tabs={tabs}
+            bookHref={BOOK_CARE_HREF}
+            feeNote={`Totals include the ${percent(rates.familyFeeBps.local)} payment and protection fee (${percent(rates.familyFeeBps.international)} for cards issued outside Nigeria).`}
+          />
         )}
       </div>
     </section>
@@ -141,7 +167,7 @@ function HowItWorks() {
   ]
   return (
     <Section id="how-it-works">
-      <h2 className="text-3xl sm:text-4xl">How booking works</h2>
+      <h2 className="text-3xl sm:text-4xl lg:text-5xl">How booking works</h2>
       <ol className="mt-10 grid gap-10 md:grid-cols-3">
         {steps.map((s, i) => (
           <li key={s.title} className="flex flex-col gap-3">
@@ -163,7 +189,7 @@ function HowItWorks() {
 function Services({ rates }: { rates: PublicRates | null }) {
   return (
     <Section id="services" className="bg-surface">
-      <h2 className="text-3xl sm:text-4xl">Care by the hour</h2>
+      <h2 className="text-3xl sm:text-4xl lg:text-5xl">Care by the hour</h2>
       <p className="mt-3 max-w-[60ch] text-muted-foreground">
         {rates
           ? `Every booking is at least ${rates.minHours} hours and starts at least ${rates.minLeadTimeHours} hours from when you book. `
@@ -224,7 +250,7 @@ function Services({ rates }: { rates: PublicRates | null }) {
 
           <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
             <div>
-              <h2 className="text-3xl sm:text-4xl">Shifts, weeks and months</h2>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl">Shifts, weeks and months</h2>
               <p className="mt-3 max-w-[48ch] text-muted-foreground">
                 For regular care, a package costs less than paying by the hour. Overnight and live-in care are agreed
                 with a coordinator first.
@@ -288,7 +314,7 @@ function Safety() {
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <Mark tone="white" className="size-14" />
-          <h2 className="mt-6 text-3xl sm:text-5xl">Every caregiver is checked before their first booking.</h2>
+          <h2 className="mt-6 text-3xl sm:text-5xl lg:text-6xl">Every caregiver is checked before their first booking.</h2>
           <ul className="mt-8 flex flex-col gap-3 text-lg">
             {checks.map((c) => (
               <li key={c} className="flex gap-3">
@@ -318,7 +344,7 @@ function FromAbroad({ rates }: { rates: PublicRates | null }) {
   return (
     <Section>
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
-        <h2 className="text-3xl sm:text-4xl">Booking for a parent in Lagos from abroad</h2>
+        <h2 className="text-3xl sm:text-4xl lg:text-5xl">Booking for a parent in Lagos from abroad</h2>
         <div className="flex flex-col gap-4 text-lg">
           <p>
             You can book and pay from anywhere. Add the address in Lagos and a local emergency contact, and add
@@ -346,7 +372,7 @@ function ForCaregivers({ rates }: { rates: PublicRates | null }) {
     <Section id="for-caregivers" className="bg-surface">
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
-          <h2 className="text-3xl sm:text-4xl">Work as a Loving Keepers caregiver</h2>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl">Work as a Loving Keepers caregiver</h2>
           <p className="mt-4 max-w-[52ch] text-lg">
             Choose the services you offer, the areas you travel to and the hours you are free. We find the families,
             handle payment and support you on every booking.
@@ -439,7 +465,7 @@ function Questions({ rates }: { rates: PublicRates | null }) {
   ]
   return (
     <Section id="questions">
-      <h2 className="text-3xl sm:text-4xl">Questions families ask</h2>
+      <h2 className="text-3xl sm:text-4xl lg:text-5xl">Questions families ask</h2>
       <div className="mt-8 flex max-w-3xl flex-col gap-3">
         {qa.map(({ q, a }) => (
           <details key={q} className="group rounded-md bg-surface">
@@ -462,7 +488,7 @@ function FinalCall() {
     <Section className="bg-mist">
       <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="text-3xl sm:text-4xl">Tell us who needs care</h2>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl">Tell us who needs care</h2>
           <p className="mt-2 max-w-[50ch] text-lg">
             Create an account, add who the care is for and choose your days. A coordinator takes it from there.
           </p>
