@@ -35,7 +35,8 @@ grant select on m_cg to authenticated;
 -- Every caregiver: approved, all age groups, 10 km radius, home in Lekki, 07:00 to 22:00 every day.
 update public.caregivers c set
   status = 'approved', travel_radius_km = 10, home_area_id = (select lekki from m_ids),
-  age_groups = '{infant,child,teen,adult,older_adult}', years_experience = 2, languages = '{English}'
+  age_groups = '{infant,child,teen,adult,older_adult}', years_experience = 2, languages = '{English}',
+  paystack_subaccount_code = 'ACCT_test'
 where c.id in (select id from m_cg);
 insert into public.caregiver_services (caregiver_id, service_code, status)
 select id, 'companionship', 'approved' from m_cg where who <> 'Dayo';

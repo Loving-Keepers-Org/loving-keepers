@@ -1336,10 +1336,12 @@ export type Database = {
           booking_id: string
           card_country: string | null
           channel: string | null
+          confirms_booking: boolean
           created_at: string
           currency: string
           fee_kobo: number
           id: string
+          international_fee: boolean
           paid_at: string | null
           payer_profile_id: string
           paystack_reference: string
@@ -1354,10 +1356,12 @@ export type Database = {
           booking_id: string
           card_country?: string | null
           channel?: string | null
+          confirms_booking?: boolean
           created_at?: string
           currency?: string
           fee_kobo: number
           id?: string
+          international_fee?: boolean
           paid_at?: string | null
           payer_profile_id: string
           paystack_reference: string
@@ -1371,10 +1375,12 @@ export type Database = {
           booking_id?: string
           card_country?: string | null
           channel?: string | null
+          confirms_booking?: boolean
           created_at?: string
           currency?: string
           fee_kobo?: number
           id?: string
+          international_fee?: boolean
           paid_at?: string | null
           payer_profile_id?: string
           paystack_reference?: string
@@ -1545,12 +1551,78 @@ export type Database = {
         }
         Relationships: []
       }
+      reconciliation_flags: {
+        Row: {
+          booking_id: string | null
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          kind: string
+          payment_id: string | null
+          paystack_reference: string | null
+          resolution_note: string
+          resolved_at: string | null
+          resolved_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          kind: string
+          payment_id?: string | null
+          paystack_reference?: string | null
+          resolution_note?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          kind?: string
+          payment_id?: string | null
+          paystack_reference?: string | null
+          resolution_note?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reconciliation_flags_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reconciliation_flags_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reconciliation_flags_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       refunds: {
         Row: {
           amount_kobo: number
           created_at: string
           created_by: string | null
           id: string
+          kind: string
           payment_id: string
           paystack_refund_id: string | null
           reason: string
@@ -1563,6 +1635,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          kind?: string
           payment_id: string
           paystack_refund_id?: string | null
           reason: string
@@ -1574,6 +1647,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          kind?: string
           payment_id?: string
           paystack_refund_id?: string | null
           reason?: string
@@ -1978,6 +2052,15 @@ export type Database = {
         Args: { p_caregiver_id: string; p_request_id: string }
         Returns: string
       }
+      booking_caregiver: {
+        Args: { p_booking_id: string }
+        Returns: {
+          first_name: string
+          full_name: string
+          phone: string
+          photo_path: string
+        }[]
+      }
       cancel_booking_request: {
         Args: { p_request_id: string }
         Returns: undefined
@@ -2012,6 +2095,20 @@ export type Database = {
           p_weekdays: number[]
         }
         Returns: string
+      }
+      create_refund: {
+        Args: {
+          p_amount_kobo?: number
+          p_booking_id: string
+          p_no_show?: boolean
+          p_reason: string
+          p_who: string
+        }
+        Returns: {
+          amount_kobo: number
+          paystack_reference: string
+          refund_id: string
+        }[]
       }
       invite_care_contact: {
         Args: {
@@ -2065,6 +2162,18 @@ export type Database = {
           recipient_name: string
         }[]
       }
+      prepare_checkout: {
+        Args: { p_booking_id: string; p_international: boolean }
+        Returns: {
+          amount_kobo: number
+          fee_kobo: number
+          payer_email: string
+          reference: string
+          split: boolean
+          subaccount_code: string
+          transaction_charge_kobo: number
+        }[]
+      }
       quote_request: {
         Args: {
           p_hours: number
@@ -2086,12 +2195,58 @@ export type Database = {
           transport_at_cost: boolean
         }[]
       }
+      reconcile_paystack_day: {
+        Args: { p_from: string; p_to: string; p_transactions: Json }
+        Returns: number
+      }
       record_care_consent: {
         Args: {
           p_basis: Database["public"]["Enums"]["consent_basis"]
           p_consent_by: string
           p_recipient_id: string
         }
+        Returns: string
+      }
+      record_paystack_charge: {
+        Args: {
+          p_amount_kobo: number
+          p_card_country: string
+          p_channel: string
+          p_currency: string
+          p_paid_at: string
+          p_raw: Json
+          p_reference: string
+        }
+        Returns: string
+      }
+      record_paystack_charge_failed: {
+        Args: { p_raw: Json; p_reference: string }
+        Returns: undefined
+      }
+      record_paystack_refund: {
+        Args: {
+          p_paystack_refund_id: string
+          p_raw: Json
+          p_status: string
+          p_transaction_reference: string
+        }
+        Returns: string
+      }
+      refresh_due_payouts: { Args: Record<PropertyKey, never>; Returns: number }
+      refund_quote: {
+        Args: { p_booking_id: string; p_no_show?: boolean; p_who: string }
+        Returns: {
+          already_refunded_kobo: number
+          caregiver_share_kobo: number
+          hours_before: number
+          paid_kobo: number
+          refund_kobo: number
+          rule: string
+          share_bps: number
+        }[]
+      }
+      release_unpaid_booking: {
+        Args: { p_booking_id: string }
         Returns: string
       }
       remove_from_shortlist: {
@@ -2121,6 +2276,14 @@ export type Database = {
       send_shortlist: {
         Args: { p_request_id: string; p_shortlist_ids: string[] }
         Returns: number
+      }
+      set_refund_result: {
+        Args: {
+          p_failed: boolean
+          p_paystack_refund_id: string
+          p_refund_id: string
+        }
+        Returns: undefined
       }
       submit_caregiver_application: {
         Args: Record<PropertyKey, never>

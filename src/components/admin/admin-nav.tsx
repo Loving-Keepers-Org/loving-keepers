@@ -4,13 +4,15 @@ import { cn } from "cn"
 const LINKS = [
   { key: "overview", href: "/admin", label: "Overview" },
   { key: "requests", href: "/admin/requests", label: "Requests" },
+  { key: "bookings", href: "/admin/bookings", label: "Bookings" },
+  { key: "money", href: "/admin/money", label: "Money" },
   { key: "caregivers", href: "/admin/caregivers", label: "Caregivers" },
 ] as const
 
 export function AdminNav({ current }: { current: (typeof LINKS)[number]["key"] }) {
   return (
     <nav aria-label="Admin" className="mb-6">
-      <ul className="flex gap-4">
+      <ul className="flex flex-wrap gap-x-4">
         {LINKS.map((l) => (
           <li key={l.key}>
             <Link

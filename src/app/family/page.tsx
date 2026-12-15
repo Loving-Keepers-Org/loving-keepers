@@ -5,9 +5,12 @@ import { SharedCircles } from "@/components/family/care-circle"
 import { buttonVariants } from "@/components/ui/button"
 import { getFamily, getRecipients } from "@/lib/family/data"
 import { lagosDateTime } from "@/lib/dates"
+import { BOOKING_STATUS_LABEL } from "@/lib/family/booking"
 import { AGE_BAND_LABEL, REQUEST_STATUS_LABEL } from "@/lib/validation/family"
 
-export const metadata: Metadata = { title: "Your family dashboard | Loving Keepers" }
+export const metadata: Metadata = {
+  title: "Your family dashboard | Loving Keepers",
+}
 
 export default async function FamilyHome() {
   const { supabase, profile } = await getFamily()
@@ -15,7 +18,7 @@ export default async function FamilyHome() {
     getRecipients(),
     supabase
       .from("booking_requests")
-      .select("id, status, start_at, hours, service_code, care_recipient_id, care_recipients(name), services(name)")
+      .select("id, status, start_at, hours, service_code, care_recipient_id, care_recipients(name), services(name), bookings(id, status)")
       .order("start_at", { ascending: false })
       .limit(20),
     supabase.rpc("my_care_circles"),
@@ -35,7 +38,12 @@ export default async function FamilyHome() {
             Request care
           </Link>
         ) : null}
-        <Link href="/family/people/new" className={buttonVariants({ variant: canRequest ? "outline" : "default" })}>
+        <Link
+          href="/family/people/new"
+          className={buttonVariants({
+            variant: canRequest ? "outline" : "default",
+          })}
+        >
           Add someone who needs care
         </Link>
       </div>
@@ -48,21 +56,25 @@ export default async function FamilyHome() {
             </p>
           ) : (
             <ul className="flex flex-col gap-2">
-              {requests.data!.map((r) => (
-                <li key={r.id}>
-                  <Link
-                    href={`/family/requests/${r.id}`}
-                    className="flex min-h-11 flex-col rounded-md bg-mist px-3 py-2.5 hover:bg-line focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <span className="font-bold">
-                      {r.services?.name ?? r.service_code} for {r.care_recipients?.name ?? circleName.get(r.care_recipient_id) ?? "your relative"}
-                    </span>
-                    <span className="text-base text-muted-foreground">
-                      {lagosDateTime(r.start_at)} · {REQUEST_STATUS_LABEL[r.status]}
-                    </span>
-                  </Link>
-                </li>
-              ))}
+              {requests.data!.map((r) => {
+                const live = r.bookings.find((b) => b.status !== "cancelled")
+                return (
+                  <li key={r.id}>
+                    <Link
+                      href={live ? `/family/bookings/${live.id}` : `/family/requests/${r.id}`}
+                      className="flex min-h-11 flex-col rounded-md bg-mist px-3 py-2.5 hover:bg-line focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      <span className="font-bold">
+                        {r.services?.name ?? r.service_code} for{" "}
+                        {r.care_recipients?.name ?? circleName.get(r.care_recipient_id) ?? "your relative"}
+                      </span>
+                      <span className="text-base text-muted-foreground">
+                        {lagosDateTime(r.start_at)} · {live ? BOOKING_STATUS_LABEL[live.status] : REQUEST_STATUS_LABEL[r.status]}
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </Panel>

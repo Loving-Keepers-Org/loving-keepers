@@ -12,11 +12,14 @@ export default async function AdminHome() {
   const access = await requireArea("admin")
   if (!access.allowed) return null
   const supabase = await createClient()
-  const [counts, toMatch, toReview, waiting_family] = await Promise.all([
+  const [counts, toMatch, toReview, waiting_family, unpaid, upcoming, flags] = await Promise.all([
     stageCounts(),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "requested"),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "requested").eq("needs_review", true).is("reviewed_at", null),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "shortlisted"),
+    supabase.from("bookings").select("id", { count: "exact", head: true }).eq("status", "awaiting_payment"),
+    supabase.from("bookings").select("id", { count: "exact", head: true }).in("status", ["confirmed", "in_progress"]),
+    supabase.from("reconciliation_flags").select("id", { count: "exact", head: true }).is("resolved_at", null),
   ])
   const waiting = counts.applied + counts.checks + counts.interview
 
@@ -37,6 +40,21 @@ export default async function AdminHome() {
         <p className="mt-4">
           <Link href="/admin/requests" className="inline-flex min-h-11 items-center underline underline-offset-4">
             Open the requests
+          </Link>
+        </p>
+      </section>
+      <section className="mt-8 rounded-xl bg-card p-6">
+        <h2 className="text-xl">Bookings and money</h2>
+        <p className="mt-2">
+          {upcoming.count ?? 0} confirmed or in progress, {unpaid.count ?? 0} waiting for the family to pay.{" "}
+          {flags.count ? `${flags.count} payment ${flags.count === 1 ? "check needs" : "checks need"} a look.` : "No payment checks open."}
+        </p>
+        <p className="mt-4 flex flex-wrap gap-x-6">
+          <Link href="/admin/bookings" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            Open the bookings
+          </Link>
+          <Link href="/admin/money" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            Open money
           </Link>
         </p>
       </section>

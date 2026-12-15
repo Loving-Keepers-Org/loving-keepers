@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 import { getFamily } from "@/lib/family/data"
 import { formatNaira } from "@/lib/money"
+import { initializeTransaction, paystackConfigured } from "@/lib/paystack/client"
 import { normalisePhone } from "@/lib/phone"
 import { fieldErrorsFrom, type ActionResult } from "@/lib/validation/auth"
 import {
@@ -265,4 +266,49 @@ export async function chooseCaregiver(shortlistId: string): Promise<ActionResult
   if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
   refresh()
   return { ok: true }
+}
+
+// ---------------------------------------------------------------------------
+// Paying
+// ---------------------------------------------------------------------------
+/**
+ * Prepares the payment with the server's amounts and sends the family to Paystack. The booking is
+ * confirmed later, only by the verified webhook.
+ */
+export async function startCheckout(bookingId: string, international: boolean): Promise<ActionResult> {
+  if (!uuid.safeParse(bookingId).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  if (!paystackConfigured()) return { ok: false, message: "Payments are not switched on yet. Please try again later." }
+  const { data, error } = await supabase.rpc("prepare_checkout", { p_booking_id: bookingId, p_international: international }).single()
+  if (error || !data) return { ok: false, message: error?.code === "P0001" ? error.message : SAVE_FAILED.message }
+  if (!data.payer_email) return { ok: false, message: "Add an email address to your account to pay." }
+
+  let url: string
+  try {
+    const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lovingkeepers.com"
+    const res = await initializeTransaction({
+      email: data.payer_email,
+      amountKobo: Number(data.amount_kobo),
+      reference: data.reference,
+      callbackUrl: `${site}/family/bookings/${bookingId}?paying=1`,
+      subaccount: data.split ? data.subaccount_code : null,
+      transactionChargeKobo: Number(data.transaction_charge_kobo),
+      metadata: { booking_id: bookingId },
+    })
+    url = res.authorizationUrl
+  } catch (e) {
+    console.error("Paystack initialize failed", e instanceof Error ? e.message : e)
+    return { ok: false, message: "Paystack could not start the payment. Nothing was charged. Try again in a minute." }
+  }
+  redirect(url)
+}
+
+/** Before paying: let this caregiver go and choose another from the same list. */
+export async function releaseUnpaidBooking(bookingId: string): Promise<ActionResult> {
+  if (!uuid.safeParse(bookingId).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  const { data, error } = await supabase.rpc("release_unpaid_booking", { p_booking_id: bookingId })
+  if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
+  refresh()
+  redirect(`/family/requests/${data}`)
 }

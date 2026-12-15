@@ -1,4 +1,5 @@
 import "server-only"
+import { createHmac, timingSafeEqual } from "node:crypto"
 
 // Minimal Paystack API client. Test keys (sk_test_…) until 27 December; amounts are always kobo.
 const BASE_URL = "https://api.paystack.co"
@@ -75,4 +76,98 @@ export async function createSubaccount(input: {
     }),
   })
   return { subaccountCode: data.subaccount_code }
+}
+
+// ---------------------------------------------------------------------------
+// Payments (build step 7)
+// ---------------------------------------------------------------------------
+/** Paystack signs each webhook with HMAC SHA-512 of the raw body, keyed with the secret key. */
+export function verifyWebhookSignature(rawBody: string, signature: string | null, secret = process.env.PAYSTACK_SECRET_KEY): boolean {
+  if (!signature || !secret) return false
+  const expected = createHmac("sha512", secret).update(rawBody, "utf8").digest("hex")
+  const a = Buffer.from(expected, "utf8")
+  const b = Buffer.from(signature, "utf8")
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+/** Starts a payment on Paystack's page. Split: the subaccount receives everything except transaction_charge. */
+export async function initializeTransaction(input: {
+  email: string
+  amountKobo: number
+  reference: string
+  callbackUrl: string
+  subaccount?: string | null
+  transactionChargeKobo?: number
+  metadata?: Record<string, unknown>
+}): Promise<{ authorizationUrl: string; reference: string }> {
+  const data = await call<{ authorization_url: string; reference: string }>("/transaction/initialize", {
+    method: "POST",
+    body: JSON.stringify({
+      email: input.email,
+      amount: input.amountKobo,
+      currency: "NGN",
+      reference: input.reference,
+      callback_url: input.callbackUrl,
+      channels: ["card", "bank", "bank_transfer", "ussd"],
+      metadata: input.metadata,
+      ...(input.subaccount
+        ? { subaccount: input.subaccount, transaction_charge: input.transactionChargeKobo, bearer: "account" }
+        : {}),
+    }),
+  })
+  return { authorizationUrl: data.authorization_url, reference: data.reference }
+}
+
+export type VerifiedTransaction = {
+  status: string
+  reference: string
+  amountKobo: number
+  currency: string
+  channel: string | null
+  cardCountry: string | null
+  paidAt: string | null
+  raw: unknown
+}
+
+/** Asks Paystack for the transaction's real status and amount. */
+export async function verifyTransaction(reference: string): Promise<VerifiedTransaction> {
+  const data = await call<{
+    status: string
+    reference: string
+    amount: number
+    currency: string
+    channel?: string
+    paid_at?: string | null
+    authorization?: { country_code?: string | null } | null
+  }>(`/transaction/verify/${encodeURIComponent(reference)}`)
+  return {
+    status: data.status,
+    reference: data.reference,
+    amountKobo: Number(data.amount),
+    currency: data.currency,
+    channel: data.channel ?? null,
+    cardCountry: data.authorization?.country_code ?? null,
+    paidAt: data.paid_at ?? null,
+    raw: data,
+  }
+}
+
+export async function createRefund(reference: string, amountKobo: number): Promise<{ refundId: string }> {
+  const data = await call<{ id: number | string }>("/refund", {
+    method: "POST",
+    body: JSON.stringify({ transaction: reference, amount: amountKobo }),
+  })
+  return { refundId: String(data.id) }
+}
+
+/** Successful transactions between two times, every page. */
+export async function listSuccessfulTransactions(from: Date, to: Date): Promise<{ reference: string; amount_kobo: number; currency: string }[]> {
+  const out: { reference: string; amount_kobo: number; currency: string }[] = []
+  for (let page = 1; page <= 50; page++) {
+    const q = new URLSearchParams({ status: "success", from: from.toISOString(), to: to.toISOString(), perPage: "100", page: String(page) })
+    const rows = await call<{ reference: string; amount: number; currency: string }[]>(`/transaction?${q}`)
+    out.push(...rows.map((r) => ({ reference: r.reference, amount_kobo: Number(r.amount), currency: r.currency })))
+    if (rows.length < 100) break
+  }
+  return out
 }

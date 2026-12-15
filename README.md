@@ -112,6 +112,16 @@ They set up two-step sign-in the next time they log in.
 - The family sees each sent profile: first name, photo, approved services, experience, languages and rating. Never the surname or phone. Choosing one checks availability again and creates the booking, awaiting payment, with amounts from the stored quote and the rate card.
 - Every coordinator change is in the audit log. A request can be closed with no match and a reason the family sees.
 
+## Payments (build step 7)
+
+- **Paying.** The family opens the booking, chooses where their card was issued (the fee differs), and is sent to Paystack. `prepare_checkout` works out the amount on the server from the booking and the settings; the browser never sends an amount. In `split_at_payment` mode the payment is split to the caregiver's Paystack subaccount and the platform keeps `transaction_charge` (fee plus commission). Matching only offers caregivers who have a subaccount in this mode.
+- **Confirming.** Only `/api/webhooks/paystack` confirms a booking: it checks the HMAC SHA-512 signature, skips events it has already processed, asks Paystack's verify API for the real status and amount, then calls `record_paystack_charge` (service role only). A wrong amount, a payment for a booking that is no longer waiting, or a card country that does not match the fee charged raises a flag on `/admin/money` instead. The page the family returns to only re-reads the booking until the webhook has confirmed it.
+- **Receipts.** `/family/bookings/[id]/receipt`, printable. The caregiver's surname and phone number appear once paid (`booking_caregiver`).
+- **Refunds.** `/admin/bookings/[id]`: choose who cancelled, check the amount (`refund_quote`, from `cancellation_rules`), then send. The database records the refund, cancels the booking, sets the caregiver's share and (caregiver cancelled) adds a reliability strike, then the server asks Paystack to refund. A refusal is marked failed and flagged. The fee is kept when the family cancels and refunded when the caregiver cancels.
+- **Payouts.** One payout row per paid booking. It becomes eligible `payout_delay_hours` after the last check-out; an open issue holds only its disputed amount.
+- **Daily job.** `vercel.json` runs `/api/cron/daily` at 07:00 Lagos with `Authorization: Bearer CRON_SECRET`: it compares the last two days of Paystack transactions with ours (`reconcile_paystack_day`) and moves due payouts to eligible.
+- **Tests.** `supabase/tests/payments.test.sql` (amounts, idempotency, mismatches, refunds by rule, holds, reconciliation) and `src/app/api/webhooks/paystack/route.test.ts` (signature, verified amount, duplicates).
+
 ## Look and photos (December 2026)
 
 - Backgrounds are neutral cool greys (`--bg`, `--mist`, `--line` in `globals.css`); teal is for the main button and the signature curve only. The safety band is ink.

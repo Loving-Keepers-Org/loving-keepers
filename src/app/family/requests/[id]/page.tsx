@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { notFound } from "next/navigation"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { CancelRequest } from "@/components/family/request-actions"
@@ -49,6 +51,10 @@ export default async function RequestPage({
   const rule = r.schedule_rule as { weekdays?: number[]; hours_per_day?: number } | null
   const days = rule?.weekdays ? WEEKDAYS.filter((d) => rule.weekdays!.includes(d.value)).map((d) => d.label) : []
   const open = r.status === "requested" || r.status === "shortlisted"
+  const { data: booking } =
+    r.status === "booked"
+      ? await supabase.from("bookings").select("id, status").eq("request_id", r.id).neq("status", "cancelled").maybeSingle()
+      : { data: null }
 
   let profiles: ShortlistProfile[] = []
   if (r.status === "shortlisted" || r.status === "booked") {
@@ -89,6 +95,14 @@ export default async function RequestPage({
       <div className="mt-8 flex flex-col gap-8">
         <Panel title={REQUEST_STATUS_LABEL[r.status]}>
           <p>{r.status === "no_match" && r.no_match_reason ? `${NEXT_STEP.no_match} ${r.no_match_reason}` : NEXT_STEP[r.status]}</p>
+          {booking && (
+            <Link
+              href={`/family/bookings/${booking.id}`}
+              className={cn(buttonVariants(), "mt-4")}
+            >
+              {booking.status === "awaiting_payment" ? "Review and pay" : "See the booking"}
+            </Link>
+          )}
         </Panel>
 
         {profiles.length > 0 && (
