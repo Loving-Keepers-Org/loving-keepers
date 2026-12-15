@@ -13,6 +13,8 @@ export type PublicRates = {
   specialNeedsUpliftBps: number
   minHours: number
   minLeadTimeHours: number
+  reviewWindowHours: number
+  payoutDelayHours: number
   familyCancellation: CancellationRule[]
   paymentMode: string
 }
@@ -23,6 +25,12 @@ export type PublicRates = {
  * leave prices out rather than show wrong ones.
  */
 export async function getPublicRates(): Promise<PublicRates | null> {
+  // One retry: a brief network failure while a page is built would otherwise leave it without
+  // prices until the next rebuild.
+  return (await loadRates()) ?? (await new Promise((r) => setTimeout(r, 500)).then(loadRates))
+}
+
+async function loadRates(): Promise<PublicRates | null> {
   const supabase = createPublicClient()
   if (!supabase) return null
   try {
@@ -32,10 +40,18 @@ export async function getPublicRates(): Promise<PublicRates | null> {
       supabase.from("settings").select("key, value").eq("is_public", true),
       supabase.from("service_areas").select("name").eq("active", true).order("name"),
     ])
-    if (services.error || packages.error || settings.error || areas.error) return null
+    const failed = services.error ?? packages.error ?? settings.error ?? areas.error
+    if (failed || !services.data || !packages.data || !areas.data) {
+      console.error("Rate card could not be loaded", failed?.message)
+      return null
+    }
     const s = Object.fromEntries((settings.data ?? []).map((r) => [r.key, r.value])) as Record<string, unknown>
-    const need = ["family_fee_bps", "commission_bps", "care_assessment_fee_kobo", "special_needs_package_uplift_bps", "min_hours", "min_lead_time_hours", "cancellation_rules", "payment_mode"]
-    if (need.some((k) => s[k] === undefined)) return null
+    const need = ["family_fee_bps", "commission_bps", "care_assessment_fee_kobo", "special_needs_package_uplift_bps", "min_hours", "min_lead_time_hours", "cancellation_rules", "payment_mode", "review_window_hours", "payout_delay_hours"]
+    const missing = need.filter((k) => s[k] === undefined)
+    if (missing.length) {
+      console.error("Rate card settings missing", missing.join(", "))
+      return null
+    }
 
     return {
       services: services.data.map((r) => ({
@@ -63,12 +79,15 @@ export async function getPublicRates(): Promise<PublicRates | null> {
       specialNeedsUpliftBps: Number(s.special_needs_package_uplift_bps),
       minHours: Number(s.min_hours),
       minLeadTimeHours: Number(s.min_lead_time_hours),
+      reviewWindowHours: Number(s.review_window_hours),
+      payoutDelayHours: Number(s.payout_delay_hours),
       familyCancellation: ((s.cancellation_rules as { family?: CancellationRule[] }).family ?? []).toSorted(
         (a, b) => b.min_hours_before - a.min_hours_before,
       ),
       paymentMode: String(s.payment_mode),
     }
-  } catch {
+  } catch (e) {
+    console.error("Rate card could not be loaded", e)
     return null
   }
 }

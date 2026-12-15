@@ -1,7 +1,8 @@
 import Link from "next/link"
 import { Menu } from "lucide-react"
 import { Wordmark } from "@/components/brand/wordmark"
-import { BOOK_CARE_HREF, NAV } from "./links"
+import { BOOK_CARE_HREF, MORE } from "./links"
+import { NavLinks } from "./nav-links"
 
 const navLink =
   "inline-flex min-h-11 items-center rounded-sm px-2 text-foreground underline-offset-4 transition-colors duration-150 hover:text-accent-hover hover:underline"
@@ -17,15 +18,7 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
         <Wordmark />
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-4">
-            {NAV.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className={navLink}>
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <NavLinks className="flex items-center gap-4" linkClassName={navLink} />
         </nav>
         <div className="flex items-center gap-2">
           <Link href="/log-in" className={`${navLink} max-sm:hidden`}>
@@ -45,8 +38,9 @@ export function SiteHeader() {
               aria-label="Main"
               className="absolute right-0 z-20 mt-2 w-64 rounded-md bg-surface p-2 shadow-[0_2px_8px_rgb(41_68_81/0.12)] ring-1 ring-border"
             >
+              <NavLinks className="flex flex-col" linkClassName={`${navLink} w-full`} />
               <ul className="flex flex-col">
-                {NAV.map((l) => (
+                {MORE.map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} className={`${navLink} w-full`}>
                       {l.label}

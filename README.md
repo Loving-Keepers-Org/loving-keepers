@@ -94,7 +94,10 @@ They set up two-step sign-in the next time they log in.
 
 ## Home page and brand
 
-- `/` is the public home page: services and prices, how booking works, safety, booking from abroad, working as a caregiver, questions and the footer. Header links go to sections of the page until each gets its own page in build step 12.
+- Public pages live in `src/app/(site)`: home `/`, `/services` (every service in detail, packages, fees, cancellation and a price estimator), `/how-it-works`, `/safety`, `/for-caregivers` (earnings tables), `/faq` and `/about`. The home page summarises each and links to it. `sitemap.xml` and `robots.txt` are generated.
+- Shared page blocks are in `src/components/site/blocks.tsx`; service details (what's included and not) in `src/content/services.ts`; questions and answers in `src/content/faq.tsx`.
+- The price estimator works out estimates in the browser from the live rate card. The amount a family pays is always calculated again on the server when they book.
+- Terms, privacy and cookie pages are still to come, once the legal text is ready.
 - Every price, fee, percentage, minimum and cancellation rule on the page is read from the `services`, `packages` and `settings` tables (`src/lib/public/rates.ts`). The page is cached and rebuilt in the background at most every 10 minutes, so a change in the database shows within 10 minutes. If the database can't be reached, the page leaves prices out rather than show old ones.
 - The "Who needs care?" panel at the top groups services by who the care is for, with live hourly prices and the total for the minimum booking including the fee.
 - Company and contact details for the footer (CAC number, address, phone, WhatsApp, email, social links) are in `src/content/company.ts`. Anything left empty is not shown.

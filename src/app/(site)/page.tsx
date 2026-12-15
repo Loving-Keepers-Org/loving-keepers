@@ -1,0 +1,326 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { HeldUnderline, Mark } from "@/components/brand/mark"
+import {
+  CallToAction,
+  CheckList,
+  H2,
+  MoreLink,
+  PricesUnavailable,
+  QuestionList,
+  Section,
+  ServiceGroups,
+  feeSentence,
+  startingIn,
+} from "@/components/site/blocks"
+import { CareFinder, type FinderTab } from "@/components/site/care-finder"
+import { BECOME_CAREGIVER_HREF, BOOK_CARE_HREF } from "@/components/site/links"
+import { primaryButton, secondaryButton } from "@/components/site/site-header"
+import { EXAMPLE_SERVICE } from "@/content/services"
+import { faqGroups } from "@/content/faq"
+import { applyBps, formatNaira } from "@/lib/money"
+import { getPublicRates, percent, type PublicRates } from "@/lib/public/rates"
+
+// Rebuilt in the background at most every 10 minutes, so rate card changes in admin reach the site.
+export const revalidate = 600
+
+export const metadata: Metadata = {
+  title: "Loving Keepers: trusted caregivers for your family",
+  description:
+    "Book vetted, independent caregivers in Lagos for children, older parents and loved ones with extra needs, by the hour, shift, week or month. A coordinator confirms every match.",
+  alternates: { canonical: "/" },
+}
+
+export default async function Home() {
+  const rates = await getPublicRates()
+  return (
+    <>
+      <Hero rates={rates} />
+      <HowItWorks />
+      <Services rates={rates} />
+      <Safety />
+      <FromAbroad />
+      <ForCaregivers rates={rates} />
+      <Questions rates={rates} />
+      <CallToAction
+        title="Tell us who needs care"
+        body="Create an account, add who the care is for and choose your days. A coordinator takes it from there."
+      />
+    </>
+  )
+}
+
+const FINDER: { key: string; label: string; intro: string; codes: string[] }[] = [
+  {
+    key: "older",
+    label: "An older parent",
+    intro: "Company, help at home and someone to go with them to appointments.",
+    codes: ["companionship", "appointment_accompaniment", "domestic_help"],
+  },
+  {
+    key: "child",
+    label: "A child",
+    intro: "Care at home for babies and children, including school runs.",
+    codes: ["childcare", "special_needs_companion"],
+  },
+  {
+    key: "mother",
+    label: "A new mother",
+    intro: "Rest, meals, baby care and help around the house after the birth.",
+    codes: ["postpartum", "childcare", "domestic_help"],
+  },
+  {
+    key: "extra",
+    label: "Someone with extra needs",
+    intro: "A trained companion who follows their Special Needs Support Passport.",
+    codes: ["special_needs_companion", "companionship", "appointment_accompaniment"],
+  },
+]
+
+function finderTabs(rates: PublicRates): FinderTab[] {
+  const byCode = new Map(rates.services.map((s) => [s.code, s]))
+  return FINDER.map((t) => ({
+    key: t.key,
+    label: t.label,
+    intro: t.intro,
+    services: t.codes.flatMap((code) => {
+      const s = byCode.get(code)
+      if (!s) return []
+      const hours = Math.max(s.minHours, rates.minHours)
+      const amount = s.hourlyRateKobo * hours
+      return [
+        {
+          code,
+          name: s.name,
+          hourly: formatNaira(s.hourlyRateKobo),
+          hours,
+          total: formatNaira(amount + applyBps(amount, rates.familyFeeBps.local)),
+        },
+      ]
+    }),
+  })).filter((t) => t.services.length > 0)
+}
+
+function Hero({ rates }: { rates: PublicRates | null }) {
+  const tabs = rates ? finderTabs(rates) : []
+  return (
+    <section className="bg-mist">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-12 pb-14 sm:pt-16 sm:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+        <div>
+          <h1 className="text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-7xl">
+            Trusted caregivers for <HeldUnderline>your family</HeldUnderline>
+          </h1>
+          <p className="mt-6 max-w-[48ch] text-xl">
+            Vetted carers for children, older parents and loved ones with extra needs, booked by the hour or the month
+            in Lagos. A coordinator confirms every match.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={BOOK_CARE_HREF} className={primaryButton}>
+              Book care
+            </Link>
+            <Link href={BECOME_CAREGIVER_HREF} className={secondaryButton}>
+              Become a caregiver
+            </Link>
+          </div>
+          <p className="mt-6 text-muted-foreground">Opening in Lagos on 30 December 2026.</p>
+        </div>
+
+        {rates && tabs.length > 0 && (
+          <CareFinder
+            tabs={tabs}
+            bookHref={BOOK_CARE_HREF}
+            feeNote={`Totals include the ${percent(rates.familyFeeBps.local)} payment and protection fee (${percent(rates.familyFeeBps.international)} for cards issued outside Nigeria).`}
+          />
+        )}
+      </div>
+    </section>
+  )
+}
+
+
+function HowItWorks() {
+  const steps = [
+    {
+      title: "Tell us who needs care, and when",
+      body: "Choose the service, the area and the days. You see the full price before you pay anything.",
+    },
+    {
+      title: "A coordinator sends you 1 to 3 caregivers",
+      body: "We shortlist checked caregivers who are approved for that service, live nearby and are free on your days, ring them to confirm, and send you their profiles.",
+    },
+    {
+      title: "Pay, then follow every visit",
+      body: "Pay through Paystack. The caregiver checks in and out in the app, so you and anyone you add can see each visit.",
+    },
+  ]
+  return (
+    <Section id="how-it-works">
+      <H2>How booking works</H2>
+      <ol className="mt-10 grid gap-10 md:grid-cols-3">
+        {steps.map((s, i) => (
+          <li key={s.title} className="flex flex-col gap-3">
+            <span aria-hidden className="font-heading text-5xl font-extrabold text-muted-foreground">
+              {i + 1}
+            </span>
+            <h3 className="text-xl">
+              <span className="sr-only">Step {i + 1}: </span>
+              {s.title}
+            </h3>
+            <p className="max-w-[40ch] text-muted-foreground">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-8">
+        <MoreLink href="/how-it-works">More about how booking works</MoreLink>
+      </div>
+    </Section>
+  )
+}
+
+function Services({ rates }: { rates: PublicRates | null }) {
+  return (
+    <Section id="services" className="bg-surface">
+      <H2>Care by the hour</H2>
+      <p className="mt-3 max-w-[60ch] text-muted-foreground">
+        Our caregivers give everyday care and company. They are not nurses, and we don&apos;t offer nursing care.
+      </p>
+      <div className="mt-10">{rates ? <ServiceGroups rates={rates} linkToDetail /> : <PricesUnavailable />}</div>
+      {rates && (
+        <p className="mt-8 max-w-[65ch]">
+          {feeSentence(rates)} {startingIn(rates.areas)}
+        </p>
+      )}
+      <div className="mt-6">
+        <MoreLink href="/services">Packages, fees and the price estimator</MoreLink>
+      </div>
+    </Section>
+  )
+}
+
+function Safety() {
+  return (
+    <section id="safety" className="scroll-mt-4 bg-accent text-white [&_:focus-visible]:outline-white">
+      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <Mark tone="white" className="size-14" />
+          <h2 className="mt-6 text-3xl sm:text-5xl lg:text-6xl">Every caregiver is checked before their first booking.</h2>
+          <CheckList
+            tone="inherit"
+            className="mt-8 text-lg"
+            items={[
+              "Their ID document is checked and their identity verified",
+              "Their home address is checked",
+              "Two references are called",
+              "They pass an interview and a practical assessment",
+              "Each service they offer is approved on its own",
+            ]}
+          />
+          <Link
+            href="/safety"
+            className="mt-8 inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+          >
+            How we keep care safe
+          </Link>
+        </div>
+        <div className="self-end rounded-xl bg-accent-hover p-6 sm:p-8">
+          <h3 className="text-2xl">On every booking</h3>
+          <CheckList
+            tone="inherit"
+            className="mt-5"
+            items={[
+              "A coordinator confirms every match",
+              "Families confirm their ID before their first booking",
+              "Caregivers check in and out with the time and place recorded",
+              "An emergency button alerts our coordinator and your emergency contact",
+            ]}
+          />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function FromAbroad() {
+  return (
+    <Section>
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+        <H2>Booking for a parent in Lagos from abroad</H2>
+        <div className="flex flex-col gap-4 text-lg">
+          <p>
+            You can book and pay from anywhere. Add the address in Lagos and a local emergency contact, and add brothers,
+            sisters or a neighbour as contacts who can see visit updates too.
+          </p>
+          <div>
+            <MoreLink href="/how-it-works#from-abroad">How booking from abroad works</MoreLink>
+          </div>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+function ForCaregivers({ rates }: { rates: PublicRates | null }) {
+  const example = rates?.services.find((s) => s.code === EXAMPLE_SERVICE) ?? rates?.services[0]
+  const hours = example && rates ? Math.max(example.minHours, rates.minHours) : 0
+  const amount = example ? example.hourlyRateKobo * hours : 0
+
+  return (
+    <Section id="for-caregivers" className="bg-surface">
+      <div className="grid gap-10 lg:grid-cols-2">
+        <div>
+          <H2>Work as a Loving Keepers caregiver</H2>
+          <p className="mt-4 max-w-[52ch] text-lg">
+            Choose the services you offer, the areas you travel to and the hours you are free. We find the families,
+            handle payment and support you on every booking.
+          </p>
+          {rates && example && (
+            <p className="mt-4 max-w-[52ch] text-lg">
+              You keep {percent(10000 - rates.commissionBps.hourly)} of the service price on hourly, shift and weekly
+              bookings, and {percent(10000 - rates.commissionBps.monthly)} on monthly ones. For {hours} hours of{" "}
+              {example.name.toLowerCase().split(" /")[0]} at {formatNaira(example.hourlyRateKobo)} an hour, you are paid{" "}
+              <strong>{formatNaira(amount - applyBps(amount, rates.commissionBps.hourly))}</strong>.
+            </p>
+          )}
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href={BECOME_CAREGIVER_HREF} className={secondaryButton}>
+              Apply to be a caregiver
+            </Link>
+            <MoreLink href="/for-caregivers">Pay, requirements and how it works</MoreLink>
+          </div>
+        </div>
+        <div className="rounded-xl bg-mist p-6 sm:p-8">
+          <h3 className="text-2xl">What you need to apply</h3>
+          <CheckList
+            className="mt-5"
+            items={[
+              "You are 18 or older",
+              "A government ID",
+              "Two people who can give you a reference",
+              "A smartphone, to check in and out of visits",
+            ]}
+          />
+          <p className="mt-5 text-muted-foreground">
+            The application saves as you go, so you can stop and finish it later.
+          </p>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+function Questions({ rates }: { rates: PublicRates | null }) {
+  const all = faqGroups(rates).flatMap((g) => g.items)
+  const pick = ["Are the caregivers employed by Loving Keepers?", "What if the caregiver can't come?", "What if I need to cancel?", "How do I pay?", "Do you offer nursing or medical care?"]
+  const items = pick.map((q) => all.find((i) => i.q === q)).filter((i) => !!i)
+  return (
+    <Section id="questions">
+      <H2>Questions families ask</H2>
+      <div className="mt-8">
+        <QuestionList items={items} />
+      </div>
+      <div className="mt-6">
+        <MoreLink href="/faq">All questions</MoreLink>
+      </div>
+    </Section>
+  )
+}
