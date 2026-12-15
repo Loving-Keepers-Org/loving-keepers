@@ -1,0 +1,255 @@
+"use server"
+
+import { revalidatePath } from "next/cache"
+import { redirect } from "next/navigation"
+import { z } from "zod"
+import { getFamily } from "@/lib/family/data"
+import { formatNaira } from "@/lib/money"
+import { normalisePhone } from "@/lib/phone"
+import { fieldErrorsFrom, type ActionResult } from "@/lib/validation/auth"
+import {
+  consentSchema,
+  contactSchema,
+  passportSchema,
+  quoteArgs,
+  recipientSchema,
+  requestSchema,
+  type ConsentInput,
+  type ContactInput,
+  type PassportInput,
+  type RecipientInput,
+  type RequestInput,
+} from "@/lib/validation/family"
+
+const SAVE_FAILED: ActionResult = { ok: false, message: "We could not save that. Check your connection and try again." }
+const uuid = z.uuid()
+
+function refresh() {
+  revalidatePath("/family", "layout")
+}
+
+// ---------------------------------------------------------------------------
+// The people you care for
+// ---------------------------------------------------------------------------
+export async function saveRecipient(id: string | null, input: RecipientInput): Promise<ActionResult> {
+  const parsed = recipientSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+  if (id && !uuid.safeParse(id).success) return SAVE_FAILED
+  const { supabase, profile } = await getFamily()
+  const v = parsed.data
+  const row = {
+    name: v.name,
+    age_band: v.ageBand,
+    address: v.address,
+    area_id: v.areaId,
+    health_notes: v.healthNotes,
+    mobility_notes: v.mobilityNotes,
+    routines: v.routines,
+    emergency_contact_name: v.emergencyContactName,
+    emergency_contact_phone: v.emergencyContactPhone,
+  }
+  if (id) {
+    const { error } = await supabase.from("care_recipients").update(row).eq("id", id)
+    if (error) return SAVE_FAILED
+    refresh()
+    return { ok: true }
+  }
+  const { data, error } = await supabase
+    .from("care_recipients")
+    .insert({ ...row, family_profile_id: profile.id })
+    .select("id")
+    .single()
+  if (error || !data) return SAVE_FAILED
+  refresh()
+  redirect(`/family/people/${data.id}?added=1#consent`)
+}
+
+export async function archiveRecipient(id: string): Promise<ActionResult> {
+  if (!uuid.safeParse(id).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  const { count } = await supabase
+    .from("booking_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("care_recipient_id", id)
+    .in("status", ["requested", "shortlisted", "booked"])
+  if (count) return { ok: false, message: "They have open requests or bookings. Cancel those first." }
+  const { error } = await supabase.from("care_recipients").update({ archived_at: new Date().toISOString() }).eq("id", id)
+  if (error) return SAVE_FAILED
+  refresh()
+  redirect("/family")
+}
+
+export async function recordConsent(id: string, input: ConsentInput): Promise<ActionResult> {
+  const parsed = consentSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+  if (!uuid.safeParse(id).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  const { error } = await supabase.rpc("record_care_consent", {
+    p_recipient_id: id,
+    p_basis: parsed.data.basis,
+    p_consent_by: parsed.data.consentBy,
+  })
+  if (error) {
+    if (error.hint === "basis") return { ok: false, fieldErrors: { basis: error.message } }
+    if (error.hint === "consent_by") return { ok: false, fieldErrors: { consentBy: error.message } }
+    return SAVE_FAILED
+  }
+  refresh()
+  return { ok: true }
+}
+
+export async function savePassport(recipientId: string, input: PassportInput): Promise<ActionResult> {
+  const parsed = passportSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+  if (!uuid.safeParse(recipientId).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  // The database numbers each saved version and records who saved it.
+  const { error } = await supabase
+    .from("support_passports")
+    .upsert({ care_recipient_id: recipientId, ...parsed.data }, { onConflict: "care_recipient_id" })
+  if (error) return SAVE_FAILED
+  refresh()
+  return { ok: true, message: "Passport saved." }
+}
+
+// ---------------------------------------------------------------------------
+// Family Care Circle
+// ---------------------------------------------------------------------------
+export async function inviteContact(recipientId: string, input: ContactInput): Promise<ActionResult> {
+  const parsed = contactSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+  if (!uuid.safeParse(recipientId).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  const { error } = await supabase.rpc("invite_care_contact", {
+    p_recipient_id: recipientId,
+    p_email: parsed.data.email,
+    p_phone: parsed.data.phone ? normalisePhone(parsed.data.phone)! : "",
+    p_can_manage: parsed.data.canManage,
+  })
+  if (error) {
+    if (error.hint === "duplicate" || error.hint === "self") return { ok: false, fieldErrors: { email: error.message } }
+    if (error.hint === "limit" || error.hint === "consent") return { ok: false, message: error.message }
+    return SAVE_FAILED
+  }
+  refresh()
+  return { ok: true }
+}
+
+export async function updateContact(id: string, change: { canManage?: boolean; remove?: boolean }): Promise<ActionResult> {
+  if (!uuid.safeParse(id).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  const patch = change.remove
+    ? { revoked_at: new Date().toISOString() }
+    : { can_manage_bookings: Boolean(change.canManage) }
+  const { error } = await supabase.from("authorised_contacts").update(patch).eq("id", id)
+  if (error) return SAVE_FAILED
+  refresh()
+  return { ok: true }
+}
+
+export async function acceptCircle(id: string): Promise<ActionResult> {
+  if (!uuid.safeParse(id).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  const { error } = await supabase.rpc("accept_care_circle", { p_contact_id: id })
+  if (error) return SAVE_FAILED
+  refresh()
+  return { ok: true }
+}
+
+export async function leaveCircle(id: string): Promise<ActionResult> {
+  if (!uuid.safeParse(id).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  const { error } = await supabase.rpc("leave_care_circle", { p_contact_id: id })
+  if (error) return SAVE_FAILED
+  refresh()
+  return { ok: true }
+}
+
+// ---------------------------------------------------------------------------
+// Quotes and requests
+// ---------------------------------------------------------------------------
+export type Quote =
+  | {
+      ok: true
+      service: string
+      feePercent: string
+      fee: string
+      total: string
+      hours: number
+      minHours: number
+      international: boolean
+      assessmentFee: string | null
+      transportAtCost: boolean
+      needsReview: boolean
+    }
+  | { ok: false; message: string; field?: string }
+
+/** The live price while the form is filled in, worked out by the database from the rate card. */
+export async function getQuote(input: Pick<RequestInput, "serviceCode" | "mode" | "packageCode" | "packageKind" | "hours" | "weekdays">): Promise<Quote> {
+  if (!input.serviceCode) return { ok: false, message: "Choose a service to see the price." }
+  const { supabase } = await getFamily()
+  const { data, error } = await supabase.rpc("quote_request", quoteArgs(input)).single()
+  if (error || !data) {
+    const field = error?.hint ?? undefined
+    return { ok: false, message: error?.code === "P0001" ? error.message : "The price could not be worked out just now.", field }
+  }
+  return {
+    ok: true,
+    service: formatNaira(Number(data.service_kobo)),
+    feePercent: `${data.fee_bps / 100}%`,
+    fee: formatNaira(Number(data.fee_kobo)),
+    total: formatNaira(Number(data.total_kobo)),
+    hours: Number(data.hours),
+    minHours: Number(data.min_hours),
+    international: data.international,
+    assessmentFee: Number(data.assessment_fee_kobo) > 0 ? formatNaira(Number(data.assessment_fee_kobo)) : null,
+    transportAtCost: data.transport_at_cost,
+    needsReview: data.needs_review,
+  }
+}
+
+const REQUEST_FIELD: Record<string, string> = {
+  service: "serviceCode",
+  package: "packageCode",
+  hours: "hours",
+  weekdays: "weekdays",
+  start: "startDate",
+}
+
+export async function createRequest(input: RequestInput): Promise<ActionResult> {
+  const parsed = requestSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+  const v = parsed.data
+  const { supabase } = await getFamily()
+  const args = quoteArgs(v)
+  const { data, error } = await supabase.rpc("create_booking_request", {
+    p_recipient_id: v.recipientId,
+    p_service_code: args.p_service_code,
+    p_package_code: args.p_package_code,
+    p_start_date: v.startDate,
+    p_start_time: v.startTime,
+    p_hours: args.p_hours,
+    p_weekdays: args.p_weekdays,
+    p_duties: v.duties,
+    p_notes: v.notes,
+  })
+  if (error || !data) {
+    if (error?.code === "P0001") {
+      const field = error.hint ? REQUEST_FIELD[error.hint] : undefined
+      return field ? { ok: false, fieldErrors: { [field]: error.message } } : { ok: false, message: error.message }
+    }
+    if (error?.code === "42501") return { ok: false, fieldErrors: { recipientId: "Choose who the care is for" } }
+    return SAVE_FAILED
+  }
+  refresh()
+  redirect(`/family/requests/${data}?sent=1`)
+}
+
+export async function cancelRequest(id: string): Promise<ActionResult> {
+  if (!uuid.safeParse(id).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  const { error } = await supabase.rpc("cancel_booking_request", { p_request_id: id })
+  if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
+  refresh()
+  return { ok: true }
+}

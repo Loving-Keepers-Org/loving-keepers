@@ -102,12 +102,12 @@ select is_empty(
   'family cannot confirm its own booking'
 );
 
--- Consent time comes from the database clock, not the browser.
+-- Consent is recorded only through record_care_consent(); a direct write cannot set or backdate it.
 insert into public.care_recipients (family_profile_id, name, age_band, consent_basis, consent_by, consent_wording_version, consent_recorded_at)
 select fam_a, 'Uncle Obi', 'older_adult', 'recipient_consent', 'Uncle Obi', '2026-12-v1', '2000-01-01' from ids;
 select ok(
-  (select consent_recorded_at > now() - interval '1 minute' from public.care_recipients where name = 'Uncle Obi'),
-  'consent time is set by the database'
+  (select consent_recorded_at is null and consent_by is null from public.care_recipients where name = 'Uncle Obi'),
+  'a direct write cannot set or backdate consent'
 );
 
 update public.support_passports set triggers = 'Loud noises' where care_recipient_id = '00000000-0000-0000-0000-00000000aa01';

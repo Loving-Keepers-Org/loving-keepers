@@ -1947,9 +1947,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_care_circle: { Args: { p_contact_id: string }; Returns: string }
       accept_provider_agreement: {
         Args: { p_version: string }
         Returns: string
+      }
+      cancel_booking_request: {
+        Args: { p_request_id: string }
+        Returns: undefined
       }
       caregiver_application_missing: {
         Args: Record<PropertyKey, never>
@@ -1963,6 +1968,30 @@ export type Database = {
           stage: Database["public"]["Enums"]["caregiver_status"]
         }[]
       }
+      create_booking_request: {
+        Args: {
+          p_duties: string
+          p_hours: number
+          p_notes: string
+          p_package_code: string
+          p_recipient_id: string
+          p_service_code: string
+          p_start_date: string
+          p_start_time: string
+          p_weekdays: number[]
+        }
+        Returns: string
+      }
+      invite_care_contact: {
+        Args: {
+          p_can_manage: boolean
+          p_email: string
+          p_phone: string
+          p_recipient_id: string
+        }
+        Returns: string
+      }
+      leave_care_circle: { Args: { p_contact_id: string }; Returns: undefined }
       move_caregiver_stage: {
         Args: {
           p_caregiver_id: string
@@ -1970,6 +1999,47 @@ export type Database = {
           p_to: Database["public"]["Enums"]["caregiver_status"]
         }
         Returns: undefined
+      }
+      my_care_circles: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accepted_at: string
+          can_manage_bookings: boolean
+          care_recipient_id: string
+          family_name: string
+          id: string
+          invited_at: string
+          recipient_name: string
+        }[]
+      }
+      quote_request: {
+        Args: {
+          p_hours: number
+          p_international?: boolean
+          p_package_code: string
+          p_service_code: string
+          p_weekdays?: number[]
+        }
+        Returns: {
+          assessment_fee_kobo: number
+          fee_bps: number
+          fee_kobo: number
+          hours: number
+          international: boolean
+          min_hours: number
+          needs_review: boolean
+          service_kobo: number
+          total_kobo: number
+          transport_at_cost: boolean
+        }[]
+      }
+      record_care_consent: {
+        Args: {
+          p_basis: Database["public"]["Enums"]["consent_basis"]
+          p_consent_by: string
+          p_recipient_id: string
+        }
+        Returns: string
       }
       submit_caregiver_application: {
         Args: Record<PropertyKey, never>

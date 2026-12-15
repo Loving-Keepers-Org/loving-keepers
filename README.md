@@ -92,6 +92,16 @@ They set up two-step sign-in the next time they log in.
 - What referees say goes in the reference check's notes, which only staff can read. Caregivers can add and remove references but cannot change one, or remove one a coordinator has called.
 - Check results store the verification provider's pass/fail reference only, never a full ID or NIN number.
 
+## Family portal (build step 5)
+
+- `/family` lists the family's requests, the people they care for (with consent and passport status) and any care circles they have been added to.
+- `/family/people/new` and `/family/people/<id>`: the care recipient's details, area, address and emergency contact. Consent is recorded only through `record_care_consent()`, which stamps who consented, on what basis and the wording version. A child, infant or teen cannot consent for themselves. Direct writes cannot set or change consent.
+- `/family/people/<id>/passport`: the Special Needs Support Passport. Each save bumps the version number and records who saved it. Special-needs companionship cannot be requested until it has at least communication or routines filled in.
+- Family Care Circle: invites go through `invite_care_contact()` (consent first, email required, at most 10 people). An invite links to an account with the same email straight away, or at sign-up. The member joins or declines on their dashboard. Members see the recipient's name only, never the address, health notes or passport. Members the family allows can request and cancel care.
+- `/family/requests/new`: the request wizard (who, service, when, details, check). The price panel calls `quote_request()` on every change: the server works out the care price, the payment and protection fee (local or international by the account's country), the one-time care assessment fee and the minimum hours from the rate card. `create_booking_request()` checks it all again and stores the quoted price.
+- `/family/requests/<id>`: what was asked for, the quoted care price, what happens next, and cancel while it is still open. No payment is taken at this step.
+- Not yet: invitation emails (step 10), family ID check and payment (step 7), matching (step 6).
+
 ## Home page and brand
 
 - Public pages live in `src/app/(site)`: home `/`, `/services` (every service in detail, packages, fees, cancellation and a price estimator), `/how-it-works`, `/safety`, `/for-caregivers` (earnings tables), `/faq` and `/about`. The home page summarises each and links to it. `sitemap.xml` and `robots.txt` are generated.
