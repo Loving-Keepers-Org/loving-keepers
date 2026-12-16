@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { AdminNav } from "@/components/admin/admin-nav"
+import { LogIssueForm, ReplaceCaregiverForm } from "@/components/admin/issue-controls"
 import { OfferControls, RefundForm, ResolveIssueForm, ReviewVisibility } from "@/components/admin/money-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { requireArea } from "@/lib/auth/session"
@@ -81,6 +82,24 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
   const paid = (payments ?? []).filter((p) => p.status === "paid" || p.status === "partially_refunded" || p.status === "refunded")
   const refundable = paid.some((p) => p.status !== "refunded")
   const split = mode?.value === "split_at_payment"
+  const canReplace = ["awaiting_payment", "confirmed"].includes(b.status) && new Date(b.start_at) > new Date() && !!b.booking_requests
+  const { data: matches } = canReplace && b.booking_requests ? await supabase.rpc("match_candidates", { p_request_id: b.booking_requests.id }) : { data: [] }
+  const candidates = (matches ?? [])
+    .filter((m) => m.caregiver_id !== b.caregiver_id)
+    .slice(0, 8)
+    .map((m) => ({
+      id: m.caregiver_id,
+      name: m.full_name,
+      detail: [
+        `${m.distance_km} km away`,
+        `${m.years_experience} years`,
+        m.review_count ? `${m.rating} out of 5 from ${m.review_count}` : "no ratings yet",
+        `${m.completed_count} completed`,
+        m.phone,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    }))
 
   return (
     <>
@@ -261,9 +280,9 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
                 const missed = alerts.filter((a) => !a.ok)
                 return (
                   <li key={i.id} className={i.type === "emergency" && i.status === "open" ? "rounded-lg p-3 ring-2 ring-destructive" : undefined}>
-                    <span className="font-bold">
+                    <Link href={`/admin/issues/${i.id}`} className="font-bold underline underline-offset-4">
                       {i.type === "emergency" ? "Emergency" : i.type === "incident" ? "Incident" : i.type}, {i.status}, {lagosDateTime(i.created_at)}
-                    </span>
+                    </Link>
                     {i.disputed_kobo > 0 ? `, ${formatNaira(i.disputed_kobo)} disputed` : ""}: {i.description}
                     {i.lat !== null && i.lng !== null && (
                       <a href={`https://maps.google.com/?q=${i.lat},${i.lng}`} target="_blank" rel="noreferrer" className="block min-h-11 underline underline-offset-4">
@@ -289,6 +308,21 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
             </ul>
           )}
         </Panel>
+
+        {canReplace && (
+          <Panel title="Replace the caregiver">
+            <p className="mb-4 text-muted-foreground">
+              If the caregiver cancels or cannot come, offer the family a replacement here, or cancel and refund below.
+            </p>
+            <ReplaceCaregiverForm bookingId={b.id} candidates={candidates} paidSplit={split && b.status === "confirmed"} />
+          </Panel>
+        )}
+
+        {b.status !== "cancelled" && (
+          <Panel title="Log an issue">
+            <LogIssueForm bookingId={b.id} serviceKobo={b.service_kobo} />
+          </Panel>
+        )}
 
         {review && (
           <Panel title="Family's rating">

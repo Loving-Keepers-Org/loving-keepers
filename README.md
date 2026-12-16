@@ -160,6 +160,14 @@ They set up two-step sign-in the next time they log in.
 - **Texts** go only when `SMS_PROVIDER` is set; until then they are recorded as "SMS is not set up".
 - **Tests.** `supabase/tests/notifications.test.sql` (30) and `src/lib/notify/templates.test.ts`.
 
+## Admin console (build step 11)
+
+- **Bookings** (`/admin/bookings`): by status, filtered by start date (Lagos days), area and service. The counts follow the filters. On a booking that has not started, a coordinator can **replace the caregiver**: candidates come from matching, so they offer the service, cover the area and are free for every visit. The old offer closes, the new caregiver gets an offer, the payout moves to them, and the first caregiver can get a reliability strike (enough strikes suspends them). If the family already paid in split mode, a `replacement_after_split` money flag is raised, because Paystack settles the first caregiver's share to their subaccount.
+- **Issues** (`/admin/issues`): every emergency, incident, complaint and dispute, filtered by state, type, severity and owner. Each issue has an owner (a coordinator or admin), a severity, "being investigated", and notes that are added with the time and name and never rewritten. A closed issue takes notes only. Coordinators can log an issue reported by phone from the booking page; a complaint or dispute in the review window moves the booking to "problem raised".
+- **Settings** (`/admin/settings`, admins only): commission, fees, minimum hours, notice, offer and review windows, cancellation rules, matching weights, reliability, contact numbers, document limits, the rate card (services and packages) and service areas. Values are shown as percent, naira and MB and stored as basis points, kobo and bytes (`src/lib/admin/settings.ts`). The database checks each value again (`private.validate_setting`), refuses switching on hold and release, and the migration stops if a stored value breaks a rule. Changes apply to new quotes; bookings keep their price.
+- **Audit log** (`/admin/audit`, admins only): every change to people, money, bookings and settings, filtered by what, who and date, 50 a page, with the fields that changed.
+- **Tests.** `supabase/tests/admin_console.test.sql` (37), `src/lib/admin/settings.test.ts`, `src/lib/admin/audit.test.ts`.
+
 ## Look and photos (December 2026)
 
 - Backgrounds are neutral cool greys (`--bg`, `--mist`, `--line` in `globals.css`); teal is for the main button and the signature curve only. The safety band is ink.

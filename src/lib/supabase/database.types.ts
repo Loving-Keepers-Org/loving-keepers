@@ -2236,6 +2236,16 @@ export type Database = {
         Returns: string
       }
       leave_care_circle: { Args: { p_contact_id: string }; Returns: undefined }
+      log_issue: {
+        Args: {
+          p_booking_id: string
+          p_description: string
+          p_disputed_kobo?: number
+          p_severity: string
+          p_type: string
+        }
+        Returns: string
+      }
       mark_no_match: {
         Args: { p_reason: string; p_request_id: string }
         Returns: undefined
@@ -2481,6 +2491,15 @@ export type Database = {
         Returns: undefined
       }
       reopen_offer: { Args: { p_booking_id: string }; Returns: string }
+      replace_caregiver: {
+        Args: {
+          p_booking_id: string
+          p_new_caregiver_id: string
+          p_reason: string
+          p_strike?: boolean
+        }
+        Returns: string
+      }
       request_shortlist: {
         Args: { p_request_id: string }
         Returns: {
@@ -2538,6 +2557,16 @@ export type Database = {
         Returns: string
       }
       sync_cron_secret: { Args: { p_secret: string }; Returns: undefined }
+      update_issue: {
+        Args: {
+          p_investigating?: boolean
+          p_issue_id: string
+          p_note?: string
+          p_owner_id?: string
+          p_severity?: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       age_band: "infant" | "child" | "teen" | "adult" | "older_adult"

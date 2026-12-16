@@ -52,7 +52,7 @@ export default async function AdminHome() {
           <ul className="mt-3 flex flex-col gap-2">
             {alerts.data.map((i) => (
               <li key={i.id}>
-                <Link href={`/admin/bookings/${i.booking_id}`} className="inline-flex min-h-11 flex-col justify-center underline underline-offset-4">
+                <Link href={`/admin/issues/${i.id}`} className="inline-flex min-h-11 flex-col justify-center underline underline-offset-4">
                   <span className="font-bold">
                     {ISSUE_LABEL[i.type]}, {lagosDateTime(i.created_at)}
                   </span>
@@ -61,6 +61,11 @@ export default async function AdminHome() {
               </li>
             ))}
           </ul>
+          <p className="mt-4">
+            <Link href="/admin/issues" className="inline-flex min-h-11 items-center underline underline-offset-4">
+              Open the issues log
+            </Link>
+          </p>
         </section>
       )}
       <section className="mt-8 rounded-xl bg-card p-6">

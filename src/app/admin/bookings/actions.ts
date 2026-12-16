@@ -172,6 +172,7 @@ export async function resolveIssue(input: {
     return error.hint === "outcome" || error.hint === "keeps" ? { ok: false, fieldErrors: { [error.hint]: error.message } } : { ok: false, message: error.message }
   }
   revalidatePath(`/admin/bookings/${input.bookingId}`)
+  revalidatePath("/admin/issues", "layout")
   revalidatePath("/admin/payouts")
   revalidatePath("/admin")
   const refund = Number(data.family_refund_kobo)
@@ -199,5 +200,110 @@ export async function setReviewVisible(bookingId: string, reviewId: string, visi
   const { error } = await supabase.from("reviews").update({ visible }).eq("id", reviewId)
   if (error) return FAILED
   revalidatePath(`/admin/bookings/${bookingId}`)
+  return { ok: true }
+}
+
+// ---------------------------------------------------------------------------
+// Admin console (build step 11)
+// ---------------------------------------------------------------------------
+const SEVERITY = z.enum(["low", "medium", "high", "critical"])
+
+function dbError(error: { code?: string; message: string; hint?: string } | null, fields: string[]): ActionResult {
+  if (error?.code !== "P0001") return FAILED
+  return error.hint && fields.includes(error.hint)
+    ? { ok: false, fieldErrors: { [error.hint]: error.message } }
+    : { ok: false, message: error.message }
+}
+
+/** Owner, severity, "investigating" and a note. Notes are added with the time and the coordinator's name. */
+export async function updateIssue(input: {
+  issueId: string
+  ownerId: string | null
+  severity: string | null
+  investigating: boolean | null
+  note: string
+}): Promise<ActionResult> {
+  const parsed = z
+    .object({
+      issueId: z.uuid(),
+      ownerId: z.uuid().nullable(),
+      severity: SEVERITY.nullable(),
+      investigating: z.boolean().nullable(),
+      note: z.string().max(2000),
+    })
+    .safeParse(input)
+  if (!parsed.success) return FAILED
+  const v = parsed.data
+  if (!v.ownerId && !v.severity && v.investigating === null && !v.note.trim())
+    return { ok: false, fieldErrors: { note: "Change something or write a note" } }
+  const supabase = await staff()
+  const { error } = await supabase.rpc("update_issue", {
+    p_issue_id: v.issueId,
+    ...(v.ownerId ? { p_owner_id: v.ownerId } : {}),
+    ...(v.severity ? { p_severity: v.severity } : {}),
+    ...(v.investigating !== null ? { p_investigating: v.investigating } : {}),
+    p_note: v.note,
+  })
+  if (error) return dbError(error, ["owner", "severity"])
+  revalidatePath("/admin/issues", "layout")
+  revalidatePath("/admin")
+  return { ok: true }
+}
+
+const logInput = z.object({
+  bookingId: z.uuid(),
+  type: z.enum(["complaint", "dispute", "incident"]),
+  severity: SEVERITY,
+  description: z.string().trim().min(10, "Describe what was reported").max(2000),
+  disputedKobo: z.number().int().min(0),
+})
+
+/** An issue reported by phone or WhatsApp, logged against the booking. */
+export async function logIssue(input: z.input<typeof logInput>): Promise<ActionResult & { id?: string }> {
+  const parsed = logInput.safeParse(input)
+  if (!parsed.success) return { ok: false, fieldErrors: Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])) }
+  const v = parsed.data
+  const supabase = await staff()
+  const { data, error } = await supabase.rpc("log_issue", {
+    p_booking_id: v.bookingId,
+    p_type: v.type,
+    p_severity: v.severity,
+    p_description: v.description,
+    p_disputed_kobo: v.disputedKobo,
+  })
+  if (error || !data) return dbError(error, ["type", "severity", "description", "amount"])
+  revalidatePath(`/admin/bookings/${v.bookingId}`)
+  revalidatePath("/admin/issues", "layout")
+  revalidatePath("/admin")
+  return { ok: true, id: data }
+}
+
+const replaceInput = z.object({
+  bookingId: z.uuid(),
+  caregiverId: z.uuid({ message: "Choose a caregiver" }),
+  reason: z.string().trim().min(5, "Write the reason").max(500),
+  strike: z.boolean(),
+})
+
+/**
+ * Gives the booking to another suitable caregiver, who gets a new offer. The database checks they are free for
+ * every visit, moves the payout and, in split mode after payment, raises a money flag for the first caregiver's share.
+ */
+export async function replaceCaregiver(input: z.input<typeof replaceInput>): Promise<ActionResult> {
+  const parsed = replaceInput.safeParse(input)
+  if (!parsed.success) return { ok: false, fieldErrors: Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])) }
+  const v = parsed.data
+  const supabase = await staff()
+  const { error } = await supabase.rpc("replace_caregiver", {
+    p_booking_id: v.bookingId,
+    p_new_caregiver_id: v.caregiverId,
+    p_reason: v.reason,
+    p_strike: v.strike,
+  })
+  if (error) return dbError(error, ["caregiver", "reason"])
+  revalidatePath(`/admin/bookings/${v.bookingId}`)
+  revalidatePath("/admin/bookings")
+  revalidatePath("/admin/money")
+  revalidatePath("/admin")
   return { ok: true }
 }
