@@ -77,6 +77,10 @@ export async function GET(request: Request) {
     result.retention = { error: "failed" }
   }
 
+  // 5. Old rate-limit counters (older than two days) are cleared.
+  const { data: purged, error: purgeError } = await db.rpc("purge_rate_hits")
+  result.rateLimits = purgeError ? { error: "failed" } : { cleared: purged }
+
   const { data: scheduler } = await db.rpc("scheduler_status")
   result.scheduler = scheduler
 

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import { Field, FormMessage } from "@/components/ui/field"
 import { useActionForm } from "@/hooks/use-action-form"
+import { BotCheck } from "@/components/auth/bot-check"
 import { PASSWORD_MIN, signUpSchema, type SignUpInput } from "@/lib/validation/auth"
 import { signUp } from "@/app/(auth)/actions"
 
@@ -75,6 +76,7 @@ export function SignUpForm({ role }: { role: "family" | "caregiver" }) {
         By creating an account you agree to our <Link className="underline" href="/terms">terms</Link> and{" "}
         <Link className="underline" href="/privacy">privacy notice</Link>.
       </p>
+      <BotCheck trap={form.register("trap")} onToken={(t) => form.setValue("captchaToken", t)} resetKey={result} />
       <Button type="submit" size="full" loading={pending}>
         {role === "caregiver" ? "Create caregiver account" : "Create family account"}
       </Button>

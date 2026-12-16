@@ -22,7 +22,7 @@ import { createClient } from "@/lib/supabase/server"
 export const metadata: Metadata = { title: "Audit log | Loving Keepers admin" }
 
 const PAGE = 50
-const ACTION = { insert: "added", update: "changed", delete: "removed" } as Record<string, string>
+const ACTION = { insert: "added", update: "changed", delete: "removed", export: "exported the data of", anonymise: "removed the details of" } as Record<string, string>
 
 function pageHref(f: AuditFilters, page: number) {
   const q = new URLSearchParams()

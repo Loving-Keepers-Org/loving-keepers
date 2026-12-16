@@ -11,6 +11,7 @@ const LINKS = [
   { key: "money", href: "/admin/money", label: "Money" },
   { key: "caregivers", href: "/admin/caregivers", label: "Caregivers" },
   { key: "settings", href: "/admin/settings", label: "Settings", adminOnly: true },
+  { key: "people", href: "/admin/people", label: "People", adminOnly: true },
   { key: "audit", href: "/admin/audit", label: "Audit log", adminOnly: true },
 ] as const
 

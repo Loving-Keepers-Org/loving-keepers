@@ -20,7 +20,15 @@ const newPassword = z
   .min(PASSWORD_MIN, { error: `Use at least ${PASSWORD_MIN} characters` })
   .max(72, { error: "Use 72 characters or fewer" })
 
+// Bot checks on the public forms: a field people never see (bots fill it in) and, when Turnstile is
+// switched on, its token. Neither is shown as an error; the server decides.
+const botFields = {
+  trap: z.string().max(200).optional(),
+  captchaToken: z.string().max(4096).optional(),
+}
+
 export const signUpSchema = z.object({
+  ...botFields,
   role: z.enum(["family", "caregiver"]),
   fullName: z.string().trim().min(2, { error: "Enter your full name" }).max(120),
   email,
@@ -34,13 +42,14 @@ export const signUpSchema = z.object({
 export type SignUpInput = z.infer<typeof signUpSchema>
 
 export const logInSchema = z.object({
+  ...botFields,
   email,
   password: z.string().min(1, { error: "Enter your password" }),
   next: z.string().optional(),
 })
 export type LogInInput = z.infer<typeof logInSchema>
 
-export const forgotPasswordSchema = z.object({ email })
+export const forgotPasswordSchema = z.object({ ...botFields, email })
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
 
 export const resetPasswordSchema = z

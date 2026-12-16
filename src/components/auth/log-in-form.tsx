@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Field, FormMessage } from "@/components/ui/field"
 import { useActionForm } from "@/hooks/use-action-form"
+import { BotCheck } from "@/components/auth/bot-check"
 import { logInSchema, type LogInInput } from "@/lib/validation/auth"
 import { logIn } from "@/app/(auth)/actions"
 
@@ -30,6 +31,7 @@ export function LogInForm({ next }: { next?: string }) {
       <Link href="/forgot-password" className="inline-flex min-h-11 items-center self-start underline underline-offset-4">
         Forgot your password?
       </Link>
+      <BotCheck trap={form.register("trap")} onToken={(t) => form.setValue("captchaToken", t)} resetKey={result} />
       <Button type="submit" size="full" loading={pending}>
         Log in
       </Button>

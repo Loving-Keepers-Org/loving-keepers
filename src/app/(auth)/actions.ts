@@ -8,6 +8,7 @@ import { getSession, nextStepFor } from "@/lib/auth/session"
 import { LAST_SEEN_COOKIE, siteUrl } from "@/lib/auth/config"
 import { safeNextPath } from "@/lib/auth/roles"
 import { maskPhone, normalisePhone } from "@/lib/phone"
+import { clientIp, overLimit, waitMessage } from "@/lib/security/rate-limit"
 import {
   codeSchema,
   fieldErrorsFrom,
@@ -42,6 +43,8 @@ function friendly(error: AuthError): string {
       return "That code is wrong or has expired. Check it, or send a new code."
     case "weak_password":
       return "Choose a stronger password: longer, and not one you use elsewhere."
+    case "captcha_failed":
+      return "We could not check that you are not a bot. Refresh the page and try again."
     case "over_request_rate_limit":
     case "over_email_send_rate_limit":
     case "over_sms_send_rate_limit":
@@ -56,14 +59,20 @@ function friendly(error: AuthError): string {
 export async function signUp(input: SignUpInput): Promise<ActionResult> {
   const parsed = signUpSchema.safeParse(input)
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
-  const { role, fullName, email, password, country } = parsed.data
+  const { role, fullName, email, password, country, trap, captchaToken } = parsed.data
   const phone = normalisePhone(parsed.data.phone)!
+  const sent = { ok: true, message: `We have sent a link to ${email}. Open it on this device to confirm your email and finish signing up.` }
+  if (trap) return sent // a bot filled the hidden field: answer as usual, create nothing
+
+  const wait = await overLimit([{ name: "signUpIp", key: await clientIp() }])
+  if (wait) return { ok: false, message: waitMessage(wait) }
 
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
+      captchaToken,
       emailRedirectTo: `${siteUrl()}/auth/callback?next=/dashboard`,
       // Read by the database when it creates the profile. Staff roles cannot be requested.
       data: { role, full_name: fullName, phone, country },
@@ -71,20 +80,25 @@ export async function signUp(input: SignUpInput): Promise<ActionResult> {
   })
   if (error) return { ok: false, message: friendly(error) }
   if (data.session) redirect("/dashboard")
-  return {
-    ok: true,
-    message: `We have sent a link to ${email}. Open it on this device to confirm your email and finish signing up.`,
-  }
+  return sent
 }
 
 export async function logIn(input: LogInInput): Promise<ActionResult> {
   const parsed = logInSchema.safeParse(input)
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+  if (parsed.data.trap) return { ok: false, message: "That email and password do not match. Check them and try again." }
+
+  const wait = await overLimit([
+    { name: "logInIp", key: await clientIp() },
+    { name: "logInEmail", key: parsed.data.email },
+  ])
+  if (wait) return { ok: false, message: waitMessage(wait) }
 
   const supabase = await createClient()
   const { error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
+    options: { captchaToken: parsed.data.captchaToken },
   })
   if (error) return { ok: false, message: friendly(error) }
 
@@ -106,6 +120,14 @@ export async function sendPhoneCode(input: PhoneInput): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
   const phone = normalisePhone(parsed.data.phone)!
 
+  const session = await getSession()
+  if (!session) redirect("/log-in")
+  const wait = await overLimit([
+    { name: "phoneCodeUser", key: session.profile.id },
+    { name: "phoneCodeUserDay", key: session.profile.id },
+  ])
+  if (wait) return { ok: false, message: waitMessage(wait) }
+
   const supabase = await createClient()
   const { error } = await supabase.auth.updateUser({ phone })
   if (error) return { ok: false, message: friendly(error) }
@@ -117,6 +139,11 @@ export async function verifyPhoneCode(input: PhoneInput & CodeInput): Promise<Ac
   const codeParsed = codeSchema.safeParse(input)
   if (!phoneParsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(phoneParsed.error) }
   if (!codeParsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(codeParsed.error) }
+
+  const session = await getSession()
+  if (!session) redirect("/log-in")
+  const wait = await overLimit([{ name: "phoneVerifyUser", key: session.profile.id }])
+  if (wait) return { ok: false, fieldErrors: { code: waitMessage(wait) } }
 
   const supabase = await createClient()
   const { error } = await supabase.auth.verifyOtp({
@@ -131,22 +158,36 @@ export async function verifyPhoneCode(input: PhoneInput & CodeInput): Promise<Ac
 export async function requestPasswordReset(input: ForgotPasswordInput): Promise<ActionResult> {
   const parsed = forgotPasswordSchema.safeParse(input)
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+  // Same answer whether or not the account exists, so the form cannot be used to find accounts.
+  const sent = {
+    ok: true,
+    message: `If ${parsed.data.email} has a Loving Keepers account, we have emailed it a link to choose a new password. The link works for one hour.`,
+  }
+  if (parsed.data.trap) return sent
+
+  const wait = await overLimit([
+    { name: "resetIp", key: await clientIp() },
+    { name: "resetEmail", key: parsed.data.email },
+  ])
+  if (wait) return { ok: false, message: waitMessage(wait) }
 
   const supabase = await createClient()
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${siteUrl()}/auth/callback?next=/reset-password`,
+    captchaToken: parsed.data.captchaToken,
   })
-  // Same answer whether or not the account exists, so the form cannot be used to find accounts.
-  if (error && error.code?.startsWith("over_")) return { ok: false, message: friendly(error) }
-  return {
-    ok: true,
-    message: `If ${parsed.data.email} has a Loving Keepers account, we have emailed it a link to choose a new password. The link works for one hour.`,
-  }
+  if (error && (error.code?.startsWith("over_") || error.code === "captcha_failed")) return { ok: false, message: friendly(error) }
+  return sent
 }
 
 export async function resetPassword(input: ResetPasswordInput): Promise<ActionResult> {
   const parsed = resetPasswordSchema.safeParse(input)
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+
+  const session = await getSession()
+  if (!session) redirect("/log-in")
+  const wait = await overLimit([{ name: "newPasswordUser", key: session.profile.id }])
+  if (wait) return { ok: false, message: waitMessage(wait) }
 
   const supabase = await createClient()
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password })

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { getSession } from "@/lib/auth/session"
 import { isStaff } from "@/lib/auth/roles"
+import { overLimit, waitMessage } from "@/lib/security/rate-limit"
 import { codeSchema, fieldErrorsFrom, type ActionResult } from "@/lib/validation/auth"
 
 export type Enrolment = ActionResult & { factorId?: string; qrCode?: string; secret?: string }
@@ -38,9 +39,12 @@ export async function startEnrolment(): Promise<Enrolment> {
 
 /** Checks a 6-digit code from the authenticator app; success raises the session to aal2. */
 export async function verifyTwoStep(input: { factorId: string; code: string }): Promise<ActionResult> {
-  await staffOnly()
+  const session = await staffOnly()
   const parsed = codeSchema.safeParse(input)
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+  // Codes are 6 digits, so guesses must be few: 5 tries every 5 minutes per account.
+  const wait = await overLimit([{ name: "twoStepUser", key: session.profile.id }])
+  if (wait) return { ok: false, fieldErrors: { code: waitMessage(wait) } }
 
   const supabase = await createClient()
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: input.factorId, code: parsed.data.code })

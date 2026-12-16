@@ -2091,6 +2091,14 @@ export type Database = {
         Args: { p_caregiver_id: string; p_request_id: string }
         Returns: string
       }
+      anonymise_person: {
+        Args: { p_profile_id: string; p_reason: string }
+        Returns: {
+          bucket: string
+          storage_path: string
+          user_id: string
+        }[]
+      }
       booking_caregiver: {
         Args: { p_booking_id: string }
         Returns: {
@@ -2216,6 +2224,7 @@ export type Database = {
         }[]
       }
       enqueue_reminders: { Args: Record<PropertyKey, never>; Returns: number }
+      export_person: { Args: { p_profile_id: string }; Returns: Json }
       finish_notification: {
         Args: {
           p_error: string
@@ -2365,6 +2374,7 @@ export type Database = {
           transaction_charge_kobo: number
         }[]
       }
+      purge_rate_hits: { Args: Record<PropertyKey, never>; Returns: number }
       quote_request: {
         Args: {
           p_hours: number
@@ -2416,6 +2426,18 @@ export type Database = {
           p_type: string
         }
         Returns: string
+      }
+      rate_limit_hit: {
+        Args: {
+          p_bucket: string
+          p_key_hash: string
+          p_limit: number
+          p_window_seconds: number
+        }
+        Returns: {
+          allowed: boolean
+          retry_after_seconds: number
+        }[]
       }
       reconcile_paystack_day: {
         Args: { p_from: string; p_to: string; p_transactions: Json }
