@@ -1,4 +1,3 @@
-import type { Metadata } from "next"
 import { X } from "lucide-react"
 import {
   CallToAction,
@@ -17,15 +16,16 @@ import { BOOK_CARE_HREF } from "@/components/site/links"
 import { SERVICE_DETAIL, SERVICE_GROUPS } from "@/content/services"
 import { formatNaira } from "@/lib/money"
 import { getPublicRates, percent } from "@/lib/public/rates"
+import { pageMetadata } from "@/lib/site/metadata"
 
 export const revalidate = 600
 
-export const metadata: Metadata = {
-  title: "Services and prices | Loving Keepers",
+export const metadata = pageMetadata({
+  title: "Services and prices",
   description:
     "Hourly prices and shift, weekly and monthly packages for caregivers in Lagos: elderly support, childcare, appointment accompaniment, postpartum help, special-needs companions and domestic help.",
-  alternates: { canonical: "/services" },
-}
+  path: "/services",
+})
 
 export default async function ServicesPage() {
   const rates = await getPublicRates()

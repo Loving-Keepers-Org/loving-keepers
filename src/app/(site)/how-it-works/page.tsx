@@ -1,16 +1,16 @@
-import type { Metadata } from "next"
 import { CallToAction, CancellationList, CheckList, H2, MoreLink, PageIntro, Section } from "@/components/site/blocks"
 import { formatNaira } from "@/lib/money"
-import { getPublicRates, percent } from "@/lib/public/rates"
+import { disputeSentence, getPublicRates, percent } from "@/lib/public/rates"
+import { pageMetadata } from "@/lib/site/metadata"
 
 export const revalidate = 600
 
-export const metadata: Metadata = {
-  title: "How booking works | Loving Keepers",
+export const metadata = pageMetadata({
+  title: "How booking works",
   description:
     "From request to visit: tell us who needs care, a coordinator sends you 1 to 3 checked caregivers, you choose and pay, and you follow every visit.",
-  alternates: { canonical: "/how-it-works" },
-}
+  path: "/how-it-works",
+})
 
 export default async function HowItWorksPage() {
   const rates = await getPublicRates()
@@ -141,15 +141,14 @@ export default async function HowItWorksPage() {
             <div>
               <h3 className="text-2xl">You&apos;re not happy with a visit</h3>
               <p className="mt-3">
-                Tell us within the review time. The caregiver&apos;s pay for the part in question is held while a
-                coordinator looks into it and records a decision. The rest is paid as normal.
+                Tell us within the review time. {disputeSentence(rates)}
               </p>
             </div>
             <div>
               <h3 className="text-2xl">There is an emergency</h3>
               <p className="mt-3">
                 The caregiver or you can press the emergency button in the app, which alerts our coordinator and your emergency
-                contact. In a medical emergency, call 112 first.
+                contact. In a medical emergency, call {rates?.emergencyNumber ?? "112"} first.
               </p>
             </div>
           </div>

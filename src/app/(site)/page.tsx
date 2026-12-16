@@ -27,6 +27,7 @@ import careAtHome from "@/assets/photos/care-at-home.jpg"
 import caregiverPortrait from "@/assets/photos/caregiver-portrait.jpg"
 import childPhoto from "@/assets/photos/child.jpg"
 import extraNeeds from "@/assets/photos/extra-needs.jpg"
+import { COMPANY } from "@/content/company"
 import newMother from "@/assets/photos/new-mother.jpg"
 import olderParents from "@/assets/photos/older-parents.jpg"
 import parentInLagos from "@/assets/photos/parent-in-lagos.jpg"
@@ -41,10 +42,28 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 }
 
+/** Tells search engines who we are. Only facts: no ratings or review counts. */
+function OrganizationData({ areas }: { areas: string[] }) {
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lovingkeepers.com"
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Loving Keepers",
+    url: site,
+    logo: `${site}/brand/mark-1024.png`,
+    slogan: "Trusted caregivers for your family",
+    areaServed: areas.length ? areas.map((a) => ({ "@type": "Place", name: `${a}, Lagos` })) : { "@type": "City", name: "Lagos" },
+    ...(COMPANY.email ? { email: COMPANY.email } : {}),
+    ...(COMPANY.phone ? { telephone: COMPANY.phone } : {}),
+  }
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
+}
+
 export default async function Home() {
   const rates = await getPublicRates()
   return (
     <>
+      <OrganizationData areas={rates?.areas ?? []} />
       <Hero />
       {rates && <Finder rates={rates} />}
       <HowItWorks />

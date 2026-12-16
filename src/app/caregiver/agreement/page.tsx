@@ -26,14 +26,11 @@ export default async function AgreementPage() {
     return <FormMessage tone="error">The agreement is being updated. Check back soon.</FormMessage>
   }
 
-  const share = (minHours: number) =>
-    (cancellation?.family.find((r) => r.min_hours_before === minHours)?.caregiver_share_bps ?? 0) / 100
   const sections = agreement.sections({
     commissionShortPercent: (commission?.hourly ?? 0) / 100,
     commissionMonthlyPercent: (commission?.monthly ?? 0) / 100,
     payoutDelayHours: payoutDelay ?? 24,
-    lateCancelSharePercent: share(5),
-    veryLateCancelSharePercent: share(0),
+    cancellation: (cancellation?.family ?? []).toSorted((a, b) => b.min_hours_before - a.min_hours_before),
     strikesToSuspend: reliability?.strikes_to_suspend ?? 3,
     strikeWindowDays: reliability?.window_days ?? 90,
   })

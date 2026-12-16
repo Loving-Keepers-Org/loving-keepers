@@ -2226,6 +2226,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      forget_documents: {
+        Args: { p_document_ids: string[]; p_photo_caregiver_ids: string[] }
+        Returns: number
+      }
       invite_care_contact: {
         Args: {
           p_can_manage: boolean
@@ -2530,6 +2534,15 @@ export type Database = {
       respond_to_offer: {
         Args: { p_accept: boolean; p_offer_id: string; p_reason?: string }
         Returns: undefined
+      }
+      retention_due_files: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          bucket: string
+          caregiver_id: string
+          document_id: string
+          storage_path: string
+        }[]
       }
       review_booking_request: {
         Args: { p_note: string; p_request_id: string }

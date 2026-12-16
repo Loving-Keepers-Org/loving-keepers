@@ -1,4 +1,3 @@
-import type { Metadata } from "next"
 import Link from "next/link"
 import { CallToAction, CheckList, H2, PageIntro, QuestionList, Section } from "@/components/site/blocks"
 import { BECOME_CAREGIVER_HREF } from "@/components/site/links"
@@ -6,15 +5,16 @@ import { primaryButton } from "@/components/site/site-header"
 import { caregiverQuestions } from "@/content/faq"
 import { applyBps, formatNaira } from "@/lib/money"
 import { getPublicRates, percent } from "@/lib/public/rates"
+import { pageMetadata } from "@/lib/site/metadata"
 
 export const revalidate = 600
 
-export const metadata: Metadata = {
-  title: "Work as a caregiver in Lagos | Loving Keepers",
+export const metadata = pageMetadata({
+  title: "Work as a caregiver in Lagos",
   description:
     "Find care work with families in Lagos. Choose your services, areas and hours, see the pay before you accept, and get paid to your bank account after each visit.",
-  alternates: { canonical: "/for-caregivers" },
-}
+  path: "/for-caregivers",
+})
 
 const APPLY_STEPS = [
   { title: "Apply online", body: "Tell us about yourself, choose your services and hours, upload your ID and add two references. It saves as you go." },

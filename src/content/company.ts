@@ -9,7 +9,8 @@ export const COMPANY = {
   phone: null as string | null,
   /** WhatsApp number in +234 format, digits only after the plus. */
   whatsapp: null as string | null,
-  email: null as string | null,
+  /** Also the contact for privacy and data requests on /privacy. */
+  email: "hello@lovingkeepers.com" as string | null,
   social: {
     instagram: null as string | null,
     facebook: null as string | null,

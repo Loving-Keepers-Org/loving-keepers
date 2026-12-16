@@ -8,10 +8,26 @@ export type AgreementTerms = {
   commissionShortPercent: number
   commissionMonthlyPercent: number
   payoutDelayHours: number
-  lateCancelSharePercent: number
-  veryLateCancelSharePercent: number
+  /** Family cancellation rules, most notice first. */
+  cancellation: { min_hours_before: number; caregiver_share_bps: number }[]
   strikesToSuspend: number
   strikeWindowDays: number
+}
+
+/** "If a family cancels 5 to 24 hours before the start, you receive 25% ..." built from the live rules. */
+export function cancellationSentence(rules: AgreementTerms["cancellation"]): string {
+  const paid = rules
+    .map((r, i) => ({ r, prev: rules[i - 1] }))
+    .filter(({ r }) => r.caregiver_share_bps > 0)
+    .map(({ r, prev }) => {
+      const pct = `${r.caregiver_share_bps / 100}%`
+      if (r.min_hours_before === 0) return `under ${prev ? prev.min_hours_before : 0} hours before, or are not there when you arrive, you receive ${pct}`
+      return prev
+        ? `${r.min_hours_before} to ${prev.min_hours_before} hours before the start, you receive ${pct}`
+        : `${r.min_hours_before} hours or more before the start, you receive ${pct}`
+    })
+  if (!paid.length) return "If a family cancels, the service amount is refunded to them in full."
+  return `If a family cancels ${paid.join(". If they cancel ")} of the service amount. Earlier cancellations are refunded to the family in full.`
 }
 
 export const AGREEMENTS: Record<string, { draft: boolean; sections: (t: AgreementTerms) => { heading: string; body: string[] }[] }> = {
@@ -36,7 +52,7 @@ export const AGREEMENTS: Record<string, { draft: boolean; sections: (t: Agreemen
       {
         heading: "Cancellations and reliability",
         body: [
-          `If a family cancels 5 to 24 hours before the start, you receive ${t.lateCancelSharePercent}% of the service amount. If they cancel under 5 hours before, or are not there, you receive ${t.veryLateCancelSharePercent}%.`,
+          cancellationSentence(t.cancellation),
           `If you cancel or do not arrive, you get a reliability strike. ${t.strikesToSuspend} strikes in ${t.strikeWindowDays} days pause your account until a coordinator reviews it.`,
         ],
       },

@@ -17,6 +17,10 @@ export type PublicRates = {
   payoutDelayHours: number
   familyCancellation: CancellationRule[]
   paymentMode: string
+  /** Months of the caregiver's pay charged if a family employs them directly; null if not set. */
+  buyoutMonths: number | null
+  /** Shown next to the emergency button and on the safety pages. */
+  emergencyNumber: string
 }
 
 /**
@@ -85,6 +89,8 @@ async function loadRates(): Promise<PublicRates | null> {
         (a, b) => b.min_hours_before - a.min_hours_before,
       ),
       paymentMode: String(s.payment_mode),
+      emergencyNumber: typeof s.emergency_number === "string" && s.emergency_number ? s.emergency_number : "112",
+      buyoutMonths: s.buyout_months_of_pay === undefined ? null : Number(s.buyout_months_of_pay),
     }
   } catch (e) {
     console.error("Rate card could not be loaded", e)
@@ -94,3 +100,10 @@ async function loadRates(): Promise<PublicRates | null> {
 
 /** 2000 basis points → "20%". */
 export const percent = (bps: number) => `${(bps / 100).toLocaleString("en-NG", { maximumFractionDigits: 2 })}%`
+
+/** What happens to the caregiver's pay when a family raises a problem. Only promises a hold when the money is actually held. */
+export function disputeSentence(rates: PublicRates | null): string {
+  return rates?.paymentMode === "hold_and_release"
+    ? "The caregiver's pay for the part in question is held while a coordinator looks into it and records a decision. The rest is paid as normal."
+    : "A coordinator looks into it, talks to you and the caregiver, and records a decision. If part of the price should come back to you, we refund it."
+}

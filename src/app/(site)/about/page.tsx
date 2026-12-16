@@ -1,14 +1,14 @@
-import type { Metadata } from "next"
 import { Mark } from "@/components/brand/mark"
 import { CallToAction, CheckList, H2, PageIntro, Section } from "@/components/site/blocks"
 import { BECOME_CAREGIVER_HREF } from "@/components/site/links"
+import { pageMetadata } from "@/lib/site/metadata"
 
-export const metadata: Metadata = {
-  title: "About us | Loving Keepers",
+export const metadata = pageMetadata({
+  title: "About us",
   description:
     "Loving Keepers connects families in Nigeria and abroad with vetted, independent caregivers in Lagos, with a coordinator confirming every match.",
-  alternates: { canonical: "/about" },
-}
+  path: "/about",
+})
 
 export default function AboutPage() {
   return (

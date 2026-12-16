@@ -74,7 +74,10 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
       ? [
           {
             q: "What if something goes wrong on a visit?",
-            a: `You have ${rates.reviewWindowHours} hours after each visit to confirm it or tell us about a problem. If you raise a problem, the caregiver's pay for the part in question is held while a coordinator looks into it, and the rest is paid as normal.`,
+            a:
+              rates.paymentMode === "hold_and_release"
+                ? `You have ${rates.reviewWindowHours} hours after each visit to confirm it or tell us about a problem. If you raise a problem, the caregiver's pay for the part in question is held while a coordinator looks into it, and the rest is paid as normal.`
+                : `You have ${rates.reviewWindowHours} hours after each visit to confirm it or tell us about a problem. A coordinator looks into it, talks to you and the caregiver, and decides. If part of the price should come back to you, we refund it to the card or account you paid with.`,
           },
         ]
       : []),

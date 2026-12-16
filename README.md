@@ -168,6 +168,15 @@ They set up two-step sign-in the next time they log in.
 - **Audit log** (`/admin/audit`, admins only): every change to people, money, bookings and settings, filtered by what, who and date, 50 a page, with the fields that changed.
 - **Tests.** `supabase/tests/admin_console.test.sql` (37), `src/lib/admin/settings.test.ts`, `src/lib/admin/audit.test.ts`.
 
+## Public site (build step 12)
+
+- Pages in `src/app/(site)`: home, services and prices, how it works, safety, for caregivers, questions, about, and now `/terms`, `/privacy` and `/cookies` (shared layout in `src/components/site/legal.tsx`, linked from the footer and the sign-up form).
+- Every price, fee, minimum, notice time, review window, cancellation rule, direct-hire fee and the emergency number comes from the settings, services and packages tables (`src/lib/public/rates.ts`). Pages rebuild at most every 10 minutes, and at once after an admin saves a setting. What the site says happens to disputed pay follows `payment_mode`: it promises a hold only in hold-and-release mode. The caregiver agreement's cancellation sentence is built from the live rules too.
+- Titles, descriptions, canonical addresses and social previews: `pageMetadata()` in `src/lib/site/metadata.ts`, and a generated 1200 x 630 image per page (`opengraph-image.tsx`, drawn by `src/lib/site/og-image.tsx` with the brand fonts in `src/assets/fonts`). The home page and signed-in pages use `src/app/opengraph-image.png`. The home page also carries schema.org organisation data (no ratings).
+- Cookies: only essential ones (sign-in and the 30-day inactivity sign-out). Visit counts use Plausible, which is cookieless, on public pages only and only when `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` is set; the cookie notice changes to match.
+- Retention: the daily job deletes the documents and photo of caregiver applicants rejected more than 6 months ago, files first and then records (`retention_due_files`, `forget_documents`, service role only, audited). Tests: `supabase/tests/retention.test.sql` (8).
+- Company name, CAC number and address in `src/content/company.ts` appear in the footer, terms and privacy notice once filled in.
+
 ## Look and photos (December 2026)
 
 - Backgrounds are neutral cool greys (`--bg`, `--mist`, `--line` in `globals.css`); teal is for the main button and the signature curve only. The safety band is ink.

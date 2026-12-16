@@ -11,5 +11,11 @@ export const MORE = [
   { href: "/about", label: "About us" },
 ] as const
 
+export const LEGAL = [
+  { href: "/terms", label: "Terms of use" },
+  { href: "/privacy", label: "Privacy notice" },
+  { href: "/cookies", label: "Cookie notice" },
+] as const
+
 export const BOOK_CARE_HREF = "/sign-up"
 export const BECOME_CAREGIVER_HREF = "/sign-up?as=caregiver"

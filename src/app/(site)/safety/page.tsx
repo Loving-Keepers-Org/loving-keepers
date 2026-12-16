@@ -1,16 +1,16 @@
-import type { Metadata } from "next"
 import { Mark } from "@/components/brand/mark"
 import { CallToAction, CheckList, H2, PageIntro, Section } from "@/components/site/blocks"
-import { getPublicRates } from "@/lib/public/rates"
+import { disputeSentence, getPublicRates } from "@/lib/public/rates"
+import { pageMetadata } from "@/lib/site/metadata"
 
 export const revalidate = 600
 
-export const metadata: Metadata = {
-  title: "Safety: how we check caregivers | Loving Keepers",
+export const metadata = pageMetadata({
+  title: "Safety: how we check caregivers",
   description:
     "Every Loving Keepers caregiver passes ID, address and reference checks, an interview and a practical assessment before their first booking. How we verify families, record visits and handle emergencies.",
-  alternates: { canonical: "/safety" },
-}
+  path: "/safety",
+})
 
 const VETTING = [
   {
@@ -113,7 +113,7 @@ export default async function SafetyPage() {
             <h3 className="text-2xl">An emergency button</h3>
             <p className="mt-3 text-lg text-muted-foreground">
               It alerts our coordinator and your emergency contact at once, and opens an incident record. In a medical
-              emergency, call 112 first.
+              emergency, call {rates?.emergencyNumber ?? "112"} first.
             </p>
           </div>
           <div>
@@ -122,7 +122,7 @@ export default async function SafetyPage() {
               {rates
                 ? `You have ${rates.reviewWindowHours} hours after each visit to tell us about a problem. `
                 : "Tell us about a problem after any visit. "}
-              The caregiver&apos;s pay for that part is held while a coordinator looks into it and records a decision.
+              {disputeSentence(rates)}
             </p>
           </div>
         </div>

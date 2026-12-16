@@ -1,16 +1,16 @@
-import type { Metadata } from "next"
 import { CallToAction, H2, MoreLink, PageIntro, QuestionList, Section } from "@/components/site/blocks"
 import { caregiverQuestions, faqGroups } from "@/content/faq"
 import { getPublicRates } from "@/lib/public/rates"
+import { pageMetadata } from "@/lib/site/metadata"
 
 export const revalidate = 600
 
-export const metadata: Metadata = {
-  title: "Questions | Loving Keepers",
+export const metadata = pageMetadata({
+  title: "Questions",
   description:
     "Answers about booking caregivers in Lagos: prices and fees, cancelling, payments, safety checks, privacy, booking from abroad and working as a caregiver.",
-  alternates: { canonical: "/faq" },
-}
+  path: "/faq",
+})
 
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z]+/g, "-")
 
