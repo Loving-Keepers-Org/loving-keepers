@@ -1175,43 +1175,58 @@ export type Database = {
       }
       notifications: {
         Row: {
+          attempts: number
           channel: Database["public"]["Enums"]["notification_channel"]
+          claimed_at: string | null
           created_at: string
+          dedupe_key: string | null
           error: string | null
           id: string
           payload: NonNullable<Json>
           profile_id: string | null
           provider_ref: string | null
+          send_after: string
           sent_at: string | null
           status: Database["public"]["Enums"]["notification_status"]
           template: string
+          to_address: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          attempts?: number
           channel: Database["public"]["Enums"]["notification_channel"]
+          claimed_at?: string | null
           created_at?: string
+          dedupe_key?: string | null
           error?: string | null
           id?: string
           payload?: NonNullable<Json>
           profile_id?: string | null
           provider_ref?: string | null
+          send_after?: string
           sent_at?: string | null
           status?: Database["public"]["Enums"]["notification_status"]
           template: string
+          to_address?: string | null
           updated_at?: string
         }
         Update: {
+          attempts?: number
           channel?: Database["public"]["Enums"]["notification_channel"]
+          claimed_at?: string | null
           created_at?: string
+          dedupe_key?: string | null
           error?: string | null
           id?: string
           payload?: NonNullable<Json>
           profile_id?: string | null
           provider_ref?: string | null
+          send_after?: string
           sent_at?: string | null
           status?: Database["public"]["Enums"]["notification_status"]
           template?: string
+          to_address?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -2133,6 +2148,33 @@ export type Database = {
         Returns: Database["public"]["Enums"]["booking_status"]
       }
       choose_caregiver: { Args: { p_shortlist_id: string }; Returns: string }
+      claim_notifications: {
+        Args: { p_limit?: number }
+        Returns: {
+          attempts: number
+          channel: Database["public"]["Enums"]["notification_channel"]
+          claimed_at: string | null
+          created_at: string
+          dedupe_key: string | null
+          error: string | null
+          id: string
+          payload: NonNullable<Json>
+          profile_id: string | null
+          provider_ref: string | null
+          send_after: string
+          sent_at: string | null
+          status: Database["public"]["Enums"]["notification_status"]
+          template: string
+          to_address: string | null
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "notifications"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       confirm_completion: { Args: { p_booking_id: string }; Returns: undefined }
       confirm_shortlist_availability: {
         Args: { p_confirmed: boolean; p_shortlist_id: string }
@@ -2172,6 +2214,17 @@ export type Database = {
           paystack_reference: string
           refund_id: string
         }[]
+      }
+      enqueue_reminders: { Args: Record<PropertyKey, never>; Returns: number }
+      finish_notification: {
+        Args: {
+          p_error: string
+          p_id: string
+          p_ok: boolean
+          p_provider_ref: string
+          p_retry: boolean
+        }
+        Returns: undefined
       }
       invite_care_contact: {
         Args: {
@@ -2463,6 +2516,7 @@ export type Database = {
         Args: { p_note: string; p_request_id: string }
         Returns: undefined
       }
+      scheduler_status: { Args: Record<PropertyKey, never>; Returns: Json }
       send_shortlist: {
         Args: { p_request_id: string; p_shortlist_ids: string[] }
         Returns: number
@@ -2483,6 +2537,7 @@ export type Database = {
         Args: { p_booking_id: string; p_comment?: string; p_rating: number }
         Returns: string
       }
+      sync_cron_secret: { Args: { p_secret: string }; Returns: undefined }
     }
     Enums: {
       age_band: "infant" | "child" | "teen" | "adult" | "older_adult"

@@ -140,6 +140,26 @@ They set up two-step sign-in the next time they log in.
 - **Earnings.** `/caregiver/earnings`: per booking the care price, commission, their pay, payout status and date, plus totals.
 - **Tests.** `supabase/tests/after_shift.test.sql` (32) and `nairaToKobo` in `src/lib/money.test.ts`.
 
+## Notifications (build step 10)
+
+- **Outbox.** Database triggers queue a row in `notifications` for each person and channel when something happens, with a dedupe key so nothing goes twice. Events:
+  - application received; approved; new offer;
+  - caregivers ready to choose; no match;
+  - booking confirmed (both sides, the family's with receipt details);
+  - reminders 24 hours and 2 hours before each visit;
+  - check-in and check-out (family and care circle members who asked for updates; the last check-out says how long they have to raise an issue);
+  - payout released (each part); issue raised (coordinators by email, and the caregiver); issue decided;
+  - cancellation; refund sent.
+  Incidents and emergencies are not queued: step 8 sends those at once.
+- **Words.** Every message is in `src/lib/notify/templates/` (one file per audience, `index.ts` lists them all). Each has a subject, an email body and a text of at most 300 characters. Texts carry no notes, descriptions, health details or addresses.
+- **Sending.** `src/lib/notify/outbox.ts` claims queued rows, renders and sends them (Resend for email, the SMS interface for texts), and records the result. A provider error is retried twice; "not set up", unknown templates and reminders whose time has passed are not. It runs:
+  - right after each action and webhook;
+  - every 5 minutes from Supabase `pg_cron`, which calls `/api/cron/notify` and also queues the reminders;
+  - once a day from the Vercel cron, as a fallback.
+- **Scheduler token.** pg_cron sends `CRON_SECRET` from Supabase Vault (`lk_cron_secret`). The daily job copies it there, so it is never in a migration. The daily job's response includes `scheduler` (`scheduled`, `secret_set`, queued and failed counts).
+- **Texts** go only when `SMS_PROVIDER` is set; until then they are recorded as "SMS is not set up".
+- **Tests.** `supabase/tests/notifications.test.sql` (30) and `src/lib/notify/templates.test.ts`.
+
 ## Look and photos (December 2026)
 
 - Backgrounds are neutral cool greys (`--bg`, `--mist`, `--line` in `globals.css`); teal is for the main button and the signature curve only. The safety band is ink.

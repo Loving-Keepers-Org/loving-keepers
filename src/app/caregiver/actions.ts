@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto"
 import { revalidatePath } from "next/cache"
+import { kickOutbox } from "@/lib/notify/outbox"
 import { redirect } from "next/navigation"
 import { getMyCaregiver, getSetting, SIGNED_URL_SECONDS } from "@/lib/caregiver/data"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -45,6 +46,7 @@ async function markStepReached(step: number) {
 }
 
 function refresh() {
+  kickOutbox() // send what this change queued
   revalidatePath("/caregiver", "layout")
 }
 

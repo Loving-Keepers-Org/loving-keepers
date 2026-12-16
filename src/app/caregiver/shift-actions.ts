@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { kickOutbox } from "@/lib/notify/outbox"
 import { z } from "zod"
 import { getMyCaregiver } from "@/lib/caregiver/data"
 import { raiseAlert, type AlertResult } from "@/lib/notify/shift"
@@ -18,6 +19,7 @@ function fail(error: { code?: string; message: string; hint?: string | null }): 
 }
 
 function refresh() {
+  kickOutbox() // send what this change queued
   revalidatePath("/caregiver", "layout")
 }
 

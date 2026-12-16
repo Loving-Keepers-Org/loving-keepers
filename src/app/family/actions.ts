@@ -1,13 +1,13 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { after } from "next/server"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 import { getFamily } from "@/lib/family/data"
 import { formatNaira, nairaToKobo } from "@/lib/money"
 import { initializeTransaction, paystackConfigured } from "@/lib/paystack/client"
-import { raiseAlert, notifyNewOffer, type AlertResult } from "@/lib/notify/shift"
+import { kickOutbox } from "@/lib/notify/outbox"
+import { raiseAlert, type AlertResult } from "@/lib/notify/shift"
 import { normalisePhone } from "@/lib/phone"
 import { fieldErrorsFrom, type ActionResult } from "@/lib/validation/auth"
 import {
@@ -28,6 +28,7 @@ const SAVE_FAILED: ActionResult = { ok: false, message: "We could not save that.
 const uuid = z.uuid()
 
 function refresh() {
+  kickOutbox() // send anything the change queued (offer, cancellation, issue)
   revalidatePath("/family", "layout")
 }
 
@@ -264,9 +265,8 @@ export async function cancelRequest(id: string): Promise<ActionResult> {
 export async function chooseCaregiver(shortlistId: string): Promise<ActionResult> {
   if (!uuid.safeParse(shortlistId).success) return SAVE_FAILED
   const { supabase } = await getFamily()
-  const { data: bookingId, error } = await supabase.rpc("choose_caregiver", { p_shortlist_id: shortlistId })
+  const { error } = await supabase.rpc("choose_caregiver", { p_shortlist_id: shortlistId })
   if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
-  if (bookingId) after(() => notifyNewOffer(bookingId))
   refresh()
   return { ok: true }
 }

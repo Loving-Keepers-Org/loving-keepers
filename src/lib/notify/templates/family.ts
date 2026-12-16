@@ -1,0 +1,107 @@
+// Messages to families and care circle members. Text messages carry no notes or health details.
+import { SITE, at, email, naira, signOff, when, type Payload, type Rendered } from "./format"
+
+const booking = (p: Payload) => `${SITE}/family/bookings/${p.s("booking_id")}`
+
+export const familyTemplates = {
+  shortlist_ready: (p: Payload): Rendered => {
+    const n = p.n("profiles")
+    return {
+      subject: `Choose a caregiver for ${p.s("recipient", "your relative")}`,
+      text: email(
+        p.hello,
+        `A coordinator has phoned ${n === 1 ? "a caregiver who is" : `${n} caregivers who are`} free for ${p.care} from ${when(p.s("start_at"))}. Read ${n === 1 ? "their profile" : "their profiles"} and choose who you would like.`,
+        `${SITE}/family/requests/${p.s("request_id")}`,
+        "Nothing is charged until you choose and pay.",
+        signOff,
+      ),
+      sms: `Loving Keepers: ${n === 1 ? "a caregiver is" : `${n} caregivers are`} ready for ${p.s("recipient", "your relative")}. Choose here: ${SITE}/family/requests/${p.s("request_id")}`,
+    }
+  },
+
+  no_match: (p: Payload): Rendered => ({
+    subject: `We could not find a caregiver for ${p.s("recipient", "your relative")}`,
+    text: email(
+      p.hello,
+      `We are sorry: we could not find a suitable caregiver for ${p.care} from ${when(p.s("start_at"))}.`,
+      p.s("reason") || null,
+      "Nothing was charged. You can send a new request with different times.",
+      `${SITE}/family`,
+      signOff,
+    ),
+    sms: `Loving Keepers: sorry, we could not find a caregiver for ${when(p.s("start_at"))}. Nothing was charged. ${SITE}/family`,
+  }),
+
+  booking_confirmed_family: (p: Payload): Rendered => ({
+    subject: `Booking confirmed: ${p.care}, ${when(p.s("start_at"))}`,
+    text: email(
+      p.hello,
+      `Your payment is received and the booking is confirmed.`,
+      [
+        `Care: ${p.care}`,
+        `Caregiver: ${p.s("caregiver_name")}`,
+        `From: ${when(p.s("start_at"))}`,
+        `To: ${when(p.s("end_at"))}`,
+        `Paid: ${naira(p.n("paid_kobo"))}`,
+        p.s("reference") ? `Reference: ${p.s("reference")}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      `Your receipt, the caregiver's phone number and each visit's check-in and check-out are here:\n${booking(p)}`,
+      signOff,
+    ),
+    sms: `Loving Keepers: booking confirmed. ${p.s("caregiver_first")} for ${p.s("recipient", "your relative")}, ${when(p.s("start_at"))}. Paid ${naira(p.n("paid_kobo"))}. ${booking(p)}`,
+  }),
+
+  checked_in: (p: Payload): Rendered => ({
+    subject: `${p.s("caregiver_first")} has arrived`,
+    text: email(p.hello, `${p.s("caregiver_first")} checked in for ${p.care} at ${at(p.s("at"))}.`, booking(p), signOff),
+    sms: `Loving Keepers: ${p.s("caregiver_first")} checked in for ${p.s("recipient", "your relative")} at ${at(p.s("at"))}.`,
+  }),
+
+  checked_out: (p: Payload): Rendered => {
+    const last = p.b("last")
+    return {
+      subject: last ? `Care finished: tell us how it went` : `${p.s("caregiver_first")} has left`,
+      text: email(
+        p.hello,
+        `${p.s("caregiver_first")} checked out from ${p.care} at ${at(p.s("at"))}.`,
+        p.s("note") ? `Their note: ${p.s("note")}` : null,
+        last
+          ? `That was the last visit. If anything was wrong, tell us by ${when(p.s("review_until"))}; otherwise the booking completes and the caregiver is paid.\n${booking(p)}`
+          : booking(p),
+        signOff,
+      ),
+      sms: last
+        ? `Loving Keepers: care has finished. Anything wrong? Tell us by ${when(p.s("review_until"))}: ${booking(p)}`
+        : `Loving Keepers: ${p.s("caregiver_first")} checked out at ${at(p.s("at"))}.`,
+    }
+  },
+
+  booking_cancelled_family: (p: Payload): Rendered => {
+    const refund = p.n("refund_kobo")
+    return {
+      subject: `Booking cancelled: ${p.care}, ${when(p.s("start_at"))}`,
+      text: email(
+        p.hello,
+        `The booking for ${p.care} on ${when(p.s("start_at"))} is cancelled.`,
+        p.s("reason") ? `Reason: ${p.s("reason")}` : null,
+        refund > 0 ? `${naira(refund)} is being refunded to the card or account you paid with. Card refunds usually arrive within 5 to 10 working days.` : null,
+        booking(p),
+        signOff,
+      ),
+      sms: `Loving Keepers: the booking on ${when(p.s("start_at"))} is cancelled.${refund > 0 ? ` ${naira(refund)} is being refunded.` : ""} ${booking(p)}`,
+    }
+  },
+
+  refund_sent: (p: Payload): Rendered => ({
+    subject: `Refund of ${naira(p.n("amount_kobo"))} sent`,
+    text: email(
+      p.hello,
+      `Paystack has sent back ${naira(p.n("amount_kobo"))} for ${p.care}${p.s("reference") ? ` (reference ${p.s("reference")})` : ""}. Your bank may take a few days to show it.`,
+      booking(p),
+      signOff,
+    ),
+    sms: `Loving Keepers: refund of ${naira(p.n("amount_kobo"))} sent. Your bank may take a few days to show it.`,
+  }),
+}

@@ -1,11 +1,13 @@
 import { createAdminClient } from "@/lib/supabase/admin"
 import { listSuccessfulTransactions, paystackConfigured } from "@/lib/paystack/client"
+import { dispatchOutbox } from "@/lib/notify/outbox"
 
 // Daily job (Vercel cron, 06:00 UTC = 07:00 Lagos):
 // 1. Reconciliation: Paystack's successful transactions for the last two days against our payments.
 //    Differences become flags for an admin on /admin/money. Two days overlap so nothing near
 //    midnight is missed; a flag is only written once.
-// 2. Payouts whose 24 hours after check-out have passed become eligible.
+// 2. Payouts whose 24 hours after check-out have passed become eligible; review windows that ended complete.
+// 3. Messages: see below.
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -39,6 +41,20 @@ export async function GET(request: Request) {
   const { data: payouts, error } = await db.rpc("refresh_due_payouts")
   result.payouts = error ? { error: "failed" } : { checked: payouts }
   if (error) console.error("Payout refresh failed", error.message)
+
+  // 3. Keep the 5-minute sender's token in Supabase Vault in step with CRON_SECRET, then send anything
+  //    still queued (the fallback if the 5-minute job is not running).
+  const { error: syncError } = await db.rpc("sync_cron_secret", { p_secret: secret })
+  if (syncError) console.error("Scheduler token sync failed", syncError.message)
+  try {
+    await db.rpc("enqueue_reminders")
+    result.notifications = await dispatchOutbox({ max: 500, deadlineMs: 25_000 })
+  } catch (e) {
+    console.error("Sending messages failed", e instanceof Error ? e.message : e)
+    result.notifications = { error: "failed" }
+  }
+  const { data: scheduler } = await db.rpc("scheduler_status")
+  result.scheduler = scheduler
 
   return Response.json(result)
 }

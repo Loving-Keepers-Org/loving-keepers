@@ -1,7 +1,7 @@
-// Every message Loving Keepers sends, in one place. Build step 10 adds the rest of the PRD list.
+// Incident and emergency alerts (sent at once, not queued). Queued messages are in the other files here.
 // Messages say what happened and what to do; no hype, no health details in SMS.
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lovingkeepers.com"
+import { SITE } from "./format"
 
 export type AlertContext = {
   kind: "incident" | "emergency"
@@ -19,14 +19,6 @@ export type AlertContext = {
 }
 
 export const templates = {
-  offerNew(input: { caregiverFirstName: string; serviceName: string; areaName: string | null; startText: string; payText: string }) {
-    return {
-      subject: `New care offer: ${input.serviceName}, ${input.startText}`,
-      text: `Hello ${input.caregiverFirstName},\n\nYou have a new offer: ${input.serviceName}${input.areaName ? ` in ${input.areaName}` : ""}, starting ${input.startText}. Your pay: ${input.payText}.\n\nRead the details and accept or decline here:\n${SITE}/caregiver/offers\n\nLoving Keepers`,
-      sms: `Loving Keepers: new offer, ${input.serviceName}, ${input.startText}. Pay ${input.payText}. Accept or decline: ${SITE}/caregiver/offers`,
-    }
-  },
-
   alertStaff(c: AlertContext) {
     const what = c.kind === "emergency" ? "EMERGENCY" : "Incident"
     return {

@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { kickOutbox } from "@/lib/notify/outbox"
 import { z } from "zod"
 import { requireArea } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
@@ -18,6 +19,7 @@ const uuid = z.uuid()
 const FAILED: ActionResult = { ok: false, message: "That did not save. Refresh the page and try again." }
 
 function refresh(requestId: string) {
+  kickOutbox() // send what this change queued
   revalidatePath(`/admin/requests/${requestId}`)
   revalidatePath("/admin/requests")
   revalidatePath("/admin")

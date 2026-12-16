@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { kickOutbox } from "@/lib/notify/outbox"
 import { z } from "zod"
 import { createClient } from "@/lib/supabase/server"
 import { requireArea } from "@/lib/auth/session"
@@ -18,6 +19,7 @@ async function staff() {
 const FAILED: ActionResult = { ok: false, message: "That did not save. Refresh the page and try again." }
 
 function refresh(caregiverId: string) {
+  kickOutbox() // send what this change queued
   revalidatePath(`/admin/caregivers/${caregiverId}`)
   revalidatePath("/admin/caregivers")
   revalidatePath("/admin")

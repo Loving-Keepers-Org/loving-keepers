@@ -8,7 +8,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 const smsSend = vi.fn()
 vi.mock("@/lib/sms", () => ({ getSmsProvider: () => ({ send: smsSend }) }))
 
-import { templates, type AlertContext } from "./templates"
+import { alertTemplates as templates, type AlertContext } from "./templates"
 import { deliver } from "./send"
 
 const fetchMock = vi.fn()
@@ -61,7 +61,7 @@ describe("alert messages", () => {
     expect(text).toContain("/admin/bookings/b1")
   })
   it("never uses clinical words", () => {
-    const all = JSON.stringify([templates.alertStaff(ctx), templates.alertEmergencyContact(ctx, "C"), templates.offerNew({ caregiverFirstName: "B", serviceName: "S", areaName: null, startText: "t", payText: "p" })])
+    const all = JSON.stringify([templates.alertStaff(ctx), templates.alertEmergencyContact(ctx, "C")])
     expect(all).not.toMatch(/nurs|medical|clinical/i)
   })
 })

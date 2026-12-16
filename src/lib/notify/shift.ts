@@ -2,41 +2,10 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { createAdminClient } from "@/lib/supabase/admin"
 import type { Database } from "@/lib/supabase/database.types"
-import { lagosDateTime } from "@/lib/dates"
-import { formatNaira } from "@/lib/money"
 import { deliver, type Delivery } from "./send"
-import { templates, type AlertContext } from "./templates"
+import { alertTemplates as templates, type AlertContext } from "./templates"
 
 type Client = SupabaseClient<Database>
-
-/** Tell the caregiver a booking was offered to them. Best effort: the offer is in their inbox regardless. */
-export async function notifyNewOffer(bookingId: string): Promise<void> {
-  try {
-    const db = createAdminClient()
-    const { data: b } = await db
-      .from("bookings")
-      .select(
-        "start_at, caregiver_net_kobo, booking_requests(services(name)), care_recipients(service_areas(name)), caregivers(profiles!caregivers_profile_id_fkey(id, full_name, email, phone))",
-      )
-      .eq("id", bookingId)
-      .single()
-    const p = b?.caregivers?.profiles
-    if (!b || !p) return
-    const t = templates.offerNew({
-      caregiverFirstName: p.full_name.split(" ")[0],
-      serviceName: b.booking_requests?.services?.name ?? "Care",
-      areaName: b.care_recipients?.service_areas?.name ?? null,
-      startText: lagosDateTime(b.start_at),
-      payText: formatNaira(b.caregiver_net_kobo),
-    })
-    const sends: Promise<Delivery>[] = []
-    if (p.email) sends.push(deliver({ channel: "email", to: p.email, who: "caregiver", template: "offer_new", profileId: p.id, subject: t.subject, text: t.text }))
-    if (p.phone) sends.push(deliver({ channel: "sms", to: p.phone, who: "caregiver", template: "offer_new", profileId: p.id, text: t.sms }))
-    await Promise.all(sends)
-  } catch (e) {
-    console.error("Offer notice failed", e instanceof Error ? e.message : e)
-  }
-}
 
 export type AlertResult = {
   issueId: string

@@ -1,8 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { after } from "next/server"
-import { notifyNewOffer } from "@/lib/notify/shift"
+import { kickOutbox } from "@/lib/notify/outbox"
 import { z } from "zod"
 import { getSession, requireArea } from "@/lib/auth/session"
 import { createRefund, paystackConfigured } from "@/lib/paystack/client"
@@ -14,6 +13,7 @@ import type { ActionResult } from "@/lib/validation/auth"
 async function staff() {
   const access = await requireArea("admin")
   if (!access.allowed) throw new Error("Staff only")
+  kickOutbox() // whatever this action queues (refund, decision, payout, offer) goes out after the response
   return createClient()
 }
 
@@ -138,7 +138,6 @@ export async function reopenOffer(bookingId: string): Promise<ActionResult> {
   const supabase = await staff()
   const { error } = await supabase.rpc("reopen_offer", { p_booking_id: bookingId })
   if (error) return error.code === "P0001" ? { ok: false, message: error.message } : FAILED
-  after(() => notifyNewOffer(bookingId))
   revalidatePath(`/admin/bookings/${bookingId}`)
   return { ok: true }
 }

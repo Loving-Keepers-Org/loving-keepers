@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin"
+import { kickOutbox } from "@/lib/notify/outbox"
 import { verifyTransaction, verifyWebhookSignature } from "@/lib/paystack/client"
 import type { Json } from "@/lib/supabase/database.types"
 
@@ -76,5 +77,6 @@ export async function POST(request: Request) {
   }
 
   await db.from("paystack_events").update({ processed_at: new Date().toISOString() }).eq("event_key", key)
+  kickOutbox() // booking confirmed or refund sent: tell the people involved
   return Response.json({ ok: true })
 }

@@ -1,0 +1,172 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+vi.mock("server-only", () => ({}))
+vi.mock("next/server", () => ({ after: () => {} }))
+
+// A stand-in outbox: claim returns the rows once, finish records the outcome.
+let queue: Record<string, unknown>[] = []
+const finished: Record<string, unknown>[] = []
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: () => ({
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      if (name === "claim_notifications") {
+        const batch = queue
+        queue = []
+        return { data: batch, error: null }
+      }
+      finished.push(args)
+      return { data: null, error: null }
+    },
+  }),
+}))
+const smsSend = vi.fn()
+vi.mock("@/lib/sms", () => ({ getSmsProvider: () => ({ send: smsSend }) }))
+
+import { TEMPLATES, render } from "./templates"
+import { dispatchOutbox } from "./outbox"
+
+const soon = new Date(Date.now() + 3 * 3600_000).toISOString()
+const sample: Record<string, unknown> = {
+  to_first: "Ngozi",
+  booking_id: "b1",
+  request_id: "r1",
+  service: "Companionship",
+  recipient: "Papa",
+  area: "Lekki and Victoria Island",
+  start_at: soon,
+  end_at: soon,
+  slot_start: soon,
+  expires_at: soon,
+  review_until: soon,
+  at: soon,
+  caregiver_first: "Halima",
+  caregiver_name: "Halima Bello",
+  family_first: "Ngozi",
+  service_kobo: 1200000,
+  caregiver_net_kobo: 960000,
+  paid_kobo: 1236000,
+  amount_kobo: 760000,
+  held_kobo: 200000,
+  disputed_kobo: 200000,
+  refund_kobo: 900000,
+  caregiver_share_kobo: 300000,
+  net_kobo: 860000,
+  profiles: 2,
+  reference: "LK-ABC",
+  paid: true,
+  last: true,
+  note: "She had a fall in the garden but is fine",
+  description: "Left two hours early and was rude",
+  outcome: "Left one hour early",
+  reason: "No caregiver free that week",
+  side: "family",
+}
+
+describe("every template", () => {
+  const names = Object.keys(TEMPLATES)
+  it("covers every event the database queues", () => {
+    expect(names.sort()).toEqual(
+      [
+        "application_received",
+        "booking_cancelled",
+        "booking_cancelled_family",
+        "booking_confirmed_caregiver",
+        "booking_confirmed_family",
+        "caregiver_approved",
+        "checked_in",
+        "checked_out",
+        "issue_decided",
+        "issue_raised_caregiver",
+        "issue_raised_staff",
+        "no_match",
+        "offer_new",
+        "payout_released",
+        "refund_sent",
+        "reminder_24h",
+        "reminder_2h",
+        "shortlist_ready",
+      ].sort(),
+    )
+  })
+
+  for (const name of names) {
+    for (const side of ["family", "caregiver"]) {
+      it(`${name} (${side}) renders a subject, an email and a short text`, () => {
+        const m = render(name, { ...sample, side })!
+        expect(m.subject.length).toBeGreaterThan(5)
+        expect(m.text).toContain("\n")
+        expect(m.sms.length).toBeLessThanOrEqual(300)
+        const all = `${m.subject} ${m.text} ${m.sms}`
+        expect(all).not.toMatch(/undefined|NaN|\[object/)
+        expect(all).not.toMatch(/nurs|medical|clinical|protected payment/i)
+      })
+    }
+  }
+
+  it("keeps notes, descriptions and addresses out of texts", () => {
+    for (const name of names) {
+      const sms = render(name, sample)!.sms
+      expect(sms).not.toContain("fall")
+      expect(sms).not.toContain("rude")
+      expect(sms).not.toContain("Bishop")
+    }
+  })
+
+  it("puts the receipt details in the family's confirmation", () => {
+    const m = render("booking_confirmed_family", sample)!
+    expect(m.text).toContain("LK-ABC")
+    expect(m.text).toMatch(/12,360/)
+  })
+
+  it("never shows the caregiver a surname or address in a new offer", () => {
+    const m = render("offer_new", sample)!
+    expect(`${m.text}${m.sms}`).not.toContain("Papa")
+  })
+
+  it("returns nothing for an unknown template", () => {
+    expect(render("nope", sample)).toBeNull()
+  })
+})
+
+describe("sender", () => {
+  const env = { ...process.env }
+  const fetchMock = vi.fn()
+  beforeEach(() => {
+    finished.length = 0
+    smsSend.mockReset()
+    vi.stubGlobal("fetch", fetchMock)
+    process.env.RESEND_API_KEY = "re_test"
+    process.env.EMAIL_FROM = "Loving Keepers <hello@lovingkeepers.com>"
+  })
+  afterEach(() => {
+    process.env = { ...env }
+    fetchMock.mockReset()
+    vi.unstubAllGlobals()
+  })
+
+  it("sends email, skips texts when SMS is off, and drops what is too late or unknown", async () => {
+    delete process.env.SMS_PROVIDER
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ id: "em_1" }), { status: 200 }))
+    queue = [
+      { id: "1", channel: "email", template: "checked_out", payload: sample, to_address: "n@x.ng" },
+      { id: "2", channel: "sms", template: "checked_out", payload: sample, to_address: "+234" },
+      { id: "3", channel: "email", template: "reminder_2h", payload: { ...sample, slot_start: new Date(Date.now() - 60_000).toISOString() }, to_address: "n@x.ng" },
+      { id: "4", channel: "email", template: "nope", payload: sample, to_address: "n@x.ng" },
+    ]
+    expect(await dispatchOutbox()).toEqual({ sent: 1, failed: 3 })
+    const byId = Object.fromEntries(finished.map((f) => [f.p_id, f]))
+    expect(byId["1"]).toMatchObject({ p_ok: true, p_provider_ref: "em_1" })
+    expect(byId["2"]).toMatchObject({ p_ok: false, p_retry: false, p_error: "SMS is not set up" })
+    expect(byId["3"]).toMatchObject({ p_ok: false, p_retry: false })
+    expect(byId["4"]).toMatchObject({ p_ok: false, p_retry: false })
+    expect(smsSend).not.toHaveBeenCalled()
+  })
+
+  it("retries when the provider fails", async () => {
+    process.env.SMS_PROVIDER = "termii"
+    smsSend.mockRejectedValue(new Error("Termii down"))
+    queue = [{ id: "5", channel: "sms", template: "checked_in", payload: { ...sample, at: new Date().toISOString() }, to_address: "+234" }]
+    await dispatchOutbox()
+    expect(finished[0]).toMatchObject({ p_ok: false, p_retry: true, p_error: "Termii down" })
+  })
+})
