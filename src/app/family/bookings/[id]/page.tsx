@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { PersonAvatar } from "@/components/brand/person-avatar"
 import { PayPanel, PaymentWatcher, ReleaseBooking, type PayOption } from "@/components/family/booking-actions"
+import { AlertButtons } from "@/components/shift/alert-buttons"
 import { FormMessage } from "@/components/ui/field"
 import { BOOKING_STATUS_LABEL, PAYMENT_STATUS_LABEL, REFUND_STATUS_LABEL, getBookingView } from "@/lib/family/booking"
 import { lagosDateTime } from "@/lib/dates"
@@ -61,6 +62,7 @@ export default async function BookingPage({
   const confirming = paid.find((p) => p.confirms_booking) ?? paid[0]
   const refunds = payments.flatMap((p) => p.refunds)
   const watching = awaiting && paying === "1"
+  const live = ["confirmed", "in_progress", "review_window", "issue_raised"].includes(b.status)
 
   return (
     <>
@@ -131,6 +133,32 @@ export default async function BookingPage({
             </Link>
           )}
         </Panel>
+
+        {view.visits.length > 0 && (
+          <Panel title="Visits">
+            <ul className="flex flex-col gap-3">
+              {view.visits.map((v) => (
+                <li key={v.id}>
+                  <span className="font-bold">
+                    {v.check_in_at ? `Arrived ${lagosDateTime(v.check_in_at)}` : "Not arrived yet"}
+                    {v.check_out_at ? `, left ${lagosDateTime(v.check_out_at)}` : v.check_in_at ? ", still there" : ""}
+                  </span>
+                  {v.caregiver_note && <span className="block whitespace-pre-line text-muted-foreground">{v.caregiver_note}</span>}
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+
+        {live && (
+          <Panel title="If something goes wrong">
+            <p className="mb-4 text-muted-foreground">
+              The emergency button alerts our coordinators and {view.recipientName}&apos;s emergency contact. Report a problem for anything a
+              coordinator should look into.
+            </p>
+            <AlertButtons bookingId={b.id} side="family" emergencyNumber={view.emergencyNumber} coordinatorPhone={view.coordinatorPhone} />
+          </Panel>
+        )}
 
         {(paid.length > 0 || refunds.length > 0) && (
           <Panel title="Payments and refunds">

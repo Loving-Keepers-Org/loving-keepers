@@ -60,8 +60,7 @@ select '00000000-0000-0000-0000-0000000b0001', '00000000-0000-0000-0000-0000000a
        '00000000-0000-0000-0000-00000000aa01', 'awaiting_payment',
        now() + interval '2 days', now() + interval '2 days 5 hours', 1000000, 30000, 2000, 200000, 800000 from ids;
 
-insert into public.offers (booking_id, caregiver_id)
-select '00000000-0000-0000-0000-0000000b0001', cg1 from ids;
+-- The offer to cg1 is created by the bookings trigger (build step 8).
 
 -- ---------------------------------------------------------------------------
 -- Families see only their own data

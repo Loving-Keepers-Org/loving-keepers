@@ -1,6 +1,8 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { after } from "next/server"
+import { notifyNewOffer } from "@/lib/notify/shift"
 import { z } from "zod"
 import { getSession, requireArea } from "@/lib/auth/session"
 import { createRefund, paystackConfigured } from "@/lib/paystack/client"
@@ -114,5 +116,29 @@ export async function resolveFlag(flagId: string, note: string): Promise<ActionR
   if (error) return FAILED
   revalidatePath("/admin/money")
   revalidatePath("/admin")
+  return { ok: true }
+}
+
+// ---------------------------------------------------------------------------
+// Offers (build step 8)
+// ---------------------------------------------------------------------------
+/** The caregiver answered by phone. */
+export async function recordOfferAnswer(bookingId: string, offerId: string, accept: boolean, reason: string): Promise<ActionResult> {
+  if (!z.uuid().safeParse(offerId).success || !z.uuid().safeParse(bookingId).success) return FAILED
+  const supabase = await staff()
+  const { error } = await supabase.rpc("record_offer_answer", { p_offer_id: offerId, p_accept: accept, p_reason: reason.slice(0, 500) })
+  if (error) return error.code === "P0001" ? { ok: false, message: error.message } : FAILED
+  revalidatePath(`/admin/bookings/${bookingId}`)
+  return { ok: true }
+}
+
+/** Sends the booking to the same caregiver again after the offer closed or was declined. */
+export async function reopenOffer(bookingId: string): Promise<ActionResult> {
+  if (!z.uuid().safeParse(bookingId).success) return FAILED
+  const supabase = await staff()
+  const { error } = await supabase.rpc("reopen_offer", { p_booking_id: bookingId })
+  if (error) return error.code === "P0001" ? { ok: false, message: error.message } : FAILED
+  after(() => notifyNewOffer(bookingId))
+  revalidatePath(`/admin/bookings/${bookingId}`)
   return { ok: true }
 }

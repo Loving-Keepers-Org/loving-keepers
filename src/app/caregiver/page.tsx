@@ -81,6 +81,8 @@ export default async function CaregiverHome({ searchParams }: { searchParams: Pr
     .eq("caregiver_id", caregiver.id)
 
   const approved = caregiver.status === "approved"
+  const { data: offers } = approved ? await supabase.rpc("my_offers") : { data: null }
+  const openOffers = (offers ?? []).filter((o) => o.status === "sent").length
   const nextAction = !approved
     ? null
     : !caregiver.agreement_accepted_at
@@ -113,6 +115,20 @@ export default async function CaregiverHome({ searchParams }: { searchParams: Pr
             </p>
           )}
         </Panel>
+
+        {approved && (
+          <Panel title={openOffers ? `${openOffers} new ${openOffers === 1 ? "offer" : "offers"} waiting for you` : "Offers and shifts"}>
+            <p className="text-muted-foreground">Accept or decline offers, then check in and out of each visit on the day.</p>
+            <div className="mt-4 flex flex-wrap gap-x-6">
+              <Link href="/caregiver/offers" className={openOffers ? `${primaryLink} mr-2` : textLink}>
+                {openOffers ? "Answer your offers" : "Your offers"}
+              </Link>
+              <Link href="/caregiver/today" className={textLink}>
+                Today&apos;s visits
+              </Link>
+            </div>
+          </Panel>
+        )}
 
         <Panel title="Your services">
           <ul className="flex flex-col gap-1">

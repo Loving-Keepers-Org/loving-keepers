@@ -1,11 +1,13 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { after } from "next/server"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 import { getFamily } from "@/lib/family/data"
 import { formatNaira } from "@/lib/money"
 import { initializeTransaction, paystackConfigured } from "@/lib/paystack/client"
+import { raiseAlert, notifyNewOffer, type AlertResult } from "@/lib/notify/shift"
 import { normalisePhone } from "@/lib/phone"
 import { fieldErrorsFrom, type ActionResult } from "@/lib/validation/auth"
 import {
@@ -262,8 +264,9 @@ export async function cancelRequest(id: string): Promise<ActionResult> {
 export async function chooseCaregiver(shortlistId: string): Promise<ActionResult> {
   if (!uuid.safeParse(shortlistId).success) return SAVE_FAILED
   const { supabase } = await getFamily()
-  const { error } = await supabase.rpc("choose_caregiver", { p_shortlist_id: shortlistId })
+  const { data: bookingId, error } = await supabase.rpc("choose_caregiver", { p_shortlist_id: shortlistId })
   if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
+  if (bookingId) after(() => notifyNewOffer(bookingId))
   refresh()
   return { ok: true }
 }
@@ -311,4 +314,21 @@ export async function releaseUnpaidBooking(bookingId: string): Promise<ActionRes
   if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
   refresh()
   redirect(`/family/requests/${data}`)
+}
+
+// ---------------------------------------------------------------------------
+// Problems during care
+// ---------------------------------------------------------------------------
+/** The family side's incident or emergency button: opens an issue and alerts coordinators and the emergency contact. */
+export async function familyAlert(
+  bookingId: string,
+  kind: "incident" | "emergency",
+  description: string,
+): Promise<{ ok: true; result: AlertResult } | ActionResult> {
+  if (!uuid.safeParse(bookingId).success || !["incident", "emergency"].includes(kind)) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  const res = await raiseAlert(supabase, { bookingId, kind, description: description.slice(0, 2000), lat: null, lng: null })
+  if (!res.ok) return res.field === "description" ? { ok: false, fieldErrors: { description: res.message } } : { ok: false, message: res.message }
+  refresh()
+  return res
 }

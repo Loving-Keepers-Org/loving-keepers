@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { AdminNav } from "@/components/admin/admin-nav"
-import { RefundForm } from "@/components/admin/money-controls"
+import { OfferControls, RefundForm } from "@/components/admin/money-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
@@ -19,6 +19,14 @@ const PAYOUT_LABEL = {
   released: "Paid to the caregiver",
   failed: "Transfer failed",
 } as const
+
+const OFFER_LABEL = { sent: "Waiting for the caregiver", accepted: "Accepted", declined: "Declined", expired: "Closed" } as const
+
+function distanceText(what: string, m: number | null, far: number) {
+  if (m === null) return `${what === "In" ? "Checked in" : "checked out"} with no location`
+  const d = m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${m} m`
+  return `${what === "In" ? "Checked in" : "checked out"} ${d} from the home${m > far ? " (further than expected)" : ""}`
+}
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -44,17 +52,31 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
     .maybeSingle()
   if (!b) notFound()
 
-  const [{ data: payments }, { data: payout }, { data: visits }, { data: issues }, { data: mode }] = await Promise.all([
+  const [{ data: payments }, { data: payout }, { data: visits }, { data: issues }, { data: mode }, { data: offers }] = await Promise.all([
     supabase
       .from("payments")
       .select("id, paystack_reference, amount_kobo, fee_kobo, international_fee, card_country, channel, status, paid_at, confirms_booking, refunds(id, amount_kobo, status, reason, kind, created_at)")
       .eq("booking_id", id)
       .order("created_at"),
     supabase.from("payouts").select("*").eq("booking_id", id).maybeSingle(),
-    supabase.from("visits").select("id, check_in_at, check_out_at").eq("booking_id", id).order("check_in_at"),
-    supabase.from("issues").select("id, type, status, disputed_kobo, description").eq("booking_id", id).order("created_at"),
+    supabase
+      .from("visits")
+      .select("id, slot_start, check_in_at, check_out_at, check_in_distance_m, check_out_distance_m, caregiver_note")
+      .eq("booking_id", id)
+      .order("check_in_at"),
+    supabase.from("issues").select("id, type, severity, status, disputed_kobo, description, created_at, lat, lng, alerts").eq("booking_id", id).order("created_at"),
     supabase.from("settings").select("value").eq("key", "payment_mode").maybeSingle(),
+    supabase.from("offers").select("id, status, expires_at, responded_at, decline_reason, created_at").eq("booking_id", id).order("created_at"),
   ])
+  const { data: flagM } = await supabase.from("settings").select("value").eq("key", "check_in_distance_flag_m").maybeSingle()
+  const farM = Number(flagM?.value ?? 500)
+  const lastOffer = offers?.at(-1)
+  const openOffer = lastOffer?.status === "sent" && (!lastOffer.expires_at || new Date(lastOffer.expires_at) > new Date()) ? lastOffer : null
+  const canReopen =
+    ["awaiting_payment", "confirmed"].includes(b.status) &&
+    new Date(b.start_at) > new Date() &&
+    !(offers ?? []).some((o) => o.status === "accepted") &&
+    !openOffer
   const paid = (payments ?? []).filter((p) => p.status === "paid" || p.status === "partially_refunded" || p.status === "refunded")
   const refundable = paid.some((p) => p.status !== "refunded")
   const split = mode?.value === "split_at_payment"
@@ -107,6 +129,36 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
               </Row>
             )}
           </dl>
+        </Panel>
+
+        <Panel title="Offer to the caregiver">
+          {!offers?.length ? (
+            <p className="text-muted-foreground">No offer.</p>
+          ) : (
+            <ul className="mb-4 flex flex-col gap-2">
+              {offers.map((o) => {
+                const closed = o.status === "sent" && o.expires_at && new Date(o.expires_at) <= new Date()
+                return (
+                  <li key={o.id}>
+                    <span className="font-bold">
+                      {closed ? "Closed without an answer" : OFFER_LABEL[o.status]}
+                    </span>
+                    <span className="block text-base text-muted-foreground">
+                      Sent {lagosDateTime(o.created_at)}
+                      {o.responded_at ? `, answered ${lagosDateTime(o.responded_at)}` : o.expires_at ? `, closes ${lagosDateTime(o.expires_at)}` : ""}
+                      {o.decline_reason ? `. Reason: ${o.decline_reason}` : ""}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {(openOffer || canReopen) && <OfferControls bookingId={b.id} offerId={openOffer?.id ?? null} canReopen={canReopen} />}
+          {lastOffer && ["declined", "expired"].includes(lastOffer.status) && b.status !== "cancelled" && (
+            <p className="mt-4 text-muted-foreground">
+              If the caregiver cannot do it, call the family. If they have paid, cancel and refund below as &quot;The caregiver cancelled&quot;.
+            </p>
+          )}
         </Panel>
 
         <Panel title="Payments">
@@ -184,18 +236,40 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
               {visits.map((v) => (
                 <li key={v.id}>
                   {v.check_in_at ? lagosDateTime(v.check_in_at) : "Not checked in"} to {v.check_out_at ? lagosDateTime(v.check_out_at) : "not checked out"}
+                  <span className="block text-base text-muted-foreground">
+                    {distanceText("In", v.check_in_distance_m, farM)}
+                    {v.check_out_at ? `; ${distanceText("out", v.check_out_distance_m, farM)}` : ""}
+                    {v.caregiver_note ? `. Note: ${v.caregiver_note}` : ""}
+                  </span>
                 </li>
               ))}
             </ul>
           )}
           {!!issues?.length && (
             <ul className="mt-4 flex flex-col gap-2">
-              {issues.map((i) => (
-                <li key={i.id}>
-                  {i.type}, {i.status}
-                  {i.disputed_kobo > 0 ? `, ${formatNaira(i.disputed_kobo)} disputed` : ""}: {i.description}
-                </li>
-              ))}
+              {issues.map((i) => {
+                const alerts = (Array.isArray(i.alerts) ? i.alerts : []) as { who: string; channel: string; to: string; ok: boolean }[]
+                const missed = alerts.filter((a) => !a.ok)
+                return (
+                  <li key={i.id} className={i.type === "emergency" && i.status === "open" ? "rounded-lg p-3 ring-2 ring-destructive" : undefined}>
+                    <span className="font-bold">
+                      {i.type === "emergency" ? "Emergency" : i.type === "incident" ? "Incident" : i.type}, {i.status}, {lagosDateTime(i.created_at)}
+                    </span>
+                    {i.disputed_kobo > 0 ? `, ${formatNaira(i.disputed_kobo)} disputed` : ""}: {i.description}
+                    {i.lat !== null && i.lng !== null && (
+                      <a href={`https://maps.google.com/?q=${i.lat},${i.lng}`} target="_blank" rel="noreferrer" className="block min-h-11 underline underline-offset-4">
+                        Where it was raised
+                      </a>
+                    )}
+                    {alerts.length > 0 && (
+                      <span className="block text-base text-muted-foreground">
+                        {alerts.length - missed.length} of {alerts.length} alerts delivered.
+                        {missed.length > 0 && ` Not reached: ${missed.map((a) => `${a.who} by ${a.channel} (${a.to})`).join("; ")}. Phone them.`}
+                      </span>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           )}
         </Panel>

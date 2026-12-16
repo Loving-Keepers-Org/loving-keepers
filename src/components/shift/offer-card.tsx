@@ -1,0 +1,58 @@
+"use client"
+
+import { useState, useTransition } from "react"
+import { Button } from "@/components/ui/button"
+import { Field, FormMessage } from "@/components/ui/field"
+import { Textarea } from "@/components/ui/textarea"
+import { answerOffer } from "@/app/caregiver/shift-actions"
+
+/** Accept, or decline with a reason. Answers cannot be changed in the app; the coordinator can. */
+export function OfferAnswer({ offerId }: { offerId: string }) {
+  const [declining, setDeclining] = useState(false)
+  const [reason, setReason] = useState("")
+  const [error, setError] = useState<string | null>(null)
+  const [reasonError, setReasonError] = useState<string | null>(null)
+  const [pending, start] = useTransition()
+
+  function answer(accept: boolean) {
+    start(async () => {
+      setError(null)
+      setReasonError(null)
+      const res = await answerOffer(offerId, accept, reason)
+      if (!res.ok) {
+        setReasonError(res.fieldErrors?.reason ?? null)
+        if (res.message) setError(res.message)
+      }
+    })
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {error && <FormMessage tone="error">{error}</FormMessage>}
+      {declining ? (
+        <>
+          <Field id={`reason-${offerId}`} label="Why can you not take it?" hint="The coordinator reads this." error={reasonError ?? undefined}>
+            {(a) => <Textarea {...a} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />}
+          </Field>
+          <div className="flex flex-wrap gap-3">
+            <Button type="button" variant="outline" loading={pending} onClick={() => answer(false)}>
+              Decline this offer
+            </Button>
+            <Button type="button" variant="ghost" disabled={pending} onClick={() => setDeclining(false)}>
+              Back
+            </Button>
+          </div>
+        </>
+      ) : (
+        <div className="flex flex-wrap gap-3">
+          <Button type="button" loading={pending} onClick={() => answer(true)}>
+            Accept this offer
+          </Button>
+          <Button type="button" variant="outline" disabled={pending} onClick={() => setDeclining(true)}>
+            Decline
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}

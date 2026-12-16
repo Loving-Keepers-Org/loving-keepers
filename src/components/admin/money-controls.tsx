@@ -7,7 +7,7 @@ import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { issueRefund, previewRefund, resolveFlag, type RefundPreview } from "@/app/admin/bookings/actions"
+import { issueRefund, previewRefund, recordOfferAnswer, reopenOffer, resolveFlag, type RefundPreview } from "@/app/admin/bookings/actions"
 import { formatNaira } from "@/lib/money"
 
 type Who = "family" | "caregiver" | "other"
@@ -161,6 +161,44 @@ export function ResolveFlag({ flagId }: { flagId: string }) {
       >
         Mark resolved
       </Button>
+    </div>
+  )
+}
+
+/** Offer controls for coordinators: record a phone answer, or send the offer again. */
+export function OfferControls({ bookingId, offerId, canReopen }: { bookingId: string; offerId: string | null; canReopen: boolean }) {
+  const [reason, setReason] = useState("")
+  const [message, setMessage] = useState<{ tone: "error" | "info"; text: string } | null>(null)
+  const [pending, start] = useTransition()
+  const run = (fn: () => Promise<{ ok: boolean; message?: string }>, done: string) =>
+    start(async () => {
+      const res = await fn()
+      setMessage(res.ok ? { tone: "info", text: done } : { tone: "error", text: res.message ?? "That did not save." })
+    })
+
+  return (
+    <div className="flex flex-col gap-4">
+      {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
+      {offerId && (
+        <>
+          <Field id="offer-reason" label="If they declined, why" hint="Only needed when recording a decline.">
+            {(a) => <Input {...a} value={reason} onChange={(e) => setReason(e.target.value)} />}
+          </Field>
+          <div className="flex flex-wrap gap-3">
+            <Button type="button" variant="outline" loading={pending} onClick={() => run(() => recordOfferAnswer(bookingId, offerId, true, ""), "Recorded as accepted.")}>
+              They accepted by phone
+            </Button>
+            <Button type="button" variant="outline" disabled={pending} onClick={() => run(() => recordOfferAnswer(bookingId, offerId, false, reason), "Recorded as declined.")}>
+              They declined by phone
+            </Button>
+          </div>
+        </>
+      )}
+      {canReopen && (
+        <Button type="button" variant="outline" className="self-start" loading={pending} onClick={() => run(() => reopenOffer(bookingId), "Offer sent again.")}>
+          Send the offer again
+        </Button>
+      )}
     </div>
   )
 }

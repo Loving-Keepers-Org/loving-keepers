@@ -122,6 +122,15 @@ They set up two-step sign-in the next time they log in.
 - **Daily job.** `vercel.json` runs `/api/cron/daily` at 07:00 Lagos with `Authorization: Bearer CRON_SECRET`: it compares the last two days of Paystack transactions with ours (`reconcile_paystack_day`) and moves due payouts to eligible.
 - **Tests.** `supabase/tests/payments.test.sql` (amounts, idempotency, mismatches, refunds by rule, holds, reconciliation) and `src/app/api/webhooks/paystack/route.test.ts` (signature, verified amount, duplicates).
 
+## Shift day (build step 8)
+
+- **Offers.** Choosing a caregiver creates the booking and an offer (trigger `bookings_offer`). The caregiver gets an email and text and answers at `/caregiver/offers`: area, duties, visits and hours, their pay, transport, cancellation terms (written from `cancellation_rules`) and the coordinator's number. No name or address until the family pays. Declining needs a reason. Offers close after `offer_response_hours` or at the start. Coordinators can record a phone answer or send the offer again on `/admin/bookings/[id]`.
+- **Today view.** `/caregiver/today` (`my_shifts`): today's visits, the address, notes and emergency contact once the booking is paid and the offer accepted. Check-in opens `check_in_early_minutes` before the start; check-in and check-out store the time, the phone's location (if allowed) and the distance from the home. Coordinators see distances over `check_in_distance_flag_m` marked. Checking out of the last visit opens the family's review window.
+- **Incidents and emergencies.** Buttons on the caregiver's visit and the family's booking page call `raise_alert`, which opens an issue (emergency: critical; incident: high). The server then emails and texts every active coordinator and admin and texts the recipient's emergency contact. Each delivery is logged in `notifications` and summarised on the issue, so a coordinator can phone anyone a message missed. Open alerts head the admin overview. SMS needs `SMS_PROVIDER` set; with it unset, texts are recorded as not sent and the screens show call buttons instead.
+- **Message wording** lives in `src/lib/notify/templates.ts`. Text messages carry no description, health details or location.
+- **Settings added:** `offer_response_hours` 12, `check_in_early_minutes` 60, `check_in_distance_flag_m` 500, `coordinator_phone` (empty until set), `emergency_number` 112.
+- **Tests.** `supabase/tests/shift_day.test.sql` (32) and `src/lib/notify/notify.test.ts`.
+
 ## Look and photos (December 2026)
 
 - Backgrounds are neutral cool greys (`--bg`, `--mist`, `--line` in `globals.css`); teal is for the main button and the signature curve only. The safety band is ink.

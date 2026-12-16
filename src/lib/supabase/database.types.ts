@@ -1092,12 +1092,15 @@ export type Database = {
       }
       issues: {
         Row: {
+          alerts: NonNullable<Json>
           booking_id: string | null
           closed_at: string | null
           created_at: string
           description: string
           disputed_kobo: number
           id: string
+          lat: number | null
+          lng: number | null
           notes: string
           outcome: string | null
           owner_id: string | null
@@ -1109,12 +1112,15 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          alerts?: NonNullable<Json>
           booking_id?: string | null
           closed_at?: string | null
           created_at?: string
           description: string
           disputed_kobo?: number
           id?: string
+          lat?: number | null
+          lng?: number | null
           notes?: string
           outcome?: string | null
           owner_id?: string | null
@@ -1125,12 +1131,15 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          alerts?: NonNullable<Json>
           booking_id?: string | null
           closed_at?: string | null
           created_at?: string
           description?: string
           disputed_kobo?: number
           id?: string
+          lat?: number | null
+          lng?: number | null
           notes?: string
           outcome?: string | null
           owner_id?: string | null
@@ -1992,13 +2001,17 @@ export type Database = {
           booking_id: string
           caregiver_note: string
           check_in_at: string | null
+          check_in_distance_m: number | null
           check_in_lat: number | null
           check_in_lng: number | null
           check_out_at: string | null
+          check_out_distance_m: number | null
           check_out_lat: number | null
           check_out_lng: number | null
           created_at: string
           id: string
+          slot_end: string | null
+          slot_start: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -2006,26 +2019,34 @@ export type Database = {
           booking_id: string
           caregiver_note?: string
           check_in_at?: string | null
+          check_in_distance_m?: number | null
           check_in_lat?: number | null
           check_in_lng?: number | null
           check_out_at?: string | null
+          check_out_distance_m?: number | null
           check_out_lat?: number | null
           check_out_lng?: number | null
           created_at?: string
           id?: string
+          slot_end?: string | null
+          slot_start?: string | null
           updated_at?: string
         }
         Update: {
           booking_id?: string
           caregiver_note?: string
           check_in_at?: string | null
+          check_in_distance_m?: number | null
           check_in_lat?: number | null
           check_in_lng?: number | null
           check_out_at?: string | null
+          check_out_distance_m?: number | null
           check_out_lat?: number | null
           check_out_lng?: number | null
           created_at?: string
           id?: string
+          slot_end?: string | null
+          slot_start?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -2077,10 +2098,35 @@ export type Database = {
           stage: Database["public"]["Enums"]["caregiver_status"]
         }[]
       }
+      check_in: {
+        Args: {
+          p_booking_id: string
+          p_lat: number
+          p_lng: number
+          p_slot_start: string
+        }
+        Returns: string
+      }
+      check_out: {
+        Args: {
+          p_lat: number
+          p_lng: number
+          p_note?: string
+          p_visit_id: string
+        }
+        Returns: Database["public"]["Enums"]["booking_status"]
+      }
       choose_caregiver: { Args: { p_shortlist_id: string }; Returns: string }
       confirm_shortlist_availability: {
         Args: { p_confirmed: boolean; p_shortlist_id: string }
         Returns: undefined
+      }
+      contact_numbers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          coordinator_phone: string
+          emergency_number: string
+        }[]
       }
       create_booking_request: {
         Args: {
@@ -2162,6 +2208,58 @@ export type Database = {
           recipient_name: string
         }[]
       }
+      my_offers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          age_band: Database["public"]["Enums"]["age_band"]
+          area_name: string
+          booking_id: string
+          booking_status: Database["public"]["Enums"]["booking_status"]
+          cancellation_terms: string
+          coordinator_phone: string
+          decline_reason: string
+          duties: string
+          end_at: string
+          expires_at: string
+          hours_per_visit: number
+          offer_id: string
+          pay_kobo: number
+          responded_at: string
+          service_name: string
+          start_at: string
+          status: Database["public"]["Enums"]["offer_status"]
+          transport_at_cost: boolean
+          transport_kobo: number
+          visits: number
+          weekdays: number[]
+        }[]
+      }
+      my_shifts: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          address: string
+          age_band: Database["public"]["Enums"]["age_band"]
+          area_name: string
+          booking_id: string
+          booking_status: Database["public"]["Enums"]["booking_status"]
+          check_in_at: string
+          check_out_at: string
+          duties: string
+          emergency_contact_name: string
+          emergency_contact_phone: string
+          health_notes: string
+          lat: number
+          lng: number
+          mobility_notes: string
+          paid: boolean
+          recipient_first_name: string
+          routines: string
+          service_name: string
+          slot_end: string
+          slot_start: string
+          visit_id: string
+        }[]
+      }
       prepare_checkout: {
         Args: { p_booking_id: string; p_international: boolean }
         Returns: {
@@ -2195,9 +2293,35 @@ export type Database = {
           transport_at_cost: boolean
         }[]
       }
+      raise_alert: {
+        Args: {
+          p_booking_id: string
+          p_description: string
+          p_kind: string
+          p_lat?: number
+          p_lng?: number
+        }
+        Returns: {
+          area_name: string
+          caregiver_name: string
+          coordinator_phone: string
+          emergency_contact_name: string
+          emergency_contact_phone: string
+          emergency_number: string
+          issue_id: string
+          raised_by_name: string
+          raised_by_role: string
+          recipient_first_name: string
+          service_name: string
+        }[]
+      }
       reconcile_paystack_day: {
         Args: { p_from: string; p_to: string; p_transactions: Json }
         Returns: number
+      }
+      record_alerts: {
+        Args: { p_alerts: Json; p_issue_id: string }
+        Returns: undefined
       }
       record_care_consent: {
         Args: {
@@ -2206,6 +2330,10 @@ export type Database = {
           p_recipient_id: string
         }
         Returns: string
+      }
+      record_offer_answer: {
+        Args: { p_accept: boolean; p_offer_id: string; p_reason?: string }
+        Returns: undefined
       }
       record_paystack_charge: {
         Args: {
@@ -2253,6 +2381,7 @@ export type Database = {
         Args: { p_shortlist_id: string }
         Returns: undefined
       }
+      reopen_offer: { Args: { p_booking_id: string }; Returns: string }
       request_shortlist: {
         Args: { p_request_id: string }
         Returns: {
@@ -2268,6 +2397,10 @@ export type Database = {
           shortlist_id: string
           years_experience: number
         }[]
+      }
+      respond_to_offer: {
+        Args: { p_accept: boolean; p_offer_id: string; p_reason?: string }
+        Returns: undefined
       }
       review_booking_request: {
         Args: { p_note: string; p_request_id: string }
