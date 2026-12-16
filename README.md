@@ -131,6 +131,15 @@ They set up two-step sign-in the next time they log in.
 - **Settings added:** `offer_response_hours` 12, `check_in_early_minutes` 60, `check_in_distance_flag_m` 500, `coordinator_phone` (empty until set), `emergency_number` 112.
 - **Tests.** `supabase/tests/shift_day.test.sql` (32) and `src/lib/notify/notify.test.ts`.
 
+## After the shift (build step 9)
+
+- **Review window.** The last check-out opens it for `review_window_hours` (24). On the booking page the family chooses "The care went well" (`confirm_completion`: the booking completes and the payout is due at once) or "Something was wrong" (`raise_family_issue`): a complaint, or a dispute naming how much of the care price to hold back. Only that amount is held. With no issue, the booking completes when the window ends (daily job, and whenever a coordinator opens the payout queue).
+- **Decisions.** On `/admin/bookings/[id]` a coordinator records the decision on each open issue (`resolve_issue`). For a dispute they set how much of the disputed amount the caregiver keeps; the rest comes off the payout and can be refunded to the family through Paystack in the same step. When nothing is left open, the booking completes.
+- **Payout queue.** `/admin/payouts`: Due, On hold, Not yet due, Paid. Tick and "Mark as paid" in bulk (`release_payouts`). While a dispute is open, the undisputed part can be released; the held part follows the decision. In `split_at_payment` mode Paystack has already settled the caregiver's share, so this records it; in `hold_and_release` it will send the release to the escrow partner (not connected yet, so it refuses).
+- **Ratings.** After completion the family gives 1 to 5 stars and a short comment, once (`submit_review`). The caregiver sees ratings without the family's name on `/caregiver/earnings`; coordinators can hide a review, which also removes it from the caregiver's rating used in matching.
+- **Earnings.** `/caregiver/earnings`: per booking the care price, commission, their pay, payout status and date, plus totals.
+- **Tests.** `supabase/tests/after_shift.test.sql` (32) and `nairaToKobo` in `src/lib/money.test.ts`.
+
 ## Look and photos (December 2026)
 
 - Backgrounds are neutral cool greys (`--bg`, `--mist`, `--line` in `globals.css`); teal is for the main button and the signature curve only. The safety band is ink.

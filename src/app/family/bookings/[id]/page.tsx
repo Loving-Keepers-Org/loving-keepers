@@ -5,6 +5,7 @@ import { Panel } from "@/components/caregiver/wizard-shell"
 import { PersonAvatar } from "@/components/brand/person-avatar"
 import { PayPanel, PaymentWatcher, ReleaseBooking, type PayOption } from "@/components/family/booking-actions"
 import { AlertButtons } from "@/components/shift/alert-buttons"
+import { ReviewForm, ReviewWindow } from "@/components/family/after-care"
 import { FormMessage } from "@/components/ui/field"
 import { BOOKING_STATUS_LABEL, PAYMENT_STATUS_LABEL, REFUND_STATUS_LABEL, getBookingView } from "@/lib/family/booking"
 import { lagosDateTime } from "@/lib/dates"
@@ -16,8 +17,8 @@ const NEXT_STEP: Record<keyof typeof BOOKING_STATUS_LABEL, string> = {
   awaiting_payment: "Pay to confirm the booking. Your caregiver's surname and phone number are shared once payment is confirmed.",
   confirmed: "Your caregiver is booked. They check in and out at each visit, and you can see it here.",
   in_progress: "Care has started.",
-  review_window: "Care has finished. If something was wrong, tell us now so we can look into it before the caregiver is paid.",
-  issue_raised: "A coordinator is looking into the problem you raised and will contact you.",
+  review_window: "Care has finished. Tell us it went well, or what was wrong, before the time below runs out.",
+  issue_raised: "A coordinator is looking into the issue you raised and will contact you. The caregiver is paid only the part that is not disputed until it is decided.",
   completed: "This booking is complete. Thank you.",
   cancelled: "This booking was cancelled. Any refund is shown below.",
 }
@@ -133,6 +134,47 @@ export default async function BookingPage({
             </Link>
           )}
         </Panel>
+
+        {(b.status === "review_window" || b.status === "issue_raised") &&
+          (b.status !== "review_window" || !b.review_window_ends_at || new Date(b.review_window_ends_at) > new Date()) && (
+            <Panel title={b.status === "issue_raised" ? "Anything else wrong?" : "How did it go?"}>
+              {b.status === "review_window" && b.review_window_ends_at && (
+                <p className="mb-4">
+                  You have until {lagosDateTime(b.review_window_ends_at)}. If we do not hear from you, the booking completes and the caregiver is paid.
+                </p>
+              )}
+              <ReviewWindow bookingId={b.id} canConfirm={b.status === "review_window"} careText={formatNaira(b.service_kobo)} />
+            </Panel>
+          )}
+
+        {view.issues.length > 0 && (
+          <Panel title="Issues you raised">
+            <ul className="flex flex-col gap-4">
+              {view.issues.map((i) => (
+                <li key={i.issue_id}>
+                  <span className="font-bold">
+                    {i.type === "dispute" ? `Dispute over ${formatNaira(i.disputed_kobo)}` : "Complaint"},{" "}
+                    {i.status === "resolved" || i.status === "closed" ? "decided" : "being looked into"}
+                  </span>
+                  <span className="block whitespace-pre-line text-muted-foreground">{i.description}</span>
+                  {i.outcome && <span className="mt-1 block">Decision: {i.outcome}</span>}
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+
+        {b.status === "completed" && caregiver && (
+          <Panel title={view.review ? "Your rating" : `Rate ${caregiver.firstName}`}>
+            {view.review ? (
+              <p>
+                {view.review.rating} out of 5{view.review.comment ? `: ${view.review.comment}` : ""}. Thank you.
+              </p>
+            ) : (
+              <ReviewForm bookingId={b.id} caregiverFirstName={caregiver.firstName} />
+            )}
+          </Panel>
+        )}
 
         {view.visits.length > 0 && (
           <Panel title="Visits">

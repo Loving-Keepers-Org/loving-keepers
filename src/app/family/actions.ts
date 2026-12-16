@@ -5,7 +5,7 @@ import { after } from "next/server"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 import { getFamily } from "@/lib/family/data"
-import { formatNaira } from "@/lib/money"
+import { formatNaira, nairaToKobo } from "@/lib/money"
 import { initializeTransaction, paystackConfigured } from "@/lib/paystack/client"
 import { raiseAlert, notifyNewOffer, type AlertResult } from "@/lib/notify/shift"
 import { normalisePhone } from "@/lib/phone"
@@ -331,4 +331,62 @@ export async function familyAlert(
   if (!res.ok) return res.field === "description" ? { ok: false, fieldErrors: { description: res.message } } : { ok: false, message: res.message }
   refresh()
   return res
+}
+
+// ---------------------------------------------------------------------------
+// After the care
+// ---------------------------------------------------------------------------
+export async function confirmCompletion(bookingId: string): Promise<ActionResult> {
+  if (!uuid.safeParse(bookingId).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  const { error } = await supabase.rpc("confirm_completion", { p_booking_id: bookingId })
+  if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
+  refresh()
+  return { ok: true }
+}
+
+const issueSchema = z.object({
+  type: z.enum(["complaint", "dispute"]),
+  description: z.string().trim().min(10, "Tell us what went wrong").max(2000),
+  amount: z.string().trim().max(20),
+})
+
+/** A complaint, or a dispute over part of the care price (in naira; the database works in kobo). */
+export async function raiseFamilyIssue(bookingId: string, input: z.input<typeof issueSchema>): Promise<ActionResult> {
+  if (!uuid.safeParse(bookingId).success) return SAVE_FAILED
+  const parsed = issueSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, fieldErrors: Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])) }
+  const v = parsed.data
+  let kobo = 0
+  if (v.type === "dispute") {
+    const parsed = nairaToKobo(v.amount)
+    if (parsed === null) return { ok: false, fieldErrors: { amount: "Enter the amount in naira, for example 2000" } }
+    kobo = parsed
+  }
+  const { supabase } = await getFamily()
+  const { error } = await supabase.rpc("raise_family_issue", {
+    p_booking_id: bookingId,
+    p_type: v.type,
+    p_description: v.description,
+    p_disputed_kobo: kobo,
+  })
+  if (error) {
+    if (error.code !== "P0001") return SAVE_FAILED
+    const field = error.hint === "amount" ? "amount" : error.hint === "description" ? "description" : null
+    return field ? { ok: false, fieldErrors: { [field]: error.message } } : { ok: false, message: error.message }
+  }
+  refresh()
+  return { ok: true }
+}
+
+export async function submitReview(bookingId: string, rating: number, comment: string): Promise<ActionResult> {
+  if (!uuid.safeParse(bookingId).success || !Number.isInteger(rating)) return { ok: false, fieldErrors: { rating: "Choose 1 to 5 stars" } }
+  const { supabase } = await getFamily()
+  const { error } = await supabase.rpc("submit_review", { p_booking_id: bookingId, p_rating: rating, p_comment: comment.slice(0, 1000) })
+  if (error) {
+    if (error.code !== "P0001") return SAVE_FAILED
+    return error.hint === "rating" ? { ok: false, fieldErrors: { rating: error.message } } : { ok: false, message: error.message }
+  }
+  refresh()
+  return { ok: true }
 }

@@ -5,6 +5,7 @@ const LINKS = [
   { key: "overview", href: "/admin", label: "Overview" },
   { key: "requests", href: "/admin/requests", label: "Requests" },
   { key: "bookings", href: "/admin/bookings", label: "Bookings" },
+  { key: "payouts", href: "/admin/payouts", label: "Payouts" },
   { key: "money", href: "/admin/money", label: "Money" },
   { key: "caregivers", href: "/admin/caregivers", label: "Caregivers" },
 ] as const

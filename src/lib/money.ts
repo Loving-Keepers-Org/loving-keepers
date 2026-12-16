@@ -17,3 +17,13 @@ export function applyBps(kobo: number, bps: number): number {
   if (!Number.isSafeInteger(kobo) || !Number.isSafeInteger(bps)) throw new Error("Integers only");
   return Math.floor((kobo * bps + 5000) / 10000);
 }
+
+// What people type ("2,000", "₦2000.50", " 1500 ") to whole kobo. Null if it is not a positive amount
+// with at most two decimal places.
+export function nairaToKobo(input: string): number | null {
+  const s = input.replace(/[₦,\s]/g, "")
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null
+  const [whole, frac = ""] = s.split(".")
+  const kobo = Number(whole) * 100 + Number(frac.padEnd(2, "0"))
+  return Number.isSafeInteger(kobo) && kobo > 0 ? kobo : null
+}

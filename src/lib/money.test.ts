@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyBps, formatNaira } from "./money";
+import { applyBps, formatNaira, nairaToKobo } from "./money";
 
 describe("formatNaira", () => {
   it("formats whole kobo as naira", () => {
@@ -23,3 +23,19 @@ describe("applyBps", () => {
     expect(applyBps(150, 300)).toBe(5); // 4.5 kobo
   });
 });
+
+describe("nairaToKobo", () => {
+  it("reads what people type", () => {
+    expect(nairaToKobo("2,000")).toBe(200000)
+    expect(nairaToKobo("₦2000.5")).toBe(200050)
+    expect(nairaToKobo(" 1500 ")).toBe(150000)
+    expect(nairaToKobo("0.01")).toBe(1)
+  })
+  it("refuses anything else", () => {
+    for (const bad of ["", "0", "-5", "abc", "1.234", "1e5", "12.3.4"]) expect(nairaToKobo(bad)).toBeNull()
+  })
+  it("never goes through floating point", () => {
+    expect(nairaToKobo("0.29")).toBe(29)
+    expect(nairaToKobo("1234567.89")).toBe(123456789)
+  })
+})

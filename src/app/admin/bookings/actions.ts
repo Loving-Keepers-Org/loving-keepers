@@ -142,3 +142,63 @@ export async function reopenOffer(bookingId: string): Promise<ActionResult> {
   revalidatePath(`/admin/bookings/${bookingId}`)
   return { ok: true }
 }
+
+// ---------------------------------------------------------------------------
+// After the shift (build step 9)
+// ---------------------------------------------------------------------------
+/**
+ * Records the decision on an issue. For a dispute, the coordinator says how much of the disputed amount
+ * the caregiver keeps; the rest comes off the payout and, if asked, is refunded to the family now.
+ */
+export async function resolveIssue(input: {
+  bookingId: string
+  issueId: string
+  outcome: string
+  caregiverKeepsKobo: number | null
+  refundNow: boolean
+}): Promise<ActionResult> {
+  if (!z.uuid().safeParse(input.issueId).success || !z.uuid().safeParse(input.bookingId).success) return FAILED
+  if (input.caregiverKeepsKobo !== null && (!Number.isSafeInteger(input.caregiverKeepsKobo) || input.caregiverKeepsKobo < 0))
+    return { ok: false, fieldErrors: { keeps: "Enter an amount in naira" } }
+  const supabase = await staff()
+  const { data, error } = await supabase
+    .rpc("resolve_issue", {
+      p_issue_id: input.issueId,
+      p_outcome: input.outcome,
+      ...(input.caregiverKeepsKobo !== null ? { p_caregiver_keeps_kobo: input.caregiverKeepsKobo } : {}),
+    })
+    .single()
+  if (error || !data) {
+    if (error?.code !== "P0001") return FAILED
+    return error.hint === "outcome" || error.hint === "keeps" ? { ok: false, fieldErrors: { [error.hint]: error.message } } : { ok: false, message: error.message }
+  }
+  revalidatePath(`/admin/bookings/${input.bookingId}`)
+  revalidatePath("/admin/payouts")
+  revalidatePath("/admin")
+  const refund = Number(data.family_refund_kobo)
+  if (refund > 0 && input.refundNow) {
+    const res = await issueRefund({ bookingId: input.bookingId, who: "other", noShow: false, reason: `Issue decision: ${input.outcome}`.slice(0, 500), amountKobo: refund })
+    if (!res.ok) return { ok: false, message: `Decision recorded, but the refund did not go through: ${res.message ?? "check the booking"}` }
+  }
+  return { ok: true }
+}
+
+export async function releasePayouts(ids: string[]): Promise<ActionResult & { count?: number; kobo?: number }> {
+  const parsed = z.array(z.uuid()).min(1, "Choose at least one payout").max(200).safeParse(ids)
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Choose at least one payout" }
+  const supabase = await staff()
+  const { data, error } = await supabase.rpc("release_payouts", { p_payout_ids: parsed.data }).single()
+  if (error || !data) return error?.code === "P0001" ? { ok: false, message: error.message } : FAILED
+  revalidatePath("/admin/payouts")
+  revalidatePath("/admin")
+  return { ok: true, count: data.payouts_released, kobo: Number(data.kobo_released) }
+}
+
+export async function setReviewVisible(bookingId: string, reviewId: string, visible: boolean): Promise<ActionResult> {
+  if (!z.uuid().safeParse(reviewId).success) return FAILED
+  const supabase = await staff()
+  const { error } = await supabase.from("reviews").update({ visible }).eq("id", reviewId)
+  if (error) return FAILED
+  revalidatePath(`/admin/bookings/${bookingId}`)
+  return { ok: true }
+}

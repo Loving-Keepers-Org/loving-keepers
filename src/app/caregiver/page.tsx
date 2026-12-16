@@ -126,6 +126,9 @@ export default async function CaregiverHome({ searchParams }: { searchParams: Pr
               <Link href="/caregiver/today" className={textLink}>
                 Today&apos;s visits
               </Link>
+              <Link href="/caregiver/earnings" className={textLink}>
+                Earnings and ratings
+              </Link>
             </div>
           </Panel>
         )}

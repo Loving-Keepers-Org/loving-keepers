@@ -9,6 +9,8 @@ import { lagosDateTime } from "@/lib/dates"
 
 export const metadata: Metadata = { title: "Admin console | Loving Keepers" }
 
+const ISSUE_LABEL = { emergency: "Emergency", incident: "Incident", complaint: "Complaint from a family", dispute: "Payment dispute" } as const
+
 export default async function AdminHome() {
   const access = await requireArea("admin")
   if (!access.allowed) return null
@@ -24,7 +26,7 @@ export default async function AdminHome() {
     supabase
       .from("issues")
       .select("id, type, description, created_at, booking_id")
-      .in("type", ["emergency", "incident"])
+      .in("type", ["emergency", "incident", "complaint", "dispute"])
       .in("status", ["open", "investigating"])
       .order("created_at", { ascending: false })
       .limit(20),
@@ -40,16 +42,19 @@ export default async function AdminHome() {
         Signed in as {access.session.profile.role === "admin" ? "an admin" : "a coordinator"}, with two-step sign-in.
       </p>
       {!!alerts.data?.length && (
-        <section aria-labelledby="alerts-heading" className="mt-8 rounded-xl bg-card p-6 ring-2 ring-destructive">
+        <section
+          aria-labelledby="alerts-heading"
+          className={`mt-8 rounded-xl bg-card p-6 ${alerts.data.some((i) => i.type === "emergency") ? "ring-2 ring-destructive" : "ring-1 ring-border"}`}
+        >
           <h2 id="alerts-heading" className="text-xl">
-            {alerts.data.length} open {alerts.data.length === 1 ? "alert" : "alerts"} from shifts
+            {alerts.data.length} open {alerts.data.length === 1 ? "issue" : "issues"} to look into
           </h2>
           <ul className="mt-3 flex flex-col gap-2">
             {alerts.data.map((i) => (
               <li key={i.id}>
                 <Link href={`/admin/bookings/${i.booking_id}`} className="inline-flex min-h-11 flex-col justify-center underline underline-offset-4">
                   <span className="font-bold">
-                    {i.type === "emergency" ? "Emergency" : "Incident"}, {lagosDateTime(i.created_at)}
+                    {ISSUE_LABEL[i.type]}, {lagosDateTime(i.created_at)}
                   </span>
                 </Link>
                 <span className="block text-base text-muted-foreground">{i.description}</span>
@@ -81,6 +86,9 @@ export default async function AdminHome() {
         <p className="mt-4 flex flex-wrap gap-x-6">
           <Link href="/admin/bookings" className="inline-flex min-h-11 items-center underline underline-offset-4">
             Open the bookings
+          </Link>
+          <Link href="/admin/payouts" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            Open the payout queue
           </Link>
           <Link href="/admin/money" className="inline-flex min-h-11 items-center underline underline-offset-4">
             Open money

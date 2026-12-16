@@ -39,7 +39,7 @@ export async function getBookingView(id: string) {
     .maybeSingle()
   if (!b) return null
 
-  const [{ data: payments }, { data: cg }, { data: feeSetting }, { data: visits }, { data: numbers }] = await Promise.all([
+  const [{ data: payments }, { data: cg }, { data: feeSetting }, { data: visits }, { data: numbers }, { data: issues }, { data: review }] = await Promise.all([
     supabase
       .from("payments")
       .select("id, paystack_reference, amount_kobo, fee_kobo, international_fee, status, channel, paid_at, created_at, confirms_booking, refunds(id, amount_kobo, status, created_at, kind)")
@@ -49,6 +49,8 @@ export async function getBookingView(id: string) {
     supabase.from("settings").select("value").eq("key", "family_fee_bps").maybeSingle(),
     supabase.from("visits").select("id, check_in_at, check_out_at, caregiver_note").eq("booking_id", id).order("check_in_at"),
     supabase.rpc("contact_numbers").maybeSingle(),
+    supabase.rpc("booking_issues", { p_booking_id: id }),
+    supabase.from("reviews").select("rating, comment, created_at").eq("booking_id", id).maybeSingle(),
   ])
 
   let recipientName: string | undefined = b.care_recipients?.name
@@ -69,6 +71,8 @@ export async function getBookingView(id: string) {
     caregiver: cg ? { firstName: cg.first_name, fullName: cg.full_name, phone: cg.phone, photoUrl } : null,
     payments: (payments ?? []).filter((p) => p.status !== "initialized"),
     visits: visits ?? [],
+    issues: issues ?? [],
+    review,
     coordinatorPhone: numbers?.coordinator_phone ?? null,
     emergencyNumber: numbers?.emergency_number ?? "112",
     feeBps: { local: Number(fees.local ?? 0), international: Number(fees.international ?? 0) },

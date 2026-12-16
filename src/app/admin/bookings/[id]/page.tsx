@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { AdminNav } from "@/components/admin/admin-nav"
-import { OfferControls, RefundForm } from "@/components/admin/money-controls"
+import { OfferControls, RefundForm, ResolveIssueForm, ReviewVisibility } from "@/components/admin/money-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
@@ -64,10 +64,11 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
       .select("id, slot_start, check_in_at, check_out_at, check_in_distance_m, check_out_distance_m, caregiver_note")
       .eq("booking_id", id)
       .order("check_in_at"),
-    supabase.from("issues").select("id, type, severity, status, disputed_kobo, description, created_at, lat, lng, alerts").eq("booking_id", id).order("created_at"),
+    supabase.from("issues").select("id, type, severity, status, disputed_kobo, description, created_at, lat, lng, alerts, outcome").eq("booking_id", id).order("created_at"),
     supabase.from("settings").select("value").eq("key", "payment_mode").maybeSingle(),
     supabase.from("offers").select("id, status, expires_at, responded_at, decline_reason, created_at").eq("booking_id", id).order("created_at"),
   ])
+  const { data: review } = await supabase.from("reviews").select("id, rating, comment, visible, created_at").eq("booking_id", id).maybeSingle()
   const { data: flagM } = await supabase.from("settings").select("value").eq("key", "check_in_distance_flag_m").maybeSingle()
   const farM = Number(flagM?.value ?? 500)
   const lastOffer = offers?.at(-1)
@@ -216,8 +217,16 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
             <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr]">
               <Row label="Amount">{formatNaira(payout.amount_kobo)}</Row>
               <Row label="Status">{PAYOUT_LABEL[payout.status]}</Row>
+              {payout.released_kobo > 0 && <Row label="Paid so far">{formatNaira(payout.released_kobo)}</Row>}
               {payout.held_kobo > 0 && <Row label="Held">{formatNaira(payout.held_kobo)} until the problem is closed</Row>}
               <Row label="Due from">{payout.eligible_at ? lagosDateTime(payout.eligible_at) : "24 hours after the last check-out"}</Row>
+              {["eligible", "on_hold"].includes(payout.status) && (
+                <dd className="sm:col-span-2">
+                  <Link href="/admin/payouts" className="inline-flex min-h-11 items-center underline underline-offset-4">
+                    Release it from the payout queue
+                  </Link>
+                </dd>
+              )}
               {split && (
                 <dd className="text-base text-muted-foreground sm:col-span-2">
                   Payment mode is split at payment: Paystack settles the caregiver&apos;s share to their subaccount itself. This record tracks what they
@@ -228,7 +237,7 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
           )}
         </Panel>
 
-        <Panel title="Visits">
+        <Panel title="Visits and issues">
           {!visits?.length ? (
             <p className="text-muted-foreground">No check-ins yet.</p>
           ) : (
@@ -267,12 +276,31 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
                         {missed.length > 0 && ` Not reached: ${missed.map((a) => `${a.who} by ${a.channel} (${a.to})`).join("; ")}. Phone them.`}
                       </span>
                     )}
+                    {i.status === "open" || i.status === "investigating" ? (
+                      <div className="mt-3 rounded-lg bg-mist p-4">
+                        <ResolveIssueForm bookingId={b.id} issueId={i.id} disputedKobo={i.disputed_kobo} />
+                      </div>
+                    ) : (
+                      i.outcome && <span className="mt-1 block">Decision: {i.outcome}</span>
+                    )}
                   </li>
                 )
               })}
             </ul>
           )}
         </Panel>
+
+        {review && (
+          <Panel title="Family's rating">
+            <p>
+              {review.rating} out of 5{review.comment ? `: ${review.comment}` : ""}
+              {review.visible ? "" : " (hidden from the caregiver and their rating)"}
+            </p>
+            <div className="mt-4">
+              <ReviewVisibility bookingId={b.id} reviewId={review.id} visible={review.visible} />
+            </div>
+          </Panel>
+        )}
 
         {refundable && (
           <Panel title="Cancel and refund">

@@ -1428,6 +1428,7 @@ export type Database = {
           paystack_transfer_code: string | null
           released_at: string | null
           released_by: string | null
+          released_kobo: number
           status: Database["public"]["Enums"]["payout_status"]
           updated_at: string
         }
@@ -1444,6 +1445,7 @@ export type Database = {
           paystack_transfer_code?: string | null
           released_at?: string | null
           released_by?: string | null
+          released_kobo?: number
           status?: Database["public"]["Enums"]["payout_status"]
           updated_at?: string
         }
@@ -1459,6 +1461,7 @@ export type Database = {
           paystack_transfer_code?: string | null
           released_at?: string | null
           released_by?: string | null
+          released_kobo?: number
           status?: Database["public"]["Enums"]["payout_status"]
           updated_at?: string
         }
@@ -2082,6 +2085,19 @@ export type Database = {
           photo_path: string
         }[]
       }
+      booking_issues: {
+        Args: { p_booking_id: string }
+        Returns: {
+          closed_at: string
+          created_at: string
+          description: string
+          disputed_kobo: number
+          issue_id: string
+          outcome: string
+          status: Database["public"]["Enums"]["issue_status"]
+          type: Database["public"]["Enums"]["issue_type"]
+        }[]
+      }
       cancel_booking_request: {
         Args: { p_request_id: string }
         Returns: undefined
@@ -2117,6 +2133,7 @@ export type Database = {
         Returns: Database["public"]["Enums"]["booking_status"]
       }
       choose_caregiver: { Args: { p_shortlist_id: string }; Returns: string }
+      confirm_completion: { Args: { p_booking_id: string }; Returns: undefined }
       confirm_shortlist_availability: {
         Args: { p_confirmed: boolean; p_shortlist_id: string }
         Returns: undefined
@@ -2234,6 +2251,15 @@ export type Database = {
           weekdays: number[]
         }[]
       }
+      my_reviews: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          comment: string
+          created_at: string
+          rating: number
+          service_name: string
+        }[]
+      }
       my_shifts: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -2315,6 +2341,15 @@ export type Database = {
           service_name: string
         }[]
       }
+      raise_family_issue: {
+        Args: {
+          p_booking_id: string
+          p_description: string
+          p_disputed_kobo?: number
+          p_type: string
+        }
+        Returns: string
+      }
       reconcile_paystack_day: {
         Args: { p_from: string; p_to: string; p_transactions: Json }
         Returns: number
@@ -2361,6 +2396,10 @@ export type Database = {
         Returns: string
       }
       refresh_due_payouts: { Args: Record<PropertyKey, never>; Returns: number }
+      refresh_payout_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       refund_quote: {
         Args: { p_booking_id: string; p_no_show?: boolean; p_who: string }
         Returns: {
@@ -2371,6 +2410,13 @@ export type Database = {
           refund_kobo: number
           rule: string
           share_bps: number
+        }[]
+      }
+      release_payouts: {
+        Args: { p_payout_ids: string[] }
+        Returns: {
+          kobo_released: number
+          payouts_released: number
         }[]
       }
       release_unpaid_booking: {
@@ -2398,6 +2444,17 @@ export type Database = {
           years_experience: number
         }[]
       }
+      resolve_issue: {
+        Args: {
+          p_caregiver_keeps_kobo?: number
+          p_issue_id: string
+          p_outcome: string
+        }
+        Returns: {
+          booking_status: Database["public"]["Enums"]["booking_status"]
+          family_refund_kobo: number
+        }[]
+      }
       respond_to_offer: {
         Args: { p_accept: boolean; p_offer_id: string; p_reason?: string }
         Returns: undefined
@@ -2420,6 +2477,10 @@ export type Database = {
       }
       submit_caregiver_application: {
         Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      submit_review: {
+        Args: { p_booking_id: string; p_comment?: string; p_rating: number }
         Returns: string
       }
     }

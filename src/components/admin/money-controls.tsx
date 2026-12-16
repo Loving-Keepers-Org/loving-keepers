@@ -7,8 +7,8 @@ import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { issueRefund, previewRefund, recordOfferAnswer, reopenOffer, resolveFlag, type RefundPreview } from "@/app/admin/bookings/actions"
-import { formatNaira } from "@/lib/money"
+import { issueRefund, previewRefund, recordOfferAnswer, releasePayouts, reopenOffer, resolveFlag, resolveIssue, setReviewVisible, type RefundPreview } from "@/app/admin/bookings/actions"
+import { formatNaira, nairaToKobo } from "@/lib/money"
 
 type Who = "family" | "caregiver" | "other"
 
@@ -23,8 +23,7 @@ export function RefundForm({ bookingId }: { bookingId: string }) {
   const [message, setMessage] = useState<{ tone: "error" | "info"; text: string } | null>(null)
   const [pending, start] = useTransition()
 
-  const typed = Number(amount.replace(/,/g, ""))
-  const amountKobo = who === "other" && amount.trim() && Number.isFinite(typed) ? Math.round(typed * 100) : null
+  const amountKobo = who === "other" ? nairaToKobo(amount) : null
   const sending = who === "other" ? amountKobo : preview?.refundKobo
 
   function reset() {
@@ -199,6 +198,152 @@ export function OfferControls({ bookingId, offerId, canReopen }: { bookingId: st
           Send the offer again
         </Button>
       )}
+    </div>
+  )
+}
+
+export type QueueRow = { id: string; bookingId: string; caregiver: string; booking: string; dueText: string; releasableKobo: number; note: string | null }
+
+/** Tick payouts and release them together. The total shown is what will be marked paid. */
+export function PayoutQueue({ rows, splitMode }: { rows: QueueRow[]; splitMode: boolean }) {
+  const [picked, setPicked] = useState<string[]>(rows.map((r) => r.id))
+  const [message, setMessage] = useState<{ tone: "error" | "info"; text: string } | null>(null)
+  const [pending, start] = useTransition()
+  const total = rows.filter((r) => picked.includes(r.id)).reduce((t, r) => t + r.releasableKobo, 0)
+  const all = picked.length === rows.length
+
+  return (
+    <div className="flex flex-col gap-4">
+      {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
+      <CheckboxRow label={all ? "Untick all" : "Tick all"} checked={all} onChange={() => setPicked(all ? [] : rows.map((r) => r.id))} />
+      <ul className="flex flex-col gap-2">
+        {rows.map((r) => (
+          <li key={r.id} className="rounded-lg bg-surface ring-1 ring-line">
+            <CheckboxRow
+              checked={picked.includes(r.id)}
+              onChange={(e) => setPicked((p) => (e.target.checked ? [...p, r.id] : p.filter((x) => x !== r.id)))}
+              label={
+                <span className="flex flex-wrap justify-between gap-x-4">
+                  <span className="font-bold">{r.caregiver}</span>
+                  <span className="font-bold tabular-nums">{formatNaira(r.releasableKobo)}</span>
+                </span>
+              }
+              description={`${r.booking}. ${r.dueText}${r.note ? `. ${r.note}` : ""}`}
+            />
+          </li>
+        ))}
+      </ul>
+      <Button
+        type="button"
+        className="self-start"
+        loading={pending}
+        disabled={!picked.length}
+        onClick={() =>
+          start(async () => {
+            setMessage(null)
+            const res = await releasePayouts(picked)
+            setMessage(
+              res.ok
+                ? { tone: "info", text: `${res.count} ${res.count === 1 ? "payout" : "payouts"} marked paid, ${formatNaira(res.kobo ?? 0)} in all.` }
+                : { tone: "error", text: res.message ?? "That did not save." },
+            )
+          })
+        }
+      >
+        Mark {picked.length} as paid ({formatNaira(total)})
+      </Button>
+      {splitMode && (
+        <p className="text-base text-muted-foreground">
+          Payment mode is split at payment: Paystack already sends each caregiver&apos;s share to their bank on its settlement schedule. Marking paid
+          records that the money is theirs to keep; it does not move money.
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** The coordinator's decision on a complaint, dispute, incident or emergency. */
+export function ResolveIssueForm({ bookingId, issueId, disputedKobo }: { bookingId: string; issueId: string; disputedKobo: number }) {
+  const [outcome, setOutcome] = useState("")
+  const [keeps, setKeeps] = useState(disputedKobo ? String(disputedKobo / 100) : "")
+  const [refundNow, setRefundNow] = useState(true)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [message, setMessage] = useState<{ tone: "error" | "info"; text: string } | null>(null)
+  const [pending, start] = useTransition()
+  // "0" is a valid answer here (the caregiver keeps nothing), which nairaToKobo treats as not an amount.
+  const keepsKobo = disputedKobo ? (/^\s*[₦]?\s*0+(\.0+)?\s*$/.test(keeps) ? 0 : (nairaToKobo(keeps) ?? NaN)) : null
+  const back = disputedKobo && keepsKobo !== null && Number.isFinite(keepsKobo) ? Math.max(disputedKobo - keepsKobo, 0) : 0
+
+  return (
+    <div className="flex flex-col gap-4">
+      {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
+      <Field id={`outcome-${issueId}`} label="Decision" hint="The family sees this. Say what you found and what happens next." error={errors.outcome}>
+        {(a) => <Textarea {...a} rows={3} value={outcome} onChange={(e) => setOutcome(e.target.value)} />}
+      </Field>
+      {disputedKobo > 0 && (
+        <>
+          <Field
+            id={`keeps-${issueId}`}
+            label={`Of the ${formatNaira(disputedKobo)} disputed, the caregiver keeps (naira)`}
+            error={errors.keeps}
+          >
+            {(a) => <Input {...a} inputMode="decimal" className="max-w-48" value={keeps} onChange={(e) => setKeeps(e.target.value)} />}
+          </Field>
+          {back > 0 && (
+            <CheckboxRow
+              label={`Refund the family ${formatNaira(back)} through Paystack now`}
+              description="Untick to record the decision and refund later from the refund form."
+              checked={refundNow}
+              onChange={(e) => setRefundNow(e.target.checked)}
+            />
+          )}
+        </>
+      )}
+      <Button
+        type="button"
+        variant="outline"
+        className="self-start"
+        loading={pending}
+        onClick={() =>
+          start(async () => {
+            setErrors({})
+            setMessage(null)
+            if (keepsKobo !== null && !Number.isFinite(keepsKobo)) return setErrors({ keeps: "Enter an amount in naira" })
+            const res = await resolveIssue({ bookingId, issueId, outcome, caregiverKeepsKobo: keepsKobo, refundNow })
+            if (res.ok) setMessage({ tone: "info", text: "Decision recorded." })
+            else {
+              setErrors(res.fieldErrors ?? {})
+              if (res.message) setMessage({ tone: "error", text: res.message })
+            }
+          })
+        }
+      >
+        Record the decision
+      </Button>
+    </div>
+  )
+}
+
+export function ReviewVisibility({ bookingId, reviewId, visible }: { bookingId: string; reviewId: string; visible: boolean }) {
+  const [pending, start] = useTransition()
+  const [error, setError] = useState<string | null>(null)
+  return (
+    <div className="flex flex-col gap-2">
+      {error && <FormMessage tone="error">{error}</FormMessage>}
+      <Button
+        type="button"
+        variant="outline"
+        className="self-start"
+        loading={pending}
+        onClick={() =>
+          start(async () => {
+            const res = await setReviewVisible(bookingId, reviewId, !visible)
+            if (!res.ok) setError(res.message ?? "That did not save.")
+          })
+        }
+      >
+        {visible ? "Hide this review" : "Show this review again"}
+      </Button>
     </div>
   )
 }
