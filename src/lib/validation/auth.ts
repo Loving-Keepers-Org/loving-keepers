@@ -41,6 +41,14 @@ export const signUpSchema = z.object({
 })
 export type SignUpInput = z.infer<typeof signUpSchema>
 
+// /welcome: what an account made with Google still needs.
+export const accountSetupSchema = z.object({
+  role: z.enum(["family", "caregiver"], { error: "Choose one" }),
+  phone,
+  country: signUpSchema.shape.country,
+})
+export type AccountSetupInput = z.infer<typeof accountSetupSchema>
+
 export const logInSchema = z.object({
   ...botFields,
   email,

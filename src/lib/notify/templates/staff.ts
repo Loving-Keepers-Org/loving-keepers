@@ -14,4 +14,41 @@ export const staffTemplates = {
       sms: `Loving Keepers: issue raised on ${when(p.s("start_at"))}. ${SITE}/admin/bookings/${p.s("booking_id")}`,
     }
   },
+
+  application_submitted_staff: (p: Payload): Rendered => ({
+    subject: `New caregiver application: ${p.s("caregiver_name", "an applicant")}`,
+    text: email(
+      `${p.s("caregiver_name", "An applicant")} has sent their application. It is waiting in Applied.`,
+      `${SITE}/admin/caregivers/${p.s("caregiver_id")}`,
+    ),
+    sms: `Loving Keepers: new caregiver application. ${SITE}/admin/caregivers/${p.s("caregiver_id")}`,
+  }),
+
+  request_new_staff: (p: Payload): Rendered => ({
+    subject: `New care request: ${p.s("service", "Care")}, ${when(p.s("start_at"))}`,
+    text: email(
+      `A family has asked for ${p.s("service", "care")}${p.s("area") ? ` in ${p.s("area")}` : ""}, starting ${when(p.s("start_at"))}. It is waiting to be matched.`,
+      `${SITE}/admin/requests/${p.s("request_id")}`,
+    ),
+    sms: `Loving Keepers: new care request for ${when(p.s("start_at"))}. ${SITE}/admin/requests/${p.s("request_id")}`,
+  }),
+
+  payment_flag_staff: (p: Payload): Rendered => ({
+    subject: `Payment flag: ${FLAG_NAME[p.s("kind")] ?? p.s("kind", "check needed")}`,
+    text: email(
+      `A payment needs checking: ${FLAG_NAME[p.s("kind")] ?? p.s("kind", "unknown problem")}${p.s("reference") ? ` (Paystack reference ${p.s("reference")})` : ""}.`,
+      `${SITE}/admin/money`,
+    ),
+    sms: `Loving Keepers: a payment needs checking. ${SITE}/admin/money`,
+  }),
+}
+
+const FLAG_NAME: Record<string, string> = {
+  missing_payment: "payment missing from our records",
+  amount_mismatch: "amount does not match",
+  not_in_paystack: "payment not found in Paystack",
+  card_country: "card country does not match the fee charged",
+  extra_payment: "extra payment",
+  refund_failed: "refund failed",
+  replacement_after_split: "caregiver replaced after the payment was split",
 }

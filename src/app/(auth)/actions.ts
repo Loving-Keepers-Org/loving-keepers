@@ -10,6 +10,7 @@ import { safeNextPath } from "@/lib/auth/roles"
 import { maskPhone, normalisePhone } from "@/lib/phone"
 import { clientIp, overLimit, waitMessage } from "@/lib/security/rate-limit"
 import {
+  accountSetupSchema,
   codeSchema,
   fieldErrorsFrom,
   forgotPasswordSchema,
@@ -17,6 +18,7 @@ import {
   phoneSchema,
   resetPasswordSchema,
   signUpSchema,
+  type AccountSetupInput,
   type ActionResult,
   type CodeInput,
   type ForgotPasswordInput,
@@ -193,6 +195,31 @@ export async function resetPassword(input: ResetPasswordInput): Promise<ActionRe
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password })
   if (error) return { ok: false, message: friendly(error) }
   redirect("/dashboard?notice=password-changed")
+}
+
+/** /welcome: an account made with Google says whether it books care or applies to work. */
+export async function completeAccountSetup(input: AccountSetupInput): Promise<ActionResult> {
+  const parsed = accountSetupSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+
+  const session = await getSession()
+  if (!session) redirect("/log-in?next=/welcome")
+  const step = nextStepFor(session)
+  if (step !== "/welcome") redirect(step)
+
+  const supabase = await createClient()
+  const { error } = await supabase.rpc("complete_account_setup", {
+    p_role: parsed.data.role,
+    p_country: parsed.data.country,
+    p_phone: normalisePhone(parsed.data.phone)!,
+  })
+  if (error) {
+    const field = error.hint && ["role", "country", "phone"].includes(error.hint) ? error.hint : null
+    if (field) return { ok: false, fieldErrors: { [field]: error.message } }
+    if (error.hint === "done") redirect("/dashboard")
+    return { ok: false, message: "We could not save that. Try again in a moment." }
+  }
+  redirect("/dashboard")
 }
 
 export async function signOut(): Promise<void> {

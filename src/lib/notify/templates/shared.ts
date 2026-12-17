@@ -38,4 +38,23 @@ export const sharedTemplates = {
       sms: `Loving Keepers: the issue about ${when(p.s("start_at"))} is decided. Details: ${cg ? `${SITE}/caregiver/earnings` : `${SITE}/family/bookings/${p.s("booking_id")}`}`,
     }
   },
+
+  welcome: (p: Payload): Rendered => {
+    const cg = p.s("side") === "caregiver"
+    return {
+      subject: cg ? "Welcome to Loving Keepers: your application is next" : "Welcome to Loving Keepers",
+      text: email(
+        p.hello,
+        cg
+          ? "Welcome, and thank you for wanting to care with us. Your next step is the application: about you, your services and hours, and your documents and references. It takes about 15 minutes and saves as you go."
+          : "Welcome. When you are ready, tell us who needs care and when. A coordinator finds caregivers who are free, checked and suited to them, and you choose who comes.",
+        cg ? `${SITE}/caregiver/application` : `${SITE}/family/requests/new`,
+        "If you have questions, write to hello@lovingkeepers.com.",
+        signOff,
+      ),
+      sms: cg
+        ? `Loving Keepers: welcome. Start your application here: ${SITE}/caregiver/application`
+        : `Loving Keepers: welcome. Request care here: ${SITE}/family/requests/new`,
+    }
+  },
 }

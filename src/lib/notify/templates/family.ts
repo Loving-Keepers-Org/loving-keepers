@@ -135,4 +135,65 @@ export const familyTemplates = {
       sms: `Loving Keepers: ${inviter} added you to ${who}'s care circle. We have emailed you how to join.`,
     }
   },
+
+  request_received: (p: Payload): Rendered => ({
+    subject: `We have your request: ${p.care}`,
+    text: email(
+      p.hello,
+      `Thank you. We have your request for ${p.care} from ${when(p.s("start_at"))}.`,
+      "A coordinator will phone suitable caregivers to check they are free, then send you 1 to 3 profiles to choose from. Nothing is charged until you choose and pay.",
+      `${SITE}/family/requests/${p.s("request_id")}`,
+      signOff,
+    ),
+    sms: `Loving Keepers: we have your request for ${when(p.s("start_at"))}. We will send you caregivers to choose from.`,
+  }),
+
+  review_request: (p: Payload): Rendered => ({
+    subject: `How was the care from ${p.s("caregiver_first", "your caregiver")}?`,
+    text: email(
+      p.hello,
+      `The booking for ${p.care} is complete. How did it go? A rating and a few words help other families and help ${p.s("caregiver_first", "the caregiver")} too. It takes a minute.`,
+      booking(p),
+      signOff,
+    ),
+    sms: `Loving Keepers: how was the care? Rate ${p.s("caregiver_first", "your caregiver")} here: ${booking(p)}`,
+  }),
+
+  caregiver_replaced_family: (p: Payload): Rendered => ({
+    subject: `A new caregiver for ${p.care}`,
+    text: email(
+      p.hello,
+      `We have arranged a different caregiver for ${p.care} from ${when(p.s("start_at"))}. Nothing changes in what you pay.`,
+      "Their name and phone number will show on the booking page once they confirm.",
+      booking(p),
+      signOff,
+    ),
+    sms: `Loving Keepers: we have arranged a different caregiver for ${when(p.s("start_at"))}. Details: ${booking(p)}`,
+  }),
+
+  care_circle_joined: (p: Payload): Rendered => ({
+    subject: `${p.s("member", "Someone")} joined ${p.s("recipient", "your relative")}'s care circle`,
+    text: email(
+      p.hello,
+      `${p.s("member", "Someone you invited")} accepted your invitation and is now in the care circle for ${p.s("recipient", "your relative")}.`,
+      `You can change what they can do, or remove them, at any time:\n${SITE}/family/people/${p.s("recipient_id")}`,
+      signOff,
+    ),
+    sms: `Loving Keepers: ${p.s("member", "someone")} joined ${p.s("recipient", "your relative")}'s care circle.`,
+  }),
+
+  care_circle_left: (p: Payload): Rendered => ({
+    subject: p.b("was_member")
+      ? `${p.s("member", "Someone")} left ${p.s("recipient", "your relative")}'s care circle`
+      : `${p.s("member", "Someone")} declined the care circle invitation`,
+    text: email(
+      p.hello,
+      p.b("was_member")
+        ? `${p.s("member", "Someone")} has left the care circle for ${p.s("recipient", "your relative")}. They no longer get updates.`
+        : `${p.s("member", "Someone you invited")} declined your invitation to the care circle for ${p.s("recipient", "your relative")}.`,
+      `${SITE}/family/people/${p.s("recipient_id")}`,
+      signOff,
+    ),
+    sms: `Loving Keepers: ${p.s("member", "someone")} ${p.b("was_member") ? "left" : "declined"} ${p.s("recipient", "your relative")}'s care circle.`,
+  }),
 }

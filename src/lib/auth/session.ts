@@ -12,6 +12,8 @@ export type SessionProfile = {
   phone_verified: boolean
   email: string | null
   status: "active" | "suspended" | "deleted"
+  /** Made with Google: still has to say whether they book care or apply to work (/welcome). */
+  setup_required: boolean
 }
 
 export type Session = {
@@ -33,7 +35,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, role, full_name, phone, phone_verified, email, status")
+    .select("id, role, full_name, phone, phone_verified, email, status, setup_required")
     .eq("user_id", user.id)
     .single()
   if (!profile) return null
@@ -53,7 +55,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
 /** Where a signed-in person should go next, given what they still have to do. */
 export function nextStepFor(session: Session): string {
-  const { role, phone_verified } = session.profile
+  const { role, phone_verified, setup_required } = session.profile
+  if (setup_required && !isStaff(role)) return "/welcome"
   if (isStaff(role)) return session.aal === "aal2" ? "/admin" : "/staff/two-step"
   if (session.phoneCheckRequired && !phone_verified) return "/verify-phone"
   return homeFor(role)
@@ -75,6 +78,7 @@ export async function requireArea(area: "family" | "caregiver" | "admin"): Promi
 
   const { role, status, phone_verified } = session.profile
   if (status !== "active") return { allowed: false, reason: "inactive", session }
+  if (session.profile.setup_required && !isStaff(role)) redirect("/welcome")
 
   const roleMatches = area === "admin" ? isStaff(role) : role === area
   if (!roleMatches) return { allowed: false, reason: "wrong-role", session }
