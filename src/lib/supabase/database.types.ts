@@ -1504,6 +1504,79 @@ export type Database = {
           },
         ]
       }
+      didit_events: {
+        Row: {
+          created_at: string
+          event_id: string
+          processed_at: string | null
+          session_id: string | null
+          status: string | null
+          updated_at: string
+          webhook_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          processed_at?: string | null
+          session_id?: string | null
+          status?: string | null
+          updated_at?: string
+          webhook_type: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          processed_at?: string | null
+          session_id?: string | null
+          status?: string | null
+          updated_at?: string
+          webhook_type?: string
+        }
+        Relationships: []
+      }
+      id_verifications: {
+        Row: {
+          caregiver_id: string
+          created_at: string
+          id: string
+          provider: string
+          session_id: string
+          status: string
+          updated_at: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          caregiver_id: string
+          created_at?: string
+          id?: string
+          provider?: string
+          session_id: string
+          status?: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          caregiver_id?: string
+          created_at?: string
+          id?: string
+          provider?: string
+          session_id?: string
+          status?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "id_verifications_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       paystack_events: {
         Row: {
           created_at: string
@@ -2470,6 +2543,10 @@ export type Database = {
           p_reference: string
         }
         Returns: string
+      }
+      record_didit_status: {
+        Args: { p_session_id: string; p_status: string }
+        Returns: undefined
       }
       record_paystack_charge_failed: {
         Args: { p_raw: Json; p_reference: string }

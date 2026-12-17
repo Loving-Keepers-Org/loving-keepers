@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { kickOutbox } from "@/lib/notify/outbox"
 import { redirect } from "next/navigation"
 import { getMyCaregiver, getSetting, SIGNED_URL_SECONDS } from "@/lib/caregiver/data"
+import { CHECKS_WORDING_VERSION } from "@/content/check-consent"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { normalisePhone } from "@/lib/phone"
 import { createSubaccount, listBanks, paystackConfigured, resolveAccount } from "@/lib/paystack/client"
@@ -321,8 +322,6 @@ export async function removeReference(id: string): Promise<ActionResult> {
 
 export async function giveCheckConsent(): Promise<ActionResult> {
   const { session, caregiver, supabase } = await getMyCaregiver()
-  const version = await getSetting<string>("consent_wording_version")
-  if (!version) return SAVE_FAILED
   const { data: existing } = await supabase
     .from("consents")
     .select("id")
@@ -335,7 +334,7 @@ export async function giveCheckConsent(): Promise<ActionResult> {
       profile_id: session.profile.id,
       subject: "background_checks",
       subject_id: caregiver.id,
-      wording_version: version,
+      wording_version: CHECKS_WORDING_VERSION,
     })
     if (error) return SAVE_FAILED
   }

@@ -6,9 +6,8 @@ import { Button } from "@/components/ui/button"
 import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { FormMessage } from "@/components/ui/field"
 import { giveCheckConsent } from "@/app/caregiver/actions"
+import { CHECKS_WORDING } from "@/content/check-consent"
 
-export const CHECKS_WORDING =
-  "I agree that Loving Keepers may check my identity, home address and references, and keep the results, to decide whether I can offer care through Loving Keepers."
 
 export function ConsentAndContinue({ alreadyGiven, next }: { alreadyGiven: boolean; next: string }) {
   const router = useRouter()
