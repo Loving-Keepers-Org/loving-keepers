@@ -3,7 +3,7 @@ import type { EmailOtpType } from "@supabase/supabase-js"
 import { createClient } from "@/lib/supabase/server"
 import { safeNextPath } from "@/lib/auth/roles"
 
-// Email links (confirm sign-up, reset password) land here and open a session.
+// Email links (confirm sign-up, reset password) and Google sign-in land here and open a session.
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl
   const next = safeNextPath(searchParams.get("next")) ?? "/dashboard"
@@ -22,5 +22,7 @@ export async function GET(request: NextRequest) {
     failed = Boolean(error)
   }
 
-  return NextResponse.redirect(new URL(failed ? "/log-in?reason=link" : next, origin))
+  // Google sends ?error= when someone cancels or the provider refuses.
+  const reason = searchParams.get("error") ? "google" : "link"
+  return NextResponse.redirect(new URL(failed ? `/log-in?reason=${reason}` : next, origin))
 }

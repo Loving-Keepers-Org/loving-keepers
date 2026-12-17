@@ -11,22 +11,7 @@ import { useActionForm } from "@/hooks/use-action-form"
 import { BotCheck } from "@/components/auth/bot-check"
 import { PASSWORD_MIN, signUpSchema, type SignUpInput } from "@/lib/validation/auth"
 import { signUp } from "@/app/(auth)/actions"
-
-// Where families and caregivers most often live; "Other" covers the rest.
-const COUNTRIES: [string, string][] = [
-  ["NG", "Nigeria"],
-  ["GB", "United Kingdom"],
-  ["US", "United States"],
-  ["CA", "Canada"],
-  ["IE", "Ireland"],
-  ["DE", "Germany"],
-  ["NL", "Netherlands"],
-  ["AE", "United Arab Emirates"],
-  ["ZA", "South Africa"],
-  ["GH", "Ghana"],
-  ["AU", "Australia"],
-  ["ZZ", "Somewhere else"],
-]
+import { COUNTRIES } from "@/lib/countries"
 
 export function SignUpForm({ role }: { role: "family" | "caregiver" }) {
   const form = useForm<SignUpInput>({

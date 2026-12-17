@@ -1618,6 +1618,7 @@ export type Database = {
           phone: string | null
           phone_verified: boolean
           role: Database["public"]["Enums"]["user_role"]
+          setup_required: boolean
           status: Database["public"]["Enums"]["profile_status"]
           updated_at: string
           user_id: string
@@ -1632,6 +1633,7 @@ export type Database = {
           phone?: string | null
           phone_verified?: boolean
           role?: Database["public"]["Enums"]["user_role"]
+          setup_required?: boolean
           status?: Database["public"]["Enums"]["profile_status"]
           updated_at?: string
           user_id: string
@@ -1645,6 +1647,7 @@ export type Database = {
           phone?: string | null
           phone_verified?: boolean
           role?: Database["public"]["Enums"]["user_role"]
+          setup_required?: boolean
           status?: Database["public"]["Enums"]["profile_status"]
           updated_at?: string
           user_id?: string
@@ -2256,6 +2259,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      complete_account_setup: {
+        Args: { p_country: string; p_phone: string; p_role: string }
+        Returns: undefined
+      }
       confirm_completion: { Args: { p_booking_id: string }; Returns: undefined }
       confirm_shortlist_availability: {
         Args: { p_confirmed: boolean; p_shortlist_id: string }
@@ -2296,6 +2303,7 @@ export type Database = {
           refund_id: string
         }[]
       }
+      enqueue_daily_notices: { Args: Record<PropertyKey, never>; Returns: number }
       enqueue_reminders: { Args: Record<PropertyKey, never>; Returns: number }
       export_person: { Args: { p_profile_id: string }; Returns: Json }
       finish_notification: {

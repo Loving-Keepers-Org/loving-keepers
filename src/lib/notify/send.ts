@@ -17,6 +17,7 @@ export async function deliver(input: {
   profileId?: string | null
   subject?: string
   text: string
+  labels?: Record<string, string>
 }): Promise<Delivery> {
   let ok = false
   let error: string | undefined
@@ -24,7 +25,7 @@ export async function deliver(input: {
   try {
     if (input.channel === "email") {
       if (!emailConfigured()) throw new Error("Email is not set up")
-      providerRef = (await sendEmail({ to: input.to, subject: input.subject ?? "Loving Keepers", text: input.text })).providerRef
+      providerRef = (await sendEmail({ to: input.to, subject: input.subject ?? "Loving Keepers", text: input.text, labels: input.labels })).providerRef
     } else {
       if (!process.env.SMS_PROVIDER || process.env.SMS_PROVIDER === "none") throw new Error("SMS is not set up")
       providerRef = (await getSmsProvider().send({ to: input.to, message: input.text })).providerRef

@@ -31,6 +31,7 @@ const URL_INLINE = /https?:\/\/[^\s<]+[^\s<.,;:!?)]/g
 
 // Words on a button, from where it leads. Unknown pages get a general label.
 const BUTTON_LABELS: [RegExp, string][] = [
+  [/\/family\/requests\/new/, "Request care"],
   [/\/family\/requests\//, "See the request"],
   [/\/family\/bookings\/[^/]+\/receipt/, "See the receipt"],
   [/\/family\/bookings\//, "See the booking"],
@@ -41,19 +42,23 @@ const BUTTON_LABELS: [RegExp, string][] = [
   [/\/caregiver\/earnings/, "See your earnings"],
   [/\/caregiver\/agreement/, "Read the agreement"],
   [/\/caregiver\/payouts/, "Add your bank account"],
+  [/\/caregiver\/application\/documents/, "Upload a document"],
   [/\/caregiver\/application/, "Open your application"],
   [/\/caregiver\/?$/, "Open your dashboard"],
   [/\/admin\/issues\//, "Open the issue"],
   [/\/admin\/bookings\//, "Open the booking"],
   [/\/admin\/requests\//, "Open the request"],
+  [/\/admin\/caregivers\//, "Open the application"],
+  [/\/admin\/money/, "Open the money page"],
   [/\/admin/, "Open the admin console"],
   [/\/sign-up/, "Create your account"],
   [/\/log-in/, "Log in"],
   [/\/dashboard/, "Open Loving Keepers"],
 ]
 
-export function buttonLabel(url: string): string {
-  return BUTTON_LABELS.find(([re]) => re.test(url))?.[1] ?? "Open Loving Keepers"
+/** Words on a button: the message's own label for that link if it gives one, else from where it leads. */
+export function buttonLabel(url: string, labels?: Record<string, string>): string {
+  return labels?.[url] ?? BUTTON_LABELS.find(([re]) => re.test(url))?.[1] ?? "Open Loving Keepers"
 }
 
 function linkify(line: string): string {
@@ -67,16 +72,16 @@ function linkify(line: string): string {
   return out + escape(line.slice(last))
 }
 
-function button(url: string): string {
+function button(url: string, labels?: Record<string, string>): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px;"><tr>
-<td style="border-radius:8px;background:${C.teal};"><a href="${escape(url)}" style="display:inline-block;padding:13px 24px;font-family:${FONT};font-size:16px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">${escape(buttonLabel(url))}</a></td>
+<td style="border-radius:8px;background:${C.teal};"><a href="${escape(url)}" style="display:inline-block;padding:13px 24px;font-family:${FONT};font-size:16px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:8px;">${escape(buttonLabel(url, labels))}</a></td>
 </tr></table>`
 }
 
 const p = (html: string) => `<p style="margin:0 0 16px;">${html}</p>`
 
 /** One paragraph of text: runs of ordinary lines become a <p>; a line that is only a link becomes a button. */
-function paragraph(block: string): string {
+function paragraph(block: string, labels?: Record<string, string>): string {
   const parts: string[] = []
   let lines: string[] = []
   const flush = () => {
@@ -87,7 +92,7 @@ function paragraph(block: string): string {
   for (const line of block.split("\n")) {
     if (URL_ONLY.test(line.trim())) {
       flush()
-      parts.push(button(line.trim()))
+      parts.push(button(line.trim(), labels))
     } else lines.push(line)
   }
   flush()
@@ -130,11 +135,11 @@ export function textFooter(): string {
 }
 
 /** The branded HTML for an email whose words are `text`. */
-export function renderEmailHtml(subject: string, text: string): string {
+export function renderEmailHtml(subject: string, text: string, labels?: Record<string, string>): string {
   const body = text
     .trim()
     .split(/\n{2,}/)
-    .map(paragraph)
+    .map((block) => paragraph(block, labels))
     .join("\n")
   return `<!doctype html>
 <html lang="en">

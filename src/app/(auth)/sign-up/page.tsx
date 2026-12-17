@@ -3,6 +3,7 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { AuthShell } from "@/components/auth/auth-shell"
 import { SignUpForm } from "@/components/auth/sign-up-form"
+import { GoogleButton } from "@/components/auth/google-button"
 import { getSession, nextStepFor } from "@/lib/auth/session"
 
 export const metadata: Metadata = { title: "Create an account | Loving Keepers" }
@@ -35,7 +36,10 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
         </>
       }
     >
-      <SignUpForm key={role} role={role} />
+      <div className="flex flex-col gap-5">
+        <GoogleButton next={`/welcome?as=${role}`} />
+        <SignUpForm key={role} role={role} />
+      </div>
     </AuthShell>
   )
 }

@@ -1,6 +1,6 @@
 // Messages to caregivers. No family surname, address or health details before the booking is paid,
 // and never in a text message.
-import { SITE, email, naira, signOff, when, type Payload, type Rendered } from "./format"
+import { DOC_NAME, SITE, email, naira, onDay, signOff, when, type Payload, type Rendered } from "./format"
 
 export const caregiverTemplates = {
   application_received: (p: Payload): Rendered => ({
@@ -92,4 +92,119 @@ export const caregiverTemplates = {
       sms: `Loving Keepers: the family raised an issue about ${when(p.s("start_at"))}. A coordinator will call you.`,
     }
   },
+
+  caregiver_interview: (p: Payload): Rendered => ({
+    subject: "Your checks are done: next, your interview",
+    text: email(
+      p.hello,
+      "Good news: your ID, address and reference checks are done. The next step is an interview and a short practical assessment.",
+      "A coordinator will phone you to arrange a time. Please keep your phone close.",
+      `${SITE}/caregiver`,
+      signOff,
+    ),
+    sms: "Loving Keepers: your checks are done. A coordinator will phone you to arrange your interview.",
+  }),
+
+  caregiver_rejected: (p: Payload): Rendered => ({
+    subject: "Your Loving Keepers application",
+    text: email(
+      p.hello,
+      "Thank you for applying to Loving Keepers. We are sorry: we cannot take your application forward this time.",
+      "If you have questions, write to hello@lovingkeepers.com.",
+      signOff,
+    ),
+    sms: "Loving Keepers: we cannot take your application forward this time. Thank you for applying.",
+  }),
+
+  caregiver_suspended: (p: Payload): Rendered => ({
+    subject: "Your Loving Keepers account is on hold",
+    text: email(
+      p.hello,
+      "Your account is on hold while a coordinator reviews it. You will not receive new offers until then.",
+      "A coordinator will contact you. If you have questions, write to hello@lovingkeepers.com.",
+      signOff,
+    ),
+    sms: "Loving Keepers: your account is on hold while a coordinator reviews it. They will contact you.",
+  }),
+
+  document_rejected: (p: Payload): Rendered => {
+    const doc = DOC_NAME[p.s("doc_type")] ?? "document"
+    return {
+      subject: `Please upload your ${doc} again`,
+      text: email(
+        p.hello,
+        `A coordinator could not accept the ${doc} you uploaded.`,
+        p.s("note") ? `Why: ${p.s("note")}` : null,
+        `Upload a new one here:\n${SITE}/caregiver/application/documents`,
+        signOff,
+      ),
+      sms: `Loving Keepers: please upload your ${doc} again. The reason is in your email and here: ${SITE}/caregiver/application/documents`,
+    }
+  },
+
+  document_expiring: (p: Payload): Rendered => {
+    const doc = DOC_NAME[p.s("doc_type")] ?? "document"
+    return {
+      subject: `Your ${doc} expires on ${onDay(p.s("expires_on"))}`,
+      text: email(
+        p.hello,
+        `The ${doc} you gave us expires on ${onDay(p.s("expires_on"))}. Please upload the new one before then, so you can keep receiving offers.`,
+        `${SITE}/caregiver/application/documents`,
+        signOff,
+      ),
+      sms: `Loving Keepers: your ${doc} expires on ${onDay(p.s("expires_on"))}. Upload the new one: ${SITE}/caregiver/application/documents`,
+    }
+  },
+
+  service_decision: (p: Payload): Rendered => {
+    const ok = p.b("approved")
+    const service = p.s("service", "the service")
+    return {
+      subject: ok ? `You can now be offered ${service}` : `About ${service}`,
+      text: email(
+        p.hello,
+        ok
+          ? `A coordinator has approved you for ${service}. You can now receive offers for it.`
+          : `A coordinator has not approved you for ${service} for now. Your other services are not affected. A coordinator can tell you why.`,
+        `${SITE}/caregiver`,
+        signOff,
+      ),
+      sms: ok ? `Loving Keepers: you are approved for ${service}.` : `Loving Keepers: you are not approved for ${service} for now.`,
+    }
+  },
+
+  strike_recorded: (p: Payload): Rendered => ({
+    subject: "A reliability strike was recorded",
+    text: email(
+      p.hello,
+      `A coordinator recorded a reliability strike on your account${p.s("start_at") ? ` for the booking on ${when(p.s("start_at"))}` : ""}.`,
+      p.s("reason") ? `Reason: ${p.s("reason")}` : null,
+      "Too many strikes in a short time puts your account on hold. If you think this is wrong, write to hello@lovingkeepers.com.",
+      signOff,
+    ),
+    sms: "Loving Keepers: a reliability strike was recorded on your account. Details are in your email.",
+  }),
+
+  booking_reassigned_caregiver: (p: Payload): Rendered => ({
+    subject: `You are no longer on the booking for ${when(p.s("start_at"))}`,
+    text: email(
+      p.hello,
+      `A coordinator has given the booking for ${p.s("service", "care")} on ${when(p.s("start_at"))} to another caregiver. You do not need to go.`,
+      "If you have questions, write to hello@lovingkeepers.com.",
+      `${SITE}/caregiver`,
+      signOff,
+    ),
+    sms: `Loving Keepers: the booking on ${when(p.s("start_at"))} has gone to another caregiver. You do not need to go.`,
+  }),
+
+  application_reminder: (p: Payload): Rendered => ({
+    subject: "Finish your Loving Keepers application",
+    text: email(
+      p.hello,
+      "You started an application to work with Loving Keepers but have not sent it yet. Your answers are saved: it takes about 15 minutes to finish.",
+      `${SITE}/caregiver/application`,
+      signOff,
+    ),
+    sms: `Loving Keepers: your application is saved but not sent. Finish it here: ${SITE}/caregiver/application`,
+  }),
 }

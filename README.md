@@ -61,12 +61,14 @@ Business numbers live in `services`, `packages` and `settings`. Change them ther
 | Authentication → URL Configuration | Site URL: the production address. Redirect URLs: `http://localhost:3000/**` and the Vercel preview pattern, e.g. `https://loving-keepers-*.vercel.app/**` |
 | Authentication → Sign In / Providers → Phone | When phone verification is switched on: turn on phone, SMS OTP expiry 600 seconds |
 | Authentication → Auth Hooks → Send SMS | When phone verification is switched on: HTTPS hook to `https://<site>/api/auth/send-sms`, secret in `SUPABASE_SEND_SMS_HOOK_SECRET` |
-| Authentication → Emails → SMTP Settings | Custom SMTP through Resend (`smtp.resend.com`, port 465, user `resend`) |
+| Authentication → Auth Hooks → Send Email | HTTPS hook to `https://<site>/api/auth/send-email`, secret in `SUPABASE_SEND_EMAIL_HOOK_SECRET`. Every sign-in and account security email is then written and sent by the app (`src/lib/notify/templates/auth.ts`) through Resend; Supabase's own templates and SMTP are not used |
+| Authentication → Emails → Notifications | Optional: switch on the security notices (password, email or phone changed, sign-in method connected or removed, two-step changes). The hook sends them |
+| Authentication → Sign In / Providers → Google | Client ID and secret from a Google Cloud OAuth client whose redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`. Then set `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`. New Google accounts finish setting up on `/welcome` (book care or apply to work, phone, country) |
 | Authentication → Multi-Factor | TOTP on |
 
 ### Making a staff account
 
-Staff sign up like anyone else, then an admin promotes them in the SQL editor:
+Staff sign up like anyone else (email or Google), then an admin promotes them in the SQL editor:
 
 ```sql
 update public.profiles set role = 'coordinator' where email = 'name@lovingkeepers.com';  -- or 'admin'
@@ -149,16 +151,20 @@ They set up two-step sign-in the next time they log in.
   - reminders 24 hours and 2 hours before each visit;
   - check-in and check-out (family and care circle members who asked for updates; the last check-out says how long they have to raise an issue);
   - payout released (each part); issue raised (coordinators by email, and the caregiver); issue decided;
-  - cancellation; refund sent.
-  Incidents and emergencies are not queued: step 8 sends those at once.
+  - cancellation; refund sent;
+  - welcome (once the email is confirmed, or after `/welcome` for Google accounts);
+  - caregivers: moved to interview, not approved, paused, document rejected (with the coordinator's note), document expiring within 30 days, application left unfinished (one reminder), a later service approved or declined, a strike, removed from a booking;
+  - families: request received, caregiver replaced, review request after completion, care circle member joined or left, care circle invitation;
+  - coordinators: new application, new request, payment flag.
+  Email-only for the informational ones; texts are kept for time-sensitive events. Incidents and emergencies are not queued: step 8 sends those at once. Sign-in emails are not queued either: the Send Email hook (`/api/auth/send-email`) sends them at once.
 - **Words.** Every message is in `src/lib/notify/templates/` (one file per audience, `index.ts` lists them all). Each has a subject, an email body and a text of at most 300 characters. Texts carry no notes, descriptions, health details or addresses.
 - **Sending.** `src/lib/notify/outbox.ts` claims queued rows, renders and sends them (Resend for email, the SMS interface for texts), and records the result. A provider error is retried twice; "not set up", unknown templates and reminders whose time has passed are not. It runs:
   - right after each action and webhook;
   - every 5 minutes from Supabase `pg_cron`, which calls `/api/cron/notify` and also queues the reminders;
-  - once a day from the Vercel cron, as a fallback.
+  - once a day from the Vercel cron, as a fallback; it also queues the daily notices (`enqueue_daily_notices()`).
 - **Scheduler token.** pg_cron sends `CRON_SECRET` from Supabase Vault (`lk_cron_secret`). The daily job copies it there, so it is never in a migration. The daily job's response includes `scheduler` (`scheduled`, `secret_set`, queued and failed counts).
 - **Texts** go only when `SMS_PROVIDER` is set; until then they are recorded as "SMS is not set up".
-- **Tests.** `supabase/tests/notifications.test.sql` (30) and `src/lib/notify/templates.test.ts`.
+- **Tests.** `supabase/tests/notifications.test.sql`, `supabase/tests/accounts_and_notices.test.sql`, `src/lib/notify/templates.test.ts`, `src/lib/notify/templates/auth.test.ts` and `src/app/api/auth/send-email/route.test.ts`.
 
 ## Admin console (build step 11)
 

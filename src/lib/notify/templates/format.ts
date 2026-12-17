@@ -16,6 +16,18 @@ const timeOnly = new Intl.DateTimeFormat("en-NG", { hour: "numeric", minute: "2-
 /** "Tue 24 Dec, 9:00 am" in Lagos time. */
 export const when = (iso: string) => dayTime.format(new Date(iso))
 export const at = (iso: string) => timeOnly.format(new Date(iso))
+const dateOnly = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" })
+/** "24 December 2026", for dates without a time (a document's expiry). */
+export const onDay = (isoDate: string) => dateOnly.format(new Date(`${isoDate.slice(0, 10)}T12:00:00+01:00`))
+
+/** What a caregiver's document type is called in messages. */
+export const DOC_NAME: Record<string, string> = {
+  id: "ID document",
+  certificate: "certificate",
+  reference: "reference letter",
+  police_certificate: "police character certificate",
+  other: "document",
+}
 export const naira = (kobo: number) => formatNaira(kobo)
 
 export type Rendered = { subject: string; text: string; sms: string }

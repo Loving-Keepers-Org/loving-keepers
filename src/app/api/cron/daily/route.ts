@@ -49,6 +49,9 @@ export async function GET(request: Request) {
   if (syncError) console.error("Scheduler token sync failed", syncError.message)
   try {
     await db.rpc("enqueue_reminders")
+    // Documents about to expire, applications left unfinished.
+    const { error: noticeError } = await db.rpc("enqueue_daily_notices")
+    if (noticeError) console.error("Daily notices failed", noticeError.message)
     result.notifications = await dispatchOutbox({ max: 500, deadlineMs: 25_000 })
   } catch (e) {
     console.error("Sending messages failed", e instanceof Error ? e.message : e)
