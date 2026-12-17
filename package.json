@@ -11,7 +11,7 @@
     "test": "vitest run",
     "db:link": "supabase link",
     "db:push": "supabase db push",
-    "db:test": "supabase test db --linked",
+    "db:test": "bash scripts/db-test.sh",
     "db:types": "supabase gen types typescript --linked --schema public > src/lib/supabase/database.types.ts",
     "e2e": "playwright test"
   },
