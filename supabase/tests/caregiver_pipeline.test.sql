@@ -88,7 +88,7 @@ select lives_ok($$ select public.move_caregiver_stage((select cg from p_ids), 's
 
 select results_eq(
   $$ select from_status::text, to_status::text, actor_id = (select coord from p_ids)
-     from public.caregiver_status_events where caregiver_id = (select cg from p_ids) order by created_at, to_status $$,
+     from public.caregiver_status_events e where caregiver_id = (select cg from p_ids) order by e.created_at, e.to_status $$,
   $$ values ('applied'::text, 'checks'::text, true), ('checks', 'interview', true), ('interview', 'approved', true), ('approved', 'suspended', true) $$,
   'every move is in the history with the coordinator'
 );
