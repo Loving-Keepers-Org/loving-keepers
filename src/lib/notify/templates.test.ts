@@ -60,6 +60,8 @@ const sample: Record<string, unknown> = {
   outcome: "Left one hour early",
   reason: "No caregiver free that week",
   side: "family",
+  inviter: "Ada Okafor",
+  invite_email: "ngozi@example.test",
 }
 
 describe("every template", () => {
@@ -73,6 +75,7 @@ describe("every template", () => {
         "booking_confirmed_caregiver",
         "booking_confirmed_family",
         "caregiver_approved",
+        "care_circle_invite",
         "checked_in",
         "checked_out",
         "issue_decided",
@@ -121,6 +124,21 @@ describe("every template", () => {
   it("never shows the caregiver a surname or address in a new offer", () => {
     const m = render("offer_new", sample)!
     expect(`${m.text}${m.sms}`).not.toContain("Papa")
+  })
+
+  it("tells someone without an account to sign up with the invited address", () => {
+    const m = render("care_circle_invite", { ...sample, has_account: false, can_manage: true })!
+    expect(m.subject).toBe("Ada Okafor added you to Papa's care circle")
+    expect(m.text).toContain("ngozi@example.test")
+    expect(m.text).toContain("/sign-up")
+    expect(m.text).toContain("request and cancel care")
+  })
+
+  it("sends someone with an account to their family page, without booking rights unless given", () => {
+    const m = render("care_circle_invite", { ...sample, has_account: true, can_manage: false })!
+    expect(m.text).toContain("/family")
+    expect(m.text).not.toContain("/sign-up")
+    expect(m.text).not.toContain("request and cancel care")
   })
 
   it("returns nothing for an unknown template", () => {
