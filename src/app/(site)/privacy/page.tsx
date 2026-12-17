@@ -106,6 +106,7 @@ export default function PrivacyPage() {
             <li>Supabase, for our database, sign-in and file storage</li>
             <li>Vercel, for hosting the site</li>
             <li>Paystack, for payments, refunds and paying caregivers</li>
+            <li>Didit, for checking a caregiver applicant&apos;s NIN against the NIMC record (we keep the result, not the NIN)</li>
             <li>Resend, for sending email</li>
           </ul>
           <p>

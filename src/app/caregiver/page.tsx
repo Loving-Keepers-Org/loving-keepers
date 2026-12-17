@@ -5,6 +5,8 @@ import { Panel } from "@/components/caregiver/wizard-shell"
 import { FormMessage } from "@/components/ui/field"
 import { getMissing, getMyCaregiver } from "@/lib/caregiver/data"
 import { STEPS, stepHref, stepIsDone } from "@/lib/caregiver/steps"
+import { diditConfigured, MAX_ID_CHECK_ATTEMPTS } from "@/lib/didit/client"
+import { IdCheckButton } from "@/components/caregiver/id-check"
 
 export const metadata: Metadata = { title: "Your caregiver dashboard | Loving Keepers" }
 
@@ -25,9 +27,78 @@ const textLink = "inline-flex min-h-11 items-center underline underline-offset-4
 const fmtDate = (d: string) =>
   new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "Africa/Lagos" }).format(new Date(d))
 
-export default async function CaregiverHome({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
+/** The online NIN check, while the application is with the coordinators. Null when there is nothing to show. */
+async function IdCheckPanel({ returned }: { returned: boolean }) {
+  const { caregiver, supabase } = await getMyCaregiver()
+  if (!diditConfigured() || !["applied", "checks"].includes(caregiver.status)) return null
+  const { data } = await supabase
+    .from("id_verifications")
+    .select("status")
+    .eq("caregiver_id", caregiver.id)
+    .order("created_at", { ascending: false })
+  const sessions = data ?? []
+  const latest = sessions[0]?.status
+  const privacy = (
+    <p className="mt-3 text-muted-foreground">
+      You enter your NIN on the page of Didit, our verification provider, who checks it with NIMC. We are told only whether it
+      matched. We do not keep your NIN.
+    </p>
+  )
+
+  if (sessions.some((s) => s.status === "Approved")) {
+    return (
+      <Panel title="Your NIN check">
+        <p>Your NIN has been checked. Thank you.</p>
+      </Panel>
+    )
+  }
+  if (latest === "In Review") {
+    return (
+      <Panel title="Your NIN check">
+        <p>Your NIN check is being reviewed. A coordinator will contact you if they need anything.</p>
+      </Panel>
+    )
+  }
+  if (latest === "Declined" && sessions.length >= MAX_ID_CHECK_ATTEMPTS) {
+    return (
+      <Panel title="Your NIN check">
+        <p>The online check did not work for you. A coordinator will contact you to check your ID another way.</p>
+      </Panel>
+    )
+  }
+  if (returned && latest && latest !== "Declined") {
+    return (
+      <Panel title="Your NIN check">
+        <p>Thank you. We are waiting for the result, which usually takes a few minutes. Refresh this page to see it.</p>
+        {latest === "Not Started" || latest === "In Progress" ? (
+          <div className="mt-4">
+            <IdCheckButton label="I did not finish: carry on" />
+          </div>
+        ) : null}
+      </Panel>
+    )
+  }
+  return (
+    <Panel title="Check your NIN">
+      {latest === "Declined" ? (
+        <p>
+          Your NIN did not match the NIMC record. Check you typed it correctly, and that your name and date of birth are
+          written the same way as on your NIN slip, then try again.
+        </p>
+      ) : (
+        <p>Help us check your identity faster: confirm your National Identification Number (NIN). It takes about 2 minutes.</p>
+      )}
+      {privacy}
+      <div className="mt-5">
+        <IdCheckButton label={latest === "Declined" ? "Try again" : latest ? "Carry on with my NIN check" : "Check my NIN"} />
+      </div>
+    </Panel>
+  )
+}
+
+export default async function CaregiverHome({ searchParams }: { searchParams: Promise<{ sent?: string; id_check?: string }> }) {
   const { session, caregiver, supabase } = await getMyCaregiver()
-  const { sent } = await searchParams
+  const { sent, id_check } = await searchParams
   const firstName = session.profile.full_name.split(" ")[0]
 
   // Not sent yet: show progress and where to carry on.
@@ -115,6 +186,8 @@ export default async function CaregiverHome({ searchParams }: { searchParams: Pr
             </p>
           )}
         </Panel>
+
+        <IdCheckPanel returned={id_check === "done"} />
 
         {approved && (
           <Panel title={openOffers ? `${openOffers} new ${openOffers === 1 ? "offer" : "offers"} waiting for you` : "Offers and shifts"}>
