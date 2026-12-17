@@ -104,4 +104,35 @@ export const familyTemplates = {
     ),
     sms: `Loving Keepers: refund of ${naira(p.n("amount_kobo"))} sent. Your bank may take a few days to show it.`,
   }),
+
+  // To someone a family added to a care circle. They may not have an account yet: they join by
+  // signing up with this email address, and accept or decline on their family page.
+  care_circle_invite: (p: Payload): Rendered => {
+    const inviter = p.s("inviter", "A family member")
+    const who = p.s("recipient", "their relative")
+    const hasAccount = p.b("has_account")
+    return {
+      subject: `${inviter} added you to ${who}'s care circle`,
+      text: email(
+        p.hello,
+        `${inviter} has added you to the Family Care Circle for ${who} on Loving Keepers, a home care service in Lagos.`,
+        [
+          "As part of the care circle you can:",
+          "- get a message when the caregiver arrives and leaves each visit",
+          "- see each visit's check-in and check-out times",
+          p.b("can_manage") ? "- request and cancel care for them" : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        hasAccount
+          ? "Log in to join the care circle or decline."
+          : `To join, create a free account using this email address (${p.s("invite_email")}). You will see the invitation and can join or decline.`,
+        hasAccount ? `${SITE}/family` : `${SITE}/sign-up`,
+        "You will not see their address or health details, and you will not be charged anything for joining.",
+        `If you do not know ${inviter}, you can ignore this email.`,
+        signOff,
+      ),
+      sms: `Loving Keepers: ${inviter} added you to ${who}'s care circle. We have emailed you how to join.`,
+    }
+  },
 }
