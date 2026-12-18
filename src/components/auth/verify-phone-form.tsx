@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { PhoneField } from "@/components/ui/phone-field"
 import { Field, FormMessage } from "@/components/ui/field"
 import { useActionForm } from "@/hooks/use-action-form"
 import { codeSchema, phoneSchema, type ActionResult } from "@/lib/validation/auth"
@@ -51,7 +52,7 @@ export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
 
       <Field id="phone" label="Mobile number" error={errors.phone?.message}>
         {(a) => (
-          <Input {...a} type="tel" autoComplete="tel" inputMode="tel" readOnly={sent?.ok} {...form.register("phone")} />
+          <PhoneField {...a} value={form.watch("phone")} readOnly={sent?.ok} onChange={(v) => form.setValue("phone", v, { shouldValidate: form.formState.isSubmitted })} />
         )}
       </Field>
 

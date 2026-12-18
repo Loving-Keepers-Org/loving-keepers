@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Field, FormMessage } from "@/components/ui/field"
 import { useActionForm } from "@/hooks/use-action-form"
 import { BotCheck } from "@/components/auth/bot-check"
@@ -26,7 +27,7 @@ export function LogInForm({ next }: { next?: string }) {
         {(a) => <Input {...a} type="email" autoComplete="email" inputMode="email" {...form.register("email")} />}
       </Field>
       <Field id="password" label="Password" error={errors.password?.message}>
-        {(a) => <Input {...a} type="password" autoComplete="current-password" {...form.register("password")} />}
+        {(a) => <PasswordInput {...a} autoComplete="current-password" {...form.register("password")} />}
       </Field>
       <Link href="/forgot-password" className="inline-flex min-h-11 items-center self-start underline underline-offset-4">
         Forgot your password?

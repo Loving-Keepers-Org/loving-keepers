@@ -28,18 +28,38 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
             ? "Your request is saved on this device. Once you confirm your email, you come straight back to send it."
             : "You can book care for a parent, child or relative, in Lagos or from abroad."
       }
+      above={
+        booking ? undefined : (
+          <nav aria-label="Account type" className="grid grid-cols-2 gap-1 rounded-full bg-mist p-1">
+            {(
+              [
+                ["family", "I need care", "/sign-up"],
+                ["caregiver", "I want to give care", "/sign-up?as=caregiver"],
+              ] as const
+            ).map(([key, label, href]) => (
+              <Link
+                key={key}
+                href={next && key === "family" ? `${href}?next=${encodeURIComponent(next)}` : href}
+                aria-current={role === key ? "page" : undefined}
+                className={
+                  role === key
+                    ? "inline-flex min-h-11 items-center justify-center rounded-full bg-surface px-3 text-base font-bold shadow-sm"
+                    : "inline-flex min-h-11 items-center justify-center rounded-full px-3 text-base font-bold text-muted-foreground hover:text-foreground"
+                }
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )
+      }
       footer={
-        <>
-          <Link href={next ? `/log-in?next=${encodeURIComponent(next)}` : "/log-in"} className="inline-flex min-h-11 items-center underline underline-offset-4">
-            I already have an account
+        <p>
+          Already have an account?{" "}
+          <Link href={next ? `/log-in?next=${encodeURIComponent(next)}` : "/log-in"} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+            Log in
           </Link>
-          <Link
-            href={isCaregiver ? "/sign-up" : "/sign-up?as=caregiver"}
-            className="inline-flex min-h-11 items-center underline underline-offset-4"
-          >
-            {isCaregiver ? "I want to book care instead" : "I want to work as a caregiver"}
-          </Link>
-        </>
+        </p>
       }
     >
       <div className="flex flex-col gap-5">
