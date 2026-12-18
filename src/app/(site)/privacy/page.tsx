@@ -42,6 +42,15 @@ export default function PrivacyPage() {
             and the last digits of your account (Paystack holds the full number); your offers, visits, earnings and reliability record.
           </p>
           <p>
+            <strong>If you join the caregiver waitlist:</strong> your name, mobile number (and whether you use WhatsApp on it), email if you
+            give it, state and town, the care you can give, your experience, when you can work and anything else you tell us. We use it only to
+            contact you about caregiver work.
+          </p>
+          <p>
+            <strong>If you message us in the help chat:</strong> your messages, the name and email you give us (or your account, if you are
+            signed in) and the page you started from. Coordinators read them to answer you.
+          </p>
+          <p>
             <strong>During a visit:</strong> the time and place of each check-in and check-out, notes the caregiver leaves, and the location
             when the emergency or incident button is pressed.
           </p>
@@ -136,6 +145,7 @@ export default function PrivacyPage() {
         <ul>
           <li>Documents from caregiver applications that are not accepted are deleted after 6 months.</li>
           <li>Booking and payment records are kept for 6 years, for tax.</li>
+          <li>Waitlist details are kept until you apply or ask us to remove you.</li>
           <li>Other information is kept while your account is open, and deleted or anonymised when you ask us to close it, unless the law needs us to keep it.</li>
         </ul>
       ),
