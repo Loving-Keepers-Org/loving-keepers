@@ -1,67 +1,28 @@
-import Link from "next/link"
-import { Menu } from "lucide-react"
-import { Wordmark } from "@/components/brand/wordmark"
-import { BOOK_CARE_HREF, MORE } from "./links"
-import { NavLinks } from "./nav-links"
+import { getPublicRates } from "@/lib/public/rates"
+import { SERVICE_GROUPS } from "@/content/services"
+import { formatNaira } from "@/lib/money"
+import { HeaderBar } from "./header-bar"
+import type { MenuIcon, ServiceGroupMenu } from "./links"
 
-const navLink =
-  "inline-flex min-h-11 items-center rounded-sm px-2 text-foreground underline-offset-4 transition-colors duration-150 hover:underline"
 export const primaryButton =
   "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md bg-primary px-5 font-bold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-accent-hover active:translate-y-px"
 export const secondaryButton =
   "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md border-2 border-foreground bg-surface px-5 font-bold text-foreground transition-[background-color,transform] duration-150 hover:bg-mist active:translate-y-px"
 
-// Server-rendered; the phone menu is a native <details>, so it works without JavaScript.
-export function SiteHeader() {
-  return (
-    <header className="bg-surface">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
-        <Wordmark />
-        <nav aria-label="Main" className="hidden lg:block">
-          <NavLinks className="flex items-center gap-4" linkClassName={navLink} />
-        </nav>
-        <div className="flex items-center gap-2">
-          <Link href="/log-in" className={`${navLink} max-sm:hidden`}>
-            Log in
-          </Link>
-          <Link href={BOOK_CARE_HREF} className={`${primaryButton} max-sm:hidden`}>
-            Book care
-          </Link>
-          <details className="group relative lg:hidden">
-            <summary
-              className="flex size-11 cursor-pointer list-none items-center justify-center rounded-md hover:bg-mist [&::-webkit-details-marker]:hidden"
-              aria-label="Menu"
-            >
-              <Menu aria-hidden className="size-6" />
-            </summary>
-            <nav
-              aria-label="Main"
-              className="absolute right-0 z-20 mt-2 w-64 rounded-md bg-surface p-2 shadow-[0_2px_8px_rgb(41_68_81/0.12)] ring-1 ring-border"
-            >
-              <NavLinks className="flex flex-col" linkClassName={`${navLink} w-full`} />
-              <ul className="flex flex-col">
-                {MORE.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href} className={`${navLink} w-full`}>
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-                <li>
-                  <Link href="/log-in" className={`${navLink} w-full`}>
-                    Log in
-                  </Link>
-                </li>
-                <li className="mt-2 sm:hidden">
-                  <Link href={BOOK_CARE_HREF} className={`${primaryButton} w-full`}>
-                    Book care
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-          </details>
-        </div>
-      </div>
-    </header>
-  )
+const GROUP_ICON = (title: string): MenuIcon => (/older/i.test(title) ? "older" : /child|mother/i.test(title) ? "child" : "home")
+
+// The Services menu lists each service with its live hourly rate, from the same rate card as the
+// pages. If the rate card can't be read, the menu shows the groups and links without prices.
+export async function SiteHeader() {
+  const rates = await getPublicRates()
+  const byCode = new Map((rates?.services ?? []).map((s) => [s.code, s]))
+  const services: ServiceGroupMenu[] = SERVICE_GROUPS.map((g) => ({
+    title: g.title,
+    icon: GROUP_ICON(g.title),
+    links: g.codes.flatMap((code) => {
+      const s = byCode.get(code)
+      return s ? [{ href: `/services#${code}`, label: s.name, meta: `${formatNaira(s.hourlyRateKobo)} an hour` }] : []
+    }),
+  }))
+  return <HeaderBar services={services} />
 }

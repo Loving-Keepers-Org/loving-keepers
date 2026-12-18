@@ -108,6 +108,7 @@ export default function PrivacyPage() {
             <li>Paystack, for payments, refunds and paying caregivers</li>
             <li>Didit, for checking a caregiver applicant&apos;s NIN against the NIMC record (we keep the result, not the NIN)</li>
             <li>Resend, for sending email</li>
+            <li>Geoapify, for suggesting addresses as you type one (it receives what you type, not who you are)</li>
           </ul>
           <p>
             Some of them store or process information outside Nigeria. Where that happens, we rely on the safeguards the Nigeria Data Protection

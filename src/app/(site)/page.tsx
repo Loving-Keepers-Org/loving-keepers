@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
-import Image, { type StaticImageData } from "next/image"
+import Image from "next/image"
 import Link from "next/link"
 import { AbroadIcon, CheckedIcon } from "@/components/brand/care-icons"
-import { HeldUnderline } from "@/components/brand/mark"
 import {
   CallToAction,
   CheckList,
@@ -15,7 +14,7 @@ import {
   feeSentence,
   startingIn,
 } from "@/components/site/blocks"
-import { CareFinder, type FinderTab } from "@/components/site/care-finder"
+import { CareQuiz, type QuizAudience, type QuizRates } from "@/components/site/care-quiz"
 import { BECOME_CAREGIVER_HREF, BOOK_CARE_HREF } from "@/components/site/links"
 import { primaryButton, secondaryButton } from "@/components/site/site-header"
 import { EXAMPLE_SERVICE } from "@/content/services"
@@ -23,7 +22,7 @@ import { faqGroups } from "@/content/faq"
 import { applyBps, formatNaira } from "@/lib/money"
 import { getPublicRates, percent, type PublicRates } from "@/lib/public/rates"
 // Stock photos (Pexels licence), used to illustrate. See src/assets/photos/CREDITS.md.
-import careAtHome from "@/assets/photos/care-at-home.jpg"
+import heroPhoto from "@/assets/photos/hero-baby-play.jpg"
 import caregiverPortrait from "@/assets/photos/caregiver-portrait.jpg"
 import childPhoto from "@/assets/photos/child.jpg"
 import extraNeeds from "@/assets/photos/extra-needs.jpg"
@@ -80,76 +79,101 @@ export default async function Home() {
   )
 }
 
-const FINDER: { key: string; label: string; intro: string; codes: string[]; photo: StaticImageData; photoAlt: string }[] = [
+// "Find the right care" quiz: one entry per audience, with the service we suggest first.
+const AUDIENCES: QuizAudience[] = [
   {
     key: "older",
     label: "An older parent",
     intro: "Company, help at home and someone to go with them to appointments.",
-    codes: ["companionship", "appointment_accompaniment", "domestic_help"],
     photo: olderParents,
     photoAlt: "Two older women in head wraps, smiling together at home",
+    tint: "marigold",
+    serviceCode: "companionship",
+    alsoCodes: ["appointment_accompaniment", "domestic_help"],
+    specialNeeds: false,
   },
   {
     key: "child",
     label: "A child",
     intro: "Care at home for babies and children, including school runs.",
-    codes: ["childcare", "special_needs_companion"],
     photo: childPhoto,
     photoAlt: "A baby in a purple head wrap laughing while an adult plays with her on the floor",
+    tint: "lilac",
+    serviceCode: "childcare",
+    alsoCodes: ["special_needs_companion"],
+    specialNeeds: false,
   },
   {
     key: "mother",
     label: "A new mother",
     intro: "Rest, meals, baby care and help around the house after the birth.",
-    codes: ["postpartum", "childcare", "domestic_help"],
     photo: newMother,
     photoAlt: "A smiling mother in a blue head wrap holding her newborn",
+    tint: "sky",
+    serviceCode: "postpartum",
+    alsoCodes: ["childcare", "domestic_help"],
+    specialNeeds: false,
   },
   {
     key: "extra",
     label: "Someone with extra needs",
     intro: "A trained companion who follows their Special Needs Support Passport.",
-    codes: ["special_needs_companion", "companionship", "appointment_accompaniment"],
     photo: extraNeeds,
     photoAlt: "A young woman and a girl smiling at each other while they put things away at home",
+    tint: "coral",
+    serviceCode: "special_needs_companion",
+    alsoCodes: ["companionship", "appointment_accompaniment"],
+    specialNeeds: true,
   },
 ]
 
-function finderTabs(rates: PublicRates): FinderTab[] {
-  const byCode = new Map(rates.services.map((s) => [s.code, s]))
-  return FINDER.map((t) => ({
-    key: t.key,
-    label: t.label,
-    intro: t.intro,
-    photo: t.photo,
-    photoAlt: t.photoAlt,
-    services: t.codes.flatMap((code) => {
-      const s = byCode.get(code)
-      if (!s) return []
-      const hours = Math.max(s.minHours, rates.minHours)
-      const amount = s.hourlyRateKobo * hours
-      return [
-        {
-          code,
-          name: s.name,
-          hourly: formatNaira(s.hourlyRateKobo),
-          hours,
-          total: formatNaira(amount + applyBps(amount, rates.familyFeeBps.local)),
-        },
-      ]
-    }),
-  })).filter((t) => t.services.length > 0)
+function quizRates(rates: PublicRates): QuizRates {
+  return {
+    services: Object.fromEntries(
+      rates.services.map((s) => [s.code, { name: s.name, hourlyKobo: s.hourlyRateKobo, minHours: s.minHours, transportAtCost: s.transportAtCost }]),
+    ),
+    packages: Object.fromEntries(
+      rates.packages
+        .filter((p) => p.kind === "shift" || p.kind === "weekly" || p.kind === "monthly")
+        .map((p) => {
+          const kind = p.kind as "shift" | "weekly" | "monthly"
+          return [p.code, { name: p.name, kind, priceKobo: p.priceKobo, specialNeedsUplift: p.specialNeedsUplift }]
+        }),
+    ),
+    feeBps: rates.familyFeeBps,
+    specialNeedsUpliftBps: rates.specialNeedsUpliftBps,
+    careAssessmentFeeKobo: rates.careAssessmentFeeKobo,
+    minHours: rates.minHours,
+    areas: rates.areas,
+  }
 }
 
 function Hero() {
+  // The photo fills the whole first screen. A charcoal shade (from the left on large screens, from
+  // the bottom on phones) keeps the white text readable; the child stays clear on the right.
   return (
-    <section className="bg-surface">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-10 pb-14 sm:pt-14 sm:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-        <div>
-          <h1 className="text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-7xl">
-            Trusted caregivers for <HeldUnderline>your family</HeldUnderline>
+    <section className="relative isolate overflow-hidden bg-foreground text-white [&_:focus-visible]:outline-white">
+      <div className="absolute inset-x-0 top-0 -z-20 h-[62%] lg:inset-y-0 lg:left-[15%] lg:h-auto">
+        <Image
+          src={heroPhoto}
+          alt="A baby in a purple head wrap laughing while a woman plays with her on the floor"
+          priority
+          placeholder="blur"
+          fill
+          sizes="(min-width: 1024px) 85vw, 100vw"
+          className="object-cover object-[62%_35%] lg:object-[50%_45%]"
+        />
+      </div>
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-linear-to-t from-foreground from-40% via-foreground/60 via-55% to-foreground/0 to-70% lg:bg-linear-to-r lg:from-foreground lg:from-15% lg:via-foreground/60 lg:via-40% lg:to-foreground/0 lg:to-60%"
+      />
+      <div className="mx-auto flex min-h-[760px] max-w-6xl items-end px-5 pt-72 pb-12 sm:min-h-[820px] sm:pb-16 lg:min-h-[min(100svh,900px)] lg:items-center lg:pt-32 lg:pb-24">
+        <div className="max-w-lg">
+          <h1 className="text-[2.75rem] leading-[1.05] text-white sm:text-6xl lg:text-7xl">
+            Trusted caregivers for your family
           </h1>
-          <p className="mt-6 max-w-[46ch] text-xl">
+          <p className="mt-6 max-w-[46ch] text-xl text-white">
             Vetted carers for children, older parents and loved ones with extra needs, booked by the hour or the month
             in Lagos. A coordinator confirms every match.
           </p>
@@ -157,37 +181,24 @@ function Hero() {
             <Link href={BOOK_CARE_HREF} className={primaryButton}>
               Book care
             </Link>
-            <Link href={BECOME_CAREGIVER_HREF} className={secondaryButton}>
+            <Link
+              href={BECOME_CAREGIVER_HREF}
+              className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md border-2 border-white px-5 font-bold text-white transition-[background-color,transform] duration-150 hover:bg-white/15 active:translate-y-px"
+            >
               Become a caregiver
             </Link>
           </div>
-          <p className="mt-6 text-muted-foreground">Opening in Lagos on 30 December 2026.</p>
+          <p className="mt-6 text-white/85">Coming soon...</p>
         </div>
-        <Image
-          src={careAtHome}
-          alt="A young woman sitting on the floor at home, playing with a small child"
-          priority
-          placeholder="blur"
-          sizes="(min-width: 1024px) 520px, 100vw"
-          className="aspect-[4/3] w-full rounded-[20px] object-cover object-top lg:aspect-[4/5]"
-        />
       </div>
     </section>
   )
 }
 
 function Finder({ rates }: { rates: PublicRates }) {
-  const tabs = finderTabs(rates)
-  if (tabs.length === 0) return null
-  return (
-    <Section id="who-needs-care" className="bg-bg">
-      <CareFinder
-        tabs={tabs}
-        bookHref={BOOK_CARE_HREF}
-        feeNote={`Totals include the ${percent(rates.familyFeeBps.local)} payment and protection fee (${percent(rates.familyFeeBps.international)} for cards issued outside Nigeria).`}
-      />
-    </Section>
-  )
+  const audiences = AUDIENCES.filter((a) => rates.services.some((s) => s.code === a.serviceCode))
+  if (audiences.length === 0) return null
+  return <CareQuiz id="find-care" audiences={audiences} rates={quizRates(rates)} bookHref={BOOK_CARE_HREF} />
 }
 
 function HowItWorks() {

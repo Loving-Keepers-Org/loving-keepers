@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useActionForm } from "@/hooks/use-action-form"
 import { createRequest, getQuote, type Quote } from "@/app/family/actions"
 import { requestSchema, WEEKDAYS, type RequestInput } from "@/lib/validation/family"
+import { QUIZ_STORAGE_KEY, readQuizChoice } from "@/lib/quiz-choice"
 
 export type WizardRecipient = { id: string; name: string; note?: string }
 export type WizardService = { code: string; name: string; description: string; minHours: number }
@@ -99,6 +100,31 @@ export function RequestWizard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quoteKey])
 
+  // Start from what the home page quiz suggested, if this browser kept a recent answer. Used once.
+  const [fromQuiz, setFromQuiz] = useState(false)
+  useEffect(() => {
+    let choice = null
+    try {
+      choice = readQuizChoice(localStorage.getItem(QUIZ_STORAGE_KEY))
+      localStorage.removeItem(QUIZ_STORAGE_KEY)
+    } catch {
+      return
+    }
+    const svc = choice && services.find((x) => x.code === choice.serviceCode)
+    if (!choice || !svc) return
+    form.setValue("serviceCode", svc.code)
+    const p = choice.mode === "package" ? packages.find((x) => x.code === choice.packageCode && (x.serviceCode === null || x.serviceCode === svc.code)) : undefined
+    if (p) {
+      form.setValue("mode", "package")
+      choosePackage(p.code)
+    } else {
+      form.setValue("mode", "hourly")
+      form.setValue("hours", Math.max(choice.hours, svc.minHours))
+    }
+    setFromQuiz(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // A server error after "Send" moves you back to the step with that field.
   useEffect(() => {
     const bad = Object.keys(result?.fieldErrors ?? {})
@@ -168,6 +194,9 @@ export function RequestWizard({
           {["Who is the care for?", "What kind of care?", "When should it start?", "Anything the caregiver should know?", "Check your request"][step]}
         </h2>
         {result?.message && <FormMessage tone="error">{result.message}</FormMessage>}
+        {fromQuiz && step === 1 && (
+          <FormMessage tone="info">We have chosen the service from your answers on our home page. You can change it.</FormMessage>
+        )}
 
         {step === 0 && (
           <fieldset className="flex flex-col gap-1" aria-describedby={e.recipientId ? "recipientId-error" : undefined}>

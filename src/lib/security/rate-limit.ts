@@ -23,6 +23,8 @@ export const LIMITS = {
   phoneCodeUserDay: { limit: 10, windowSeconds: 24 * HOUR },
   phoneVerifyUser: { limit: 6, windowSeconds: 10 * MIN },
   twoStepUser: { limit: 5, windowSeconds: 5 * MIN },
+  // Address suggestions while typing (one request a pause in typing); keeps our Geoapify allowance safe.
+  addressIp: { limit: 150, windowSeconds: 15 * MIN },
 } satisfies Record<string, Rule>
 
 export type LimitName = keyof typeof LIMITS
