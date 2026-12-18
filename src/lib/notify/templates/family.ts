@@ -115,7 +115,7 @@ export const familyTemplates = {
       subject: `${inviter} added you to ${who}'s care circle`,
       text: email(
         p.hello,
-        `${inviter} has added you to the Family Care Circle for ${who} on Loving Keepers, a home care service in Lagos.`,
+        `${inviter} has added you to the Family Care Circle for ${who} on Loving Keepers, a home care service in Nigeria.`,
         [
           "As part of the care circle you can:",
           "- get a message when the caregiver arrives and leaves each visit",

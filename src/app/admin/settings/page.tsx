@@ -204,7 +204,7 @@ export default async function SettingsPage() {
               </Item>
             ))}
             <Item title="Add an area" sub="">
-              <AreaForm area={{ id: null, name: "", city: "Lagos", lat: null, lng: null, radiusKm: 5, active: true }} />
+              <AreaForm area={{ id: null, name: "", city: "", lat: null, lng: null, radiusKm: 5, active: true }} />
             </Item>
           </div>
         </section>

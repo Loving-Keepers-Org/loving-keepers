@@ -4,7 +4,7 @@ import "./globals.css";
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lovingkeepers.com";
 
 // Icons come from src/app (favicon.ico, icon.svg, apple-icon.png) and the social preview from
-// src/app/opengraph-image.png; Next adds the tags for them.
+// src/app/opengraph-image.tsx; Next adds the tags for them.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: "Loving Keepers: trusted caregivers for your family",
@@ -14,11 +14,11 @@ export const metadata: Metadata = {
     siteName: "Loving Keepers",
     locale: "en_NG",
     title: "Loving Keepers: trusted caregivers for your family",
-    description: "Book vetted, independent caregivers in Lagos by the hour, shift, week or month.",
+    description: "Book vetted, independent caregivers in Nigeria by the hour, shift, week or month.",
   },
   twitter: { card: "summary_large_image" },
   description:
-    "Book vetted, independent caregivers in Lagos by the hour, shift, week or month. A coordinator confirms every match.",
+    "Book vetted, independent caregivers in Nigeria by the hour, shift, week or month. A coordinator confirms every match.",
 };
 
 export const viewport: Viewport = { themeColor: "#FFFFFF" };

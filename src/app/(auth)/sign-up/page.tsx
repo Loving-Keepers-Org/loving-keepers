@@ -26,7 +26,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
           ? "Registration is free. After this you will fill in your application and upload your documents."
           : booking
             ? "Your request is saved on this device. Once you confirm your email, you come straight back to send it."
-            : "You can book care for a parent, child or relative, in Lagos or from abroad."
+            : "You can book care for a parent, child or relative, in Nigeria or from abroad."
       }
       above={
         booking ? undefined : (

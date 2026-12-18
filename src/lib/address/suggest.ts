@@ -3,9 +3,9 @@
 
 export type AddressSuggestion = {
   id: string
-  /** Street line, e.g. "12 Admiralty Way". */
+  /** Street line, e.g. "12 Aminu Kano Crescent". */
   line1: string
-  /** The rest, e.g. "Lekki Phase 1, Lagos". */
+  /** The rest, e.g. "Wuse 2, Abuja". */
   line2: string
   /** What goes in the address box when chosen. */
   text: string
@@ -17,19 +17,11 @@ export type AddressSuggestion = {
 
 export type ServiceArea = { id: string; centre_lat: number | null; centre_lng: number | null; radius_km: number | null }
 
-/** Lagos State, roughly: suggestions are kept inside it and saved positions must be. */
-export const LAGOS = { minLat: 6.35, maxLat: 6.75, minLng: 2.7, maxLng: 4.35 }
-
-export function inLagos(lat: unknown, lng: unknown): lat is number {
+/** Coarse sanity check on map pins. Geoapify filters by country, and service areas determine coverage. */
+export function withinNigeriaBounds(lat: unknown, lng: unknown) {
   return (
-    typeof lat === "number" &&
-    typeof lng === "number" &&
-    Number.isFinite(lat) &&
-    Number.isFinite(lng) &&
-    lat >= LAGOS.minLat &&
-    lat <= LAGOS.maxLat &&
-    lng >= LAGOS.minLng &&
-    lng <= LAGOS.maxLng
+    typeof lat === "number" && lat >= 4 && lat <= 14 &&
+    typeof lng === "number" && lng >= 2.6 && lng <= 14.7
   )
 }
 
@@ -62,19 +54,20 @@ type GeoapifyResult = {
   country_code?: string
 }
 
-/** Geoapify's results, cleaned: Lagos only, no duplicates, "Nigeria" dropped from the end. */
+/** Geoapify's results, cleaned: Nigeria only, no duplicates, "Nigeria" dropped from the end. */
 export function toSuggestions(results: GeoapifyResult[], areas: ServiceArea[]): AddressSuggestion[] {
   const seen = new Set<string>()
   const out: AddressSuggestion[] = []
   for (const r of results) {
-    if (!inLagos(r.lat, r.lon) || (r.country_code && r.country_code !== "ng")) continue
+    const { lat, lon: lng } = r
+    if (r.country_code !== "ng" || lat == null || lng == null || !withinNigeriaBounds(lat, lng)) continue
     const line1 = (r.address_line1 ?? r.formatted ?? "").trim()
     const line2 = (r.address_line2 ?? "").replace(/,?\s*Nigeria$/i, "").trim()
     if (!line1) continue
     const text = line2 ? `${line1}, ${line2}` : line1
     if (seen.has(text)) continue
     seen.add(text)
-    out.push({ id: r.place_id ?? text, line1, line2, text, lat: r.lat!, lng: r.lon!, areaId: areaFor(r.lat!, r.lon!, areas) })
+    out.push({ id: r.place_id ?? text, line1, line2, text, lat, lng, areaId: areaFor(lat, lng, areas) })
   }
   return out
 }

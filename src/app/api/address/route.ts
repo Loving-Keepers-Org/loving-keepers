@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { LAGOS, toSuggestions, type ServiceArea } from "@/lib/address/suggest"
+import { toSuggestions, type ServiceArea } from "@/lib/address/suggest"
 import { clientIp, overLimit } from "@/lib/security/rate-limit"
 import { createPublicClient } from "@/lib/supabase/public"
 
 // Address suggestions for the booking form. The browser asks here and we ask Geoapify, so the API
-// key stays on the server, results stay inside Lagos, and each visitor is rate limited.
+// key stays on the server, results stay inside Nigeria, and each visitor is rate limited.
 
 export const dynamic = "force-dynamic"
 
@@ -29,8 +29,7 @@ export async function GET(req: NextRequest) {
 
   const url = new URL("https://api.geoapify.com/v1/geocode/autocomplete")
   url.searchParams.set("text", q)
-  url.searchParams.set("filter", `rect:${LAGOS.minLng},${LAGOS.minLat},${LAGOS.maxLng},${LAGOS.maxLat}`)
-  url.searchParams.set("bias", "proximity:3.3792,6.5244")
+  url.searchParams.set("filter", "countrycode:ng")
   url.searchParams.set("lang", "en")
   url.searchParams.set("limit", "6")
   url.searchParams.set("format", "json")

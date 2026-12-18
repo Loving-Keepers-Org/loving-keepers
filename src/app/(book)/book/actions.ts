@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { inLagos } from "@/lib/address/suggest"
+import { withinNigeriaBounds } from "@/lib/address/suggest"
 import { getSession } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 import { kickOutbox } from "@/lib/notify/outbox"
@@ -75,7 +75,7 @@ export async function sendBooking(input: BookingDraft): Promise<SendResult> {
         emergency_contact_name: d.emergencyContactName,
         emergency_contact_phone: normalisePhone(d.emergencyContactPhone) ?? d.emergencyContactPhone,
         // From a chosen address suggestion; helps coordinators find caregivers who live near.
-        ...(inLagos(d.lat, d.lng) ? { lat: d.lat, lng: d.lng } : {}),
+        ...(withinNigeriaBounds(d.lat, d.lng) ? { lat: d.lat, lng: d.lng } : {}),
       })
       .select("id")
       .single()

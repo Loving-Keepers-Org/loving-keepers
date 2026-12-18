@@ -8,8 +8,6 @@ export type QuizChoice = {
   mode: "hourly" | "package"
   packageCode: string
   hours: number
-  /** The area they picked, by name; "" if somewhere else. */
-  areaName?: string
   /** Paying with a card from outside Nigeria, for the fee in the price shown. */
   abroad?: boolean
   savedAt: number

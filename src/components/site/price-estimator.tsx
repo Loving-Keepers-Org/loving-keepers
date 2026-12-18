@@ -188,7 +188,7 @@ export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; boo
         {rates.areas.length > 0 && (
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${uid}-area`} className="font-bold">
-              Area in Lagos
+              Check availability in your area
             </label>
             <Select id={`${uid}-area`} value={area} onChange={(e) => setArea(e.target.value)}>
               <option value="">Choose the area</option>
@@ -199,6 +199,9 @@ export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; boo
               ))}
               <option value="elsewhere">Somewhere else</option>
             </Select>
+            <div role="status" className="text-base text-muted-foreground">
+              {outsideArea && "We don’t cover this area yet. You can still use this estimate for planning."}
+            </div>
           </div>
         )}
       </form>
@@ -229,7 +232,6 @@ export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; boo
                   booking and taken off its price.
                 </li>
               )}
-              {outsideArea && <li>We are not in other areas yet. Create an account and we will tell you when we are.</li>}
             </ul>
           </>
         ) : (

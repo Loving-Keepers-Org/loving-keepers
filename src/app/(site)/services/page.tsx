@@ -9,7 +9,6 @@ import {
   PricesUnavailable,
   Section,
   feeSentence,
-  startingIn,
 } from "@/components/site/blocks"
 import { PriceEstimator } from "@/components/site/price-estimator"
 import { BOOK_CARE_HREF } from "@/components/site/links"
@@ -23,7 +22,7 @@ export const revalidate = 600
 export const metadata = pageMetadata({
   title: "Services and prices",
   description:
-    "Hourly prices and shift, weekly and monthly packages for caregivers in Lagos: elderly support, childcare, appointment accompaniment, postpartum help, special-needs companions and domestic help.",
+    "Hourly prices and shift, weekly and monthly packages for caregivers in Nigeria: elderly support, childcare, appointment accompaniment, postpartum help, special-needs companions and domestic help.",
   path: "/services",
 })
 
@@ -186,7 +185,6 @@ export default async function ServicesPage() {
                 </p>
               </div>
             </div>
-            {rates.areas.length > 0 && <p className="mt-12 max-w-[65ch] text-lg">{startingIn(rates.areas)}</p>}
           </Section>
         </>
       )}

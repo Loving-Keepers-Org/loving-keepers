@@ -60,7 +60,7 @@ export function AvailabilityEditor({ initial, next }: { initial: Slot[]; next?: 
   return (
     <div className="flex flex-col gap-6">
       <p className="text-muted-foreground">
-        Times are Lagos time. For an overnight shift, end one day at midnight and start the next day at midnight.
+        All times are in West Africa Time (WAT). For an overnight shift, end one day at midnight and start the next day at midnight.
       </p>
       <ul className="flex flex-col gap-5">
         {DAYS.map(([weekday, name]) => {

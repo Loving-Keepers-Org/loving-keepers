@@ -32,16 +32,23 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
       q: "Can I book for a relative while I live abroad?",
       a: (
         <>
-          Yes. You book and pay from anywhere, add the address in Lagos and a local emergency contact, and can add
-          relatives who see visit updates too. <Link href="/how-it-works#from-abroad">How booking from abroad works</Link>.
+          Yes. You can book and pay from anywhere. Enter their address in Nigeria and a local emergency contact.
+          You can also invite relatives to see visit updates. <Link href="/how-it-works#from-abroad">How booking from abroad works</Link>.
         </>
       ),
     },
     {
       q: "Where do you work?",
-      a: rates?.areas.length
-        ? `We are starting in parts of Lagos: ${rates.areas.join(", ")}. More areas will follow.`
-        : "We are starting in parts of Lagos. More areas will follow.",
+      a: (
+        <>
+          We offer home care in selected areas of Nigeria.{" "}
+          {rates?.areas.length ? (
+            <Link href="/services#estimate">Check your area in the price estimator</Link>
+          ) : (
+            "Contact us to check availability in your area."
+          )}
+        </>
+      ),
     },
   ]
 
