@@ -38,12 +38,15 @@ export const signUpSchema = z.object({
     .trim()
     .regex(/^[A-Z]{2}$/, { error: "Choose the country you live in" }),
   password: newPassword,
+  /** Where to go once the email is confirmed, e.g. back to a booking in progress. */
+  next: z.string().optional(),
 })
 export type SignUpInput = z.infer<typeof signUpSchema>
 
 // /welcome: what an account made with Google still needs.
 export const accountSetupSchema = z.object({
   role: z.enum(["family", "caregiver"], { error: "Choose one" }),
+  next: z.string().optional(),
   phone,
   country: signUpSchema.shape.country,
 })

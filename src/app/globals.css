@@ -60,13 +60,14 @@
 }
 
 /* Loving Keepers design tokens (PRD "Brand"). Components use these, never raw hex.
-   December 2026: backgrounds moved from mint tints to neutral cool greys, so teal stays for the
-   main action and the signature curve only. --sage is kept for the logo's inner curve.
-   Contrast (WCAG 2.2): text/bg 9.60, muted/bg 5.85, text/mist 9.09, muted/mist 5.54,
-   white/accent 4.69, white/accent-hover 6.25, white/ink 10.29. */
+   December 2026: backgrounds moved from mint tints to neutral cool greys, then text and dark
+   sections from teal-slate to a neutral charcoal, so teal is kept for the logo, the main action
+   and the signature curve only. --sage is kept for the logo's inner curve.
+   Contrast (WCAG 2.2): text/bg 14.33, muted/bg 6.08, text/mist 13.55, muted/mist 5.75,
+   white/accent 4.69, white/accent-hover 6.25, white/ink 15.36. */
 :root {
-  --text: #294451;
-  --text-muted: #4a6470;
+  --text: #1f2629;
+  --text-muted: #565f66;
   --bg: #f6f7f9;
   --surface: #ffffff;
   --mist: #eef1f5;
@@ -75,6 +76,12 @@
   --accent: #2d7f83;
   --accent-hover: #246a6e;
   --danger: #b3261e; /* errors only: 6.4:1 on white */
+  /* "Who needs care?" colour blocks, one per audience, picked from its photo. Text on them is
+     always --text (10.8:1 or more); --text-muted is not used on them. */
+  --tint-marigold: #f7d9a0;
+  --tint-lilac: #ddd3f7;
+  --tint-sky: #cde2f6;
+  --tint-coral: #f9cfc2;
 
   --font-nunito: "Nunito";
   --font-nunito-sans: "Nunito Sans";
@@ -95,7 +102,7 @@
   --accent-foreground: #ffffff;
   --destructive: var(--danger);
   --border: var(--line);
-  --field-border: #76909a; /* 3.37:1 on white: form fields need 3:1 */
+  --field-border: #7a8288; /* 3.91:1 on white: form fields need 3:1 */
   --input: var(--field-border);
   --ring: var(--accent);
   --radius: 12px;
@@ -112,6 +119,10 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-danger: var(--danger);
+  --color-tint-marigold: var(--tint-marigold);
+  --color-tint-lilac: var(--tint-lilac);
+  --color-tint-sky: var(--tint-sky);
+  --color-tint-coral: var(--tint-coral);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -147,6 +158,8 @@
   }
   html {
     font-size: 100%;
+    /* The site header stays at the top of the screen: keep linked sections clear of it. */
+    scroll-padding-top: 5rem;
   }
   body {
     @apply bg-background text-foreground font-sans;

@@ -10,6 +10,7 @@ photos, taken with written consent, when we have them.
 | care-at-home.jpg | https://www.pexels.com/photo/12788416/ |
 | older-parents.jpg | https://www.pexels.com/photo/31869127/ |
 | child.jpg | https://www.pexels.com/photo/6393141/ |
+| hero-baby-play.jpg | https://www.pexels.com/photo/6393141/ (larger copy, for the full-width hero) |
 | new-mother.jpg | https://www.pexels.com/photo/33853773/ |
 | extra-needs.jpg | https://www.pexels.com/photo/7352868/ |
 | caregiver-portrait.jpg | https://www.pexels.com/photo/33762212/ |

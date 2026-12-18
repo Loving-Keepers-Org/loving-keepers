@@ -5,7 +5,7 @@ export type CancellationRule = { min_hours_before: number; caregiver_share_bps: 
 
 export type PublicRates = {
   services: { code: string; name: string; description: string; hourlyRateKobo: number; minHours: number; needsReview: boolean; transportAtCost: boolean }[]
-  packages: { code: string; name: string; kind: string; priceKobo: number; commissionBps: number; specialNeedsUplift: boolean; needsReview: boolean }[]
+  packages: { code: string; name: string; kind: string; days: number; hours: number; serviceCode: string | null; priceKobo: number; commissionBps: number; specialNeedsUplift: boolean; needsReview: boolean }[]
   areas: string[]
   familyFeeBps: { local: number; international: number }
   commissionBps: { hourly: number; shift: number; weekly: number; monthly: number }
@@ -71,6 +71,9 @@ async function loadRates(): Promise<PublicRates | null> {
         code: r.code,
         name: r.name,
         kind: r.kind,
+        days: r.days,
+        hours: Number(r.hours),
+        serviceCode: r.service_code,
         priceKobo: Number(r.price_kobo),
         commissionBps: r.commission_bps,
         specialNeedsUplift: r.special_needs_uplift,

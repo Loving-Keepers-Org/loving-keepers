@@ -4,17 +4,20 @@ import { redirect } from "next/navigation"
 import { AuthShell } from "@/components/auth/auth-shell"
 import { AccountSetupForm } from "@/components/auth/account-setup-form"
 import { getSession, nextStepFor } from "@/lib/auth/session"
+import { safeNextPath } from "@/lib/auth/roles"
 
 export const metadata: Metadata = { title: "Finish setting up | Loving Keepers" }
 
 // Accounts made with Google arrive here once, to say whether they book care or apply to work.
-export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ as?: string }> }) {
+export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ as?: string; next?: string }> }) {
   const session = await getSession()
   if (!session) redirect("/log-in?next=/welcome")
   const step = nextStepFor(session)
   if (step !== "/welcome") redirect(step)
 
-  const as = (await searchParams).as
+  const params = await searchParams
+  const as = params.as
+  const next = safeNextPath(params.next) ?? undefined
   const role = as === "caregiver" || as === "family" ? as : undefined
   const name = session.profile.full_name.split(" ")[0]
   return (
@@ -28,7 +31,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
         </p>
       }
     >
-      <AccountSetupForm role={role} />
+      <AccountSetupForm role={role} next={next} />
     </AuthShell>
   )
 }

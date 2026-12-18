@@ -16,7 +16,7 @@ export async function ogImage({ title, line }: { title: string; line: string }) 
   ])
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#eef1f5", color: "#294451" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#eef1f5", color: "#1f2629" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <svg width="72" height="72" viewBox="0 0 64 64">
             <circle cx="32" cy="18" r="7" fill="#2D7F83" />
@@ -30,7 +30,7 @@ export async function ogImage({ title, line }: { title: string; line: string }) 
           <svg width="360" height="28" viewBox="0 0 360 28" style={{ marginTop: 14 }}>
             <path d="M6 6 C 120 30, 240 30, 354 6" fill="none" stroke="#2D7F83" strokeWidth="8" strokeLinecap="round" />
           </svg>
-          <div style={{ fontFamily: "Nunito Sans", fontSize: 32, lineHeight: 1.35, marginTop: 24, maxWidth: 960, color: "#4a6470" }}>{line}</div>
+          <div style={{ fontFamily: "Nunito Sans", fontSize: 32, lineHeight: 1.35, marginTop: 24, maxWidth: 960, color: "#565f66" }}>{line}</div>
         </div>
       </div>
     ),

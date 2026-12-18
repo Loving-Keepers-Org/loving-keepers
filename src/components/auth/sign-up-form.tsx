@@ -13,10 +13,10 @@ import { PASSWORD_MIN, signUpSchema, type SignUpInput } from "@/lib/validation/a
 import { signUp } from "@/app/(auth)/actions"
 import { COUNTRIES } from "@/lib/countries"
 
-export function SignUpForm({ role }: { role: "family" | "caregiver" }) {
+export function SignUpForm({ role, next }: { role: "family" | "caregiver"; next?: string }) {
   const form = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { role, fullName: "", email: "", phone: "", country: "NG", password: "" },
+    defaultValues: { role, fullName: "", email: "", phone: "", country: "NG", password: "", next },
   })
   const { pending, result, onSubmit } = useActionForm(form, signUp)
   const errors = form.formState.errors

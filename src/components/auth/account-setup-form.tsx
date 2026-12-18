@@ -16,10 +16,10 @@ const ROLES: [AccountSetupInput["role"], string, string][] = [
   ["caregiver", "I want to work as a caregiver", "Registration is free. Next you fill in your application and upload your documents."],
 ]
 
-export function AccountSetupForm({ role }: { role?: AccountSetupInput["role"] }) {
+export function AccountSetupForm({ role, next }: { role?: AccountSetupInput["role"]; next?: string }) {
   const form = useForm<AccountSetupInput>({
     resolver: zodResolver(accountSetupSchema),
-    defaultValues: { role, phone: "", country: "NG" },
+    defaultValues: { role, phone: "", country: "NG", next },
   })
   const { pending, result, onSubmit } = useActionForm(form, completeAccountSetup)
   const errors = form.formState.errors

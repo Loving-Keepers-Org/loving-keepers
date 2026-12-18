@@ -62,6 +62,7 @@ export async function signUp(input: SignUpInput): Promise<ActionResult> {
   const parsed = signUpSchema.safeParse(input)
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
   const { role, fullName, email, password, country, trap, captchaToken } = parsed.data
+  const next = safeNextPath(parsed.data.next) ?? "/dashboard"
   const phone = normalisePhone(parsed.data.phone)!
   const sent = { ok: true, message: `We have sent a link to ${email}. Open it on this device to confirm your email and finish signing up.` }
   if (trap) return sent // a bot filled the hidden field: answer as usual, create nothing
@@ -75,13 +76,13 @@ export async function signUp(input: SignUpInput): Promise<ActionResult> {
     password,
     options: {
       captchaToken,
-      emailRedirectTo: `${siteUrl()}/auth/callback?next=/dashboard`,
+      emailRedirectTo: `${siteUrl()}/auth/callback?next=${encodeURIComponent(next)}`,
       // Read by the database when it creates the profile. Staff roles cannot be requested.
       data: { role, full_name: fullName, phone, country },
     },
   })
   if (error) return { ok: false, message: friendly(error) }
-  if (data.session) redirect("/dashboard")
+  if (data.session) redirect(next)
   return sent
 }
 
@@ -219,7 +220,9 @@ export async function completeAccountSetup(input: AccountSetupInput): Promise<Ac
     if (error.hint === "done") redirect("/dashboard")
     return { ok: false, message: "We could not save that. Try again in a moment." }
   }
-  redirect("/dashboard")
+  // Back to what they were doing (a booking in progress), if it suits the side they chose.
+  const next = safeNextPath(parsed.data.next)
+  redirect(next && (parsed.data.role === "family" || !next.startsWith("/book")) ? next : "/dashboard")
 }
 
 export async function signOut(): Promise<void> {
