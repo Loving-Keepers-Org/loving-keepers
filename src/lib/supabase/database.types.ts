@@ -1047,6 +1047,37 @@ export type Database = {
           },
         ]
       }
+      didit_events: {
+        Row: {
+          created_at: string
+          event_id: string
+          processed_at: string | null
+          session_id: string | null
+          status: string | null
+          updated_at: string
+          webhook_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          processed_at?: string | null
+          session_id?: string | null
+          status?: string | null
+          updated_at?: string
+          webhook_type: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          processed_at?: string | null
+          session_id?: string | null
+          status?: string | null
+          updated_at?: string
+          webhook_type?: string
+        }
+        Relationships: []
+      }
       family_blocks: {
         Row: {
           caregiver_id: string
@@ -1086,6 +1117,48 @@ export type Database = {
             columns: ["family_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      id_verifications: {
+        Row: {
+          caregiver_id: string
+          created_at: string
+          id: string
+          provider: string
+          session_id: string
+          status: string
+          updated_at: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          caregiver_id: string
+          created_at?: string
+          id?: string
+          provider?: string
+          session_id: string
+          status?: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          caregiver_id?: string
+          created_at?: string
+          id?: string
+          provider?: string
+          session_id?: string
+          status?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "id_verifications_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
             referencedColumns: ["id"]
           },
         ]
@@ -1500,79 +1573,6 @@ export type Database = {
             columns: ["released_by"]
             isOneToOne: false
             referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      didit_events: {
-        Row: {
-          created_at: string
-          event_id: string
-          processed_at: string | null
-          session_id: string | null
-          status: string | null
-          updated_at: string
-          webhook_type: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          event_id: string
-          processed_at?: string | null
-          session_id?: string | null
-          status?: string | null
-          updated_at?: string
-          webhook_type: string
-        }
-        Update: {
-          created_at?: string
-          event_id?: string
-          processed_at?: string | null
-          session_id?: string | null
-          status?: string | null
-          updated_at?: string
-          webhook_type?: string
-        }
-        Relationships: []
-      }
-      id_verifications: {
-        Row: {
-          caregiver_id: string
-          created_at: string
-          id: string
-          provider: string
-          session_id: string
-          status: string
-          updated_at: string
-          url: string
-        }
-        ComputedFields: never
-        Insert: {
-          caregiver_id: string
-          created_at?: string
-          id?: string
-          provider?: string
-          session_id: string
-          status?: string
-          updated_at?: string
-          url: string
-        }
-        Update: {
-          caregiver_id?: string
-          created_at?: string
-          id?: string
-          provider?: string
-          session_id?: string
-          status?: string
-          updated_at?: string
-          url?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "id_verifications_caregiver_id_fkey"
-            columns: ["caregiver_id"]
-            isOneToOne: false
-            referencedRelation: "caregivers"
             referencedColumns: ["id"]
           },
         ]
@@ -2026,6 +2026,135 @@ export type Database = {
           },
         ]
       }
+      support_conversations: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          guest_email: string | null
+          guest_key_hash: string | null
+          guest_name: string | null
+          id: string
+          last_message_at: string
+          last_message_preview: string
+          last_sender: Database["public"]["Enums"]["support_sender"] | null
+          owner_id: string | null
+          profile_id: string | null
+          started_on: string | null
+          status: Database["public"]["Enums"]["support_status"]
+          topic: Database["public"]["Enums"]["support_topic"]
+          unread_staff: number
+          unread_visitor: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          guest_email?: string | null
+          guest_key_hash?: string | null
+          guest_name?: string | null
+          id?: string
+          last_message_at?: string
+          last_message_preview?: string
+          last_sender?: Database["public"]["Enums"]["support_sender"] | null
+          owner_id?: string | null
+          profile_id?: string | null
+          started_on?: string | null
+          status?: Database["public"]["Enums"]["support_status"]
+          topic?: Database["public"]["Enums"]["support_topic"]
+          unread_staff?: number
+          unread_visitor?: number
+          updated_at?: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          guest_email?: string | null
+          guest_key_hash?: string | null
+          guest_name?: string | null
+          id?: string
+          last_message_at?: string
+          last_message_preview?: string
+          last_sender?: Database["public"]["Enums"]["support_sender"] | null
+          owner_id?: string | null
+          profile_id?: string | null
+          started_on?: string | null
+          status?: Database["public"]["Enums"]["support_status"]
+          topic?: Database["public"]["Enums"]["support_topic"]
+          unread_staff?: number
+          unread_visitor?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_conversations_closed_by_fkey"
+            columns: ["closed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_conversations_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_conversations_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          id: string
+          sender: Database["public"]["Enums"]["support_sender"]
+          sender_profile_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          sender: Database["public"]["Enums"]["support_sender"]
+          sender_profile_id?: string | null
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          sender?: Database["public"]["Enums"]["support_sender"]
+          sender_profile_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "support_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_messages_sender_profile_id_fkey"
+            columns: ["sender_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       support_passports: {
         Row: {
           appointments: string
@@ -2303,7 +2432,10 @@ export type Database = {
           refund_id: string
         }[]
       }
-      enqueue_daily_notices: { Args: Record<PropertyKey, never>; Returns: number }
+      enqueue_daily_notices: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       enqueue_reminders: { Args: Record<PropertyKey, never>; Returns: number }
       export_person: { Args: { p_profile_id: string }; Returns: Json }
       finish_notification: {
@@ -2536,6 +2668,10 @@ export type Database = {
         }
         Returns: string
       }
+      record_didit_status: {
+        Args: { p_session_id: string; p_status: string }
+        Returns: undefined
+      }
       record_offer_answer: {
         Args: { p_accept: boolean; p_offer_id: string; p_reason?: string }
         Returns: undefined
@@ -2551,10 +2687,6 @@ export type Database = {
           p_reference: string
         }
         Returns: string
-      }
-      record_didit_status: {
-        Args: { p_session_id: string; p_status: string }
-        Returns: undefined
       }
       record_paystack_charge_failed: {
         Args: { p_raw: Json; p_reference: string }
@@ -2753,6 +2885,14 @@ export type Database = {
         | "booked"
         | "no_match"
         | "cancelled"
+      support_sender: "visitor" | "staff" | "system"
+      support_status: "open" | "closed"
+      support_topic:
+        | "booking"
+        | "existing_booking"
+        | "applying"
+        | "caregiver"
+        | "other"
       user_role: "family" | "caregiver" | "coordinator" | "admin"
     }
     CompositeTypes: {
@@ -2952,6 +3092,15 @@ export const Constants = {
         "booked",
         "no_match",
         "cancelled",
+      ],
+      support_sender: ["visitor", "staff", "system"],
+      support_status: ["open", "closed"],
+      support_topic: [
+        "booking",
+        "existing_booking",
+        "applying",
+        "caregiver",
+        "other",
       ],
       user_role: ["family", "caregiver", "coordinator", "admin"],
     },

@@ -1,4 +1,5 @@
 // Messages to coordinators and admins (email only).
+import { TOPIC_LABEL, type Topic } from "@/lib/support/shared"
 import { SITE, email, naira, when, type Payload, type Rendered } from "./format"
 
 export const staffTemplates = {
@@ -31,6 +32,16 @@ export const staffTemplates = {
       `${SITE}/admin/requests/${p.s("request_id")}`,
     ),
     sms: `Loving Keepers: new care request for ${when(p.s("start_at"))}. ${SITE}/admin/requests/${p.s("request_id")}`,
+  }),
+
+  support_message_staff: (p: Payload): Rendered => ({
+    subject: `Help chat: ${p.s("name", "A visitor")} (${TOPIC_LABEL[p.s("topic") as Topic] ?? "Other"})`,
+    text: email(
+      `${p.s("name", "A visitor")} sent a message in the help chat:`,
+      p.s("preview"),
+      `Reply in the inbox: ${SITE}/admin/inbox/${p.s("conversation_id")}`,
+    ),
+    sms: `Loving Keepers: new help chat message. ${SITE}/admin/inbox/${p.s("conversation_id")}`,
   }),
 
   payment_flag_staff: (p: Payload): Rendered => ({

@@ -1,9 +1,11 @@
 import Link from "next/link"
 import { cn } from "cn"
 import { getSession } from "@/lib/auth/session"
+import { createClient } from "@/lib/supabase/server"
 
 const LINKS = [
   { key: "overview", href: "/admin", label: "Overview" },
+  { key: "inbox", href: "/admin/inbox", label: "Inbox" },
   { key: "requests", href: "/admin/requests", label: "Requests" },
   { key: "bookings", href: "/admin/bookings", label: "Bookings" },
   { key: "issues", href: "/admin/issues", label: "Issues" },
@@ -17,6 +19,12 @@ const LINKS = [
 
 export async function AdminNav({ current }: { current: (typeof LINKS)[number]["key"] }) {
   const isAdmin = (await getSession())?.profile.role === "admin"
+  // Help chat conversations waiting for a reply, shown next to Inbox.
+  const { count: waiting } = await (await createClient())
+    .from("support_conversations")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "open")
+    .eq("last_sender", "visitor")
   return (
     <nav aria-label="Admin" className="mb-6">
       <ul className="flex flex-wrap gap-x-4">
@@ -31,6 +39,12 @@ export async function AdminNav({ current }: { current: (typeof LINKS)[number]["k
               )}
             >
               {l.label}
+              {l.key === "inbox" && !!waiting && (
+                <span className="ml-1.5 rounded-full bg-accent px-2 text-base font-bold text-white no-underline">
+                  {waiting}
+                  <span className="sr-only"> waiting</span>
+                </span>
+              )}
             </Link>
           </li>
         ))}

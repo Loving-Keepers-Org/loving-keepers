@@ -114,6 +114,8 @@ describe("every template", () => {
         "review_request",
         "service_decision",
         "strike_recorded",
+        "support_message_staff",
+        "support_reply",
         "welcome",
       ].sort(),
     )

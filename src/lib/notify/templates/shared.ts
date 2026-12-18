@@ -21,6 +21,22 @@ function reminder(p: Payload, lead: string): Rendered {
 }
 
 export const sharedTemplates = {
+  // A coordinator answered in the help chat. Guests have no account, so they go back to the chat on
+  // the device they used.
+  support_reply: (p: Payload): Rendered => ({
+    subject: "A coordinator replied to your message",
+    text: email(
+      p.hello,
+      "A Loving Keepers coordinator replied to your message:",
+      p.s("preview"),
+      p.b("guest")
+        ? `To answer, open ${SITE}/?help=messages on the phone or computer you messaged us from.`
+        : `To answer, open the help chat: ${SITE}/?help=messages`,
+      signOff,
+    ),
+    sms: `Loving Keepers: a coordinator replied to your message. ${SITE}/?help=messages`,
+  }),
+
   reminder_24h: (p: Payload) => reminder(p, "Tomorrow"),
   reminder_2h: (p: Payload) => reminder(p, "Soon"),
 
