@@ -29,7 +29,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-3">
           <Wordmark tone="white" />
           <p className="max-w-[38ch]">
-            Trusted caregivers for your family in Lagos, booked by the hour, shift, week or month. A coordinator
+            Trusted caregivers for your family in Nigeria, booked by the hour, shift, week or month. A coordinator
             confirms every match.
           </p>
           {socials.length > 0 && (
@@ -133,7 +133,7 @@ export function SiteFooter() {
         </p>
         <p>
           © {year} {COMPANY.legalName}
-          {COMPANY.cacNumber && `, ${COMPANY.cacNumber}`}. {COMPANY.registeredAddress ?? "Lagos, Nigeria"}.
+          {COMPANY.cacNumber && `, ${COMPANY.cacNumber}`}. {COMPANY.registeredAddress ?? "Nigeria"}.
         </p>
         <p>Caregivers are independent, vetted providers. We do not offer nursing or medical care.</p>
         <ul className="flex flex-wrap gap-x-5">

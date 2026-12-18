@@ -79,15 +79,14 @@ export default async function HowItWorksPage() {
 
       <Section id="from-abroad" className="bg-surface">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
-          <H2>Booking for a parent in Lagos from abroad</H2>
+          <H2>Booking care from abroad</H2>
           <div className="flex flex-col gap-5 text-lg">
             <p>
-              If you live in London, Houston or Toronto and your parent is at home in Lagos, everything works from your
-              phone.
+              Wherever you live, you can arrange care for a parent in Nigeria from your phone.
             </p>
             <CheckList
               items={[
-                "Add your relative's address in Lagos and a local emergency contact",
+                "Add your relative's home address and a local emergency contact",
                 "Record your relative's agreement to care, or your authority to arrange it for them",
                 "Add brothers, sisters or a neighbour as contacts who can see visit updates",
                 rates

@@ -288,7 +288,7 @@ export function RequestWizard({
               >
                 {(a) => <Input {...a} type="date" min={minDate} max={maxDate} {...form.register("startDate")} />}
               </Field>
-              <Field id="startTime" label="Start time" hint="Lagos time." error={e.startTime?.message}>
+              <Field id="startTime" label="Start time" hint="Local time in Nigeria (WAT)." error={e.startTime?.message}>
                 {(a) => <Input {...a} type="time" step={900} {...form.register("startTime")} />}
               </Field>
             </div>

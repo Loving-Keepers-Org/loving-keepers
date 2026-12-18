@@ -14,6 +14,6 @@ photos, taken with written consent, when we have them.
 | new-mother.jpg | https://www.pexels.com/photo/33853773/ |
 | extra-needs.jpg | https://www.pexels.com/photo/7352868/ |
 | caregiver-portrait.jpg | https://www.pexels.com/photo/33762212/ |
-| parent-in-lagos.jpg | https://www.pexels.com/photo/11106825/ |
+| older-woman.jpg | https://www.pexels.com/photo/11106825/ |
 
 Cropped and compressed for the site; the originals are on Pexels.

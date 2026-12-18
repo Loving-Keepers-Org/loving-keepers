@@ -28,7 +28,6 @@ export type QuizRates = {
   specialNeedsUpliftBps: number
   careAssessmentFeeKobo: number
   minHours: number
-  areas: string[]
 }
 
 type Often = "visit" | "day_shift" | "weekly_live_out" | "monthly_live_out"
@@ -47,10 +46,10 @@ const OFTEN: { key: Often; label: string; hint: string; icon: React.ComponentTyp
   { key: "monthly_live_out", label: "Every weekday, ongoing", hint: "Month by month, 8 hours a day", icon: CalendarRange },
 ]
 
-const STEPS = ["Who needs care?", "How often do you need care?", "Where in Lagos?", "Where are you paying from?"]
+const STEPS = ["Who needs care?", "How often do you need care?", "Where are you paying from?"]
 
 /**
- * "Find the right care": four quick questions, then a suggested service and booking with its
+ * "Find the right care": three quick questions, then a suggested service and booking with its
  * price from the live rate card (the same sums as the price estimator). "Book care" keeps the
  * answers in this browser so the request form can start from them after sign-up.
  */
@@ -68,7 +67,6 @@ export function CareQuiz({
   const [step, setStep] = useState(0)
   const [who, setWho] = useState<QuizAudience | null>(null)
   const [often, setOften] = useState<Often | null>(null)
-  const [area, setArea] = useState<string | null>(null)
   const [abroad, setAbroad] = useState<boolean | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const moved = useRef(false)
@@ -85,7 +83,6 @@ export function CareQuiz({
   function restart() {
     setWho(null)
     setOften(null)
-    setArea(null)
     setAbroad(null)
     setStep(0)
   }
@@ -96,7 +93,7 @@ export function CareQuiz({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-bold text-muted-foreground">Find the right care</p>
-            <h2 className="mt-1 text-4xl leading-[1.05] sm:text-5xl">Four quick questions</h2>
+            <h2 className="mt-1 text-4xl leading-[1.05] sm:text-5xl">Three quick questions</h2>
           </div>
           {!done && <Progress step={step} />}
         </div>
@@ -164,27 +161,13 @@ export function CareQuiz({
               {step === 2 && (
                 <Choices
                   items={[
-                    ...rates.areas.map((a) => ({ key: a, label: a, icon: MapPin })),
-                    { key: "elsewhere", label: "Somewhere else in Lagos", hint: "We are starting in a few areas", icon: MapPin },
-                  ]}
-                  selected={area}
-                  onPick={(k) => {
-                    setArea(k)
-                    setStep(3)
-                  }}
-                />
-              )}
-
-              {step === 3 && (
-                <Choices
-                  items={[
                     { key: "ng", label: "From Nigeria", hint: "A card issued in Nigeria, or bank transfer", icon: MapPin },
                     { key: "abroad", label: "From abroad", hint: "A card issued outside Nigeria", icon: Globe },
                   ]}
                   selected={abroad === null ? null : abroad ? "abroad" : "ng"}
                   onPick={(k) => {
                     setAbroad(k === "abroad")
-                    setStep(4)
+                    setStep(3)
                   }}
                 />
               )}
@@ -192,13 +175,11 @@ export function CareQuiz({
           ) : (
             who &&
             often &&
-            area &&
             abroad !== null && (
               <Result
                 headingRef={headingRef}
                 who={who}
                 often={often}
-                area={area}
                 abroad={abroad}
                 rates={rates}
                 bookHref={bookHref}
@@ -269,7 +250,6 @@ function Result({
   headingRef,
   who,
   often,
-  area,
   abroad,
   rates,
   bookHref,
@@ -279,7 +259,6 @@ function Result({
   headingRef: React.RefObject<HTMLHeadingElement | null>
   who: QuizAudience
   often: Often
-  area: string
   abroad: boolean
   rates: QuizRates
   bookHref: string
@@ -301,13 +280,10 @@ function Result({
   const per = pkg ? (pkg.kind === "monthly" ? "a month" : pkg.kind === "weekly" ? "a week" : "a shift") : "a visit"
   const plan = pkg ? pkg.name : `One visit of ${hours} hours`
 
-
-  const elsewhere = area === "elsewhere"
   const answers: { label: string; step: number }[] = [
     { label: who.label, step: 0 },
     { label: OFTEN.find((o) => o.key === often)?.label ?? "", step: 1 },
-    { label: elsewhere ? "Elsewhere in Lagos" : area, step: 2 },
-    { label: abroad ? "Paying from abroad" : "Paying from Nigeria", step: 3 },
+    { label: abroad ? "Paying from abroad" : "Paying from Nigeria", step: 2 },
   ]
 
   function keepChoice() {
@@ -316,7 +292,6 @@ function Result({
       mode: pkg ? "package" : "hourly",
       packageCode: pkg ? often : "",
       hours,
-      areaName: elsewhere ? "" : area,
       abroad,
       savedAt: Date.now(),
     }
@@ -343,7 +318,7 @@ function Result({
         <p className="mt-5 font-heading text-4xl font-extrabold tabular-nums">
           {formatNaira(total)} <span className="font-sans text-lg font-normal text-muted-foreground">{per}</span>
         </p>
-        <p className="mt-1 text-base text-muted-foreground">Estimate. You pay nothing until you choose a caregiver.</p>
+        <p className="mt-1 text-base text-muted-foreground">Check availability in your area when you book. You pay nothing until you choose a caregiver.</p>
 
         <ul className="mt-5 flex flex-wrap gap-2" aria-label="Your answers">
           {answers.map((a) => (

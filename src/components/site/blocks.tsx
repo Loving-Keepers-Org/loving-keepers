@@ -242,11 +242,3 @@ export function QuestionList({ items }: { items: QA[] }) {
     </div>
   )
 }
-
-/** Area names often contain "and" themselves, so they are listed after a colon. */
-export function startingIn(areas: string[]): string {
-  if (areas.length === 0) return ""
-  if (areas.length === 1) return `We are starting in ${areas[0]}.`
-  const count = ["two", "three", "four", "five"][areas.length - 2] ?? String(areas.length)
-  return `We are starting in ${count} parts of Lagos: ${areas.join(", ")}.`
-}

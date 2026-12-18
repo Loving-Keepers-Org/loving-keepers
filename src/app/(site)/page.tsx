@@ -12,7 +12,6 @@ import {
   Section,
   ServiceGroups,
   feeSentence,
-  startingIn,
 } from "@/components/site/blocks"
 import { CareQuiz, type QuizAudience, type QuizRates } from "@/components/site/care-quiz"
 import { BECOME_CAREGIVER_HREF, BOOK_CARE_HREF } from "@/components/site/links"
@@ -29,7 +28,7 @@ import extraNeeds from "@/assets/photos/extra-needs.jpg"
 import { COMPANY } from "@/content/company"
 import newMother from "@/assets/photos/new-mother.jpg"
 import olderParents from "@/assets/photos/older-parents.jpg"
-import parentInLagos from "@/assets/photos/parent-in-lagos.jpg"
+import olderWoman from "@/assets/photos/older-woman.jpg"
 
 // Rebuilt in the background at most every 10 minutes, so rate card changes in admin reach the site.
 export const revalidate = 600
@@ -37,12 +36,12 @@ export const revalidate = 600
 export const metadata: Metadata = {
   title: "Loving Keepers: trusted caregivers for your family",
   description:
-    "Book vetted, independent caregivers in Lagos for children, older parents and loved ones with extra needs, by the hour, shift, week or month. A coordinator confirms every match.",
+    "Book vetted, independent caregivers in Nigeria for children, older parents and loved ones with extra needs, by the hour, shift, week or month. A coordinator confirms every match.",
   alternates: { canonical: "/" },
 }
 
 /** Tells search engines who we are. Only facts: no ratings or review counts. */
-function OrganizationData({ areas }: { areas: string[] }) {
+function OrganizationData() {
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lovingkeepers.com"
   const data = {
     "@context": "https://schema.org",
@@ -51,7 +50,7 @@ function OrganizationData({ areas }: { areas: string[] }) {
     url: site,
     logo: `${site}/brand/mark-1024.png`,
     slogan: "Trusted caregivers for your family",
-    areaServed: areas.length ? areas.map((a) => ({ "@type": "Place", name: `${a}, Lagos` })) : { "@type": "City", name: "Lagos" },
+    areaServed: { "@type": "Country", name: "Nigeria" },
     ...(COMPANY.email ? { email: COMPANY.email } : {}),
     ...(COMPANY.phone ? { telephone: COMPANY.phone } : {}),
   }
@@ -62,7 +61,7 @@ export default async function Home() {
   const rates = await getPublicRates()
   return (
     <>
-      <OrganizationData areas={rates?.areas ?? []} />
+      <OrganizationData />
       <Hero />
       {rates && <Finder rates={rates} />}
       <HowItWorks />
@@ -144,7 +143,6 @@ function quizRates(rates: PublicRates): QuizRates {
     specialNeedsUpliftBps: rates.specialNeedsUpliftBps,
     careAssessmentFeeKobo: rates.careAssessmentFeeKobo,
     minHours: rates.minHours,
-    areas: rates.areas,
   }
 }
 
@@ -174,8 +172,8 @@ function Hero() {
             Trusted caregivers for your family
           </h1>
           <p className="mt-6 max-w-[46ch] text-xl text-white">
-            Vetted carers for children, older parents and loved ones with extra needs, booked by the hour or the month
-            in Lagos. A coordinator confirms every match.
+            Book vetted caregivers in Nigeria for children, older parents and loved ones with extra needs.
+            Choose care by the hour or the month. A coordinator confirms every match.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={BOOK_CARE_HREF} className={primaryButton}>
@@ -250,7 +248,7 @@ function Services({ rates }: { rates: PublicRates | null }) {
       <div className="mt-10">{rates ? <ServiceGroups rates={rates} linkToDetail /> : <PricesUnavailable />}</div>
       {rates && (
         <p className="mt-8 max-w-[65ch]">
-          {feeSentence(rates)} {startingIn(rates.areas)}
+          {feeSentence(rates)}
         </p>
       )}
       <div className="mt-6">
@@ -307,7 +305,7 @@ function FromAbroad() {
     <Section className="bg-bg">
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
         <Image
-          src={parentInLagos}
+          src={olderWoman}
           alt="An older woman in a head wrap, smiling, in black and white"
           placeholder="blur"
           sizes="(min-width: 1024px) 480px, 100vw"
@@ -317,11 +315,11 @@ function FromAbroad() {
           <span className="inline-flex size-12 items-center justify-center rounded-md bg-surface">
             <AbroadIcon className="size-7" />
           </span>
-          <H2 className="mt-5">Booking for a parent in Lagos from abroad</H2>
+          <H2 className="mt-5">Book care for a parent from abroad</H2>
           <div className="mt-5 flex flex-col gap-4 text-lg">
             <p>
-              You can book and pay from anywhere. Add the address in Lagos and a local emergency contact, and add
-              brothers, sisters or a neighbour as contacts who can see visit updates too.
+              You can book and pay from anywhere. Enter your parent’s address in Nigeria and a local emergency contact.
+              You can also invite siblings or a neighbour to see visit updates.
             </p>
             <p>A coordinator rings each caregiver before you see their profile, and you choose who comes.</p>
             <div>

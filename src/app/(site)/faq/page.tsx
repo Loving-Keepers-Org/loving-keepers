@@ -8,7 +8,7 @@ export const revalidate = 600
 export const metadata = pageMetadata({
   title: "Questions",
   description:
-    "Answers about booking caregivers in Lagos: prices and fees, cancelling, payments, safety checks, privacy, booking from abroad and working as a caregiver.",
+    "Answers about booking caregivers in Nigeria: prices and fees, cancelling, payments, safety checks, privacy, booking from abroad and working as a caregiver.",
   path: "/faq",
 })
 

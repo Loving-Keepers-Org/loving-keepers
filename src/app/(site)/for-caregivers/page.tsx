@@ -10,9 +10,9 @@ import { pageMetadata } from "@/lib/site/metadata"
 export const revalidate = 600
 
 export const metadata = pageMetadata({
-  title: "Work as a caregiver in Lagos",
+  title: "Work as a caregiver in Nigeria",
   description:
-    "Find care work with families in Lagos. Choose your services, areas and hours, see the pay before you accept, and get paid to your bank account after each visit.",
+    "Find care work with families in Nigeria. Choose your services, areas and hours, see the pay before you accept, and get paid to your bank account after each visit.",
   path: "/for-caregivers",
 })
 

@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/site/metadata"
 export const metadata = pageMetadata({
   title: "About us",
   description:
-    "Loving Keepers connects families in Nigeria and abroad with vetted, independent caregivers in Lagos, with a coordinator confirming every match.",
+    "Families at home and abroad can book vetted, independent caregivers in Nigeria. A coordinator confirms every match.",
   path: "/about",
 })
 
@@ -15,8 +15,8 @@ export default function AboutPage() {
     <>
       <PageIntro title="Care you can see, from people you can trust">
         <p>
-          Loving Keepers connects families with vetted, independent caregivers in Lagos, for children, older parents and
-          loved ones with extra needs.
+          We help families find vetted, independent caregivers in Nigeria for children, older parents and loved ones
+          with extra needs.
         </p>
       </PageIntro>
 
@@ -26,7 +26,7 @@ export default function AboutPage() {
           <div className="flex flex-col gap-4 text-lg">
             <p>
               Finding someone to care for a parent or a child usually means asking around and hoping for the best. It is
-              harder still when you live in another country and your mum is at home in Lagos.
+              harder still when you live in another country and your mum is at home in Nigeria.
             </p>
             <p>
               We want a worried daughter in London to be able to see who will care for her mum, what it costs and how to
@@ -64,11 +64,10 @@ export default function AboutPage() {
           <H2>Where we are</H2>
           <div className="flex flex-col gap-4 text-lg">
             <p>
-              We open in Lagos on 30 December 2026, starting with a few neighbourhoods so we can get every booking right
-              before we grow.
+              We open in selected areas of Nigeria on 30 December 2026.
             </p>
             <p className="text-muted-foreground">
-              Families can book from anywhere in the world for someone in the areas we serve.
+              You can arrange care from anywhere in the world. Check availability in your area when you book.
             </p>
           </div>
         </div>

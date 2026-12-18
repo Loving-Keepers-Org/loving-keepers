@@ -105,7 +105,7 @@ export function HeaderBar({ services }: { services: ServiceGroupMenu[] }) {
         <Link
           href="/"
           className={cn(
-            "inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap font-heading text-lg font-extrabold sm:text-xl",
+            "inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap font-heading text-lg font-extrabold max-[390px]:gap-1 max-[390px]:text-base sm:text-xl",
             clear ? "text-white" : "text-accent",
           )}
         >

@@ -5,5 +5,5 @@ export const size = OG_SIZE
 export const contentType = OG_CONTENT_TYPE
 
 export default function Image() {
-  return ogImage({ title: "Care you can see, from people you can trust", line: "Vetted, independent caregivers in Lagos, with a coordinator confirming every match." })
+  return ogImage({ title: "Care you can see, from people you can trust", line: "Vetted, independent caregivers in Nigeria, with a coordinator confirming every match." })
 }

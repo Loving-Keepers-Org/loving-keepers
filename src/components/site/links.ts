@@ -33,7 +33,7 @@ export const SERVICES_SIDE: MenuLink[] = [
 
 export const HOW_IT_WORKS_MENU: MenuLink[] = [
   { href: "/how-it-works", label: "How booking works", description: "From your request to the first visit", icon: "steps" },
-  { href: "/how-it-works#from-abroad", label: "Booking from abroad", description: "Arrange care for a parent in Lagos", icon: "abroad" },
+  { href: "/how-it-works#from-abroad", label: "Booking from abroad", description: "Arrange care for a parent in Nigeria", icon: "abroad" },
   { href: "/how-it-works#care-circle", label: "Family care circle", description: "Let relatives follow each visit", icon: "circle" },
   { href: "/faq", label: "Questions", description: "Payments, cancelling, what if plans change", icon: "questions" },
   { href: "/about", label: "About us", description: "Who we are and how we work", icon: "about" },

@@ -10,7 +10,7 @@ import { accountSetupSchema, type AccountSetupInput } from "@/lib/validation/aut
 import { completeAccountSetup } from "@/app/(auth)/actions"
 
 const ROLES: [AccountSetupInput["role"], string, string][] = [
-  ["family", "I want to book care", "For a parent, child or relative, in Lagos or from abroad."],
+  ["family", "I want to book care", "For a parent, child or relative, in Nigeria or from abroad."],
   ["caregiver", "I want to work as a caregiver", "Registration is free. Next you fill in your application and upload your documents."],
 ]
 

@@ -127,7 +127,6 @@ export function BookingFlow({
   const [step, setStep] = useState(0)
   const [picking, setPicking] = useState(true)
   const [noteOpen, setNoteOpen] = useState(false)
-  const [areaNote, setAreaNote] = useState<string | null>(null)
   const [picked, setPicked] = useState<string | null>(null)
   const [consentOpen, setConsentOpen] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -170,7 +169,6 @@ export function BookingFlow({
           weekdays: pkg && pkg.kind !== "shift" ? usualDays(pkg.days) : [],
           abroad: quiz.abroad === true,
           hours: Math.max(quiz.hours, svc.minHours),
-          areaId: rates.areas.find((a) => a.name === quiz.areaName)?.id ?? "",
         })
         setPicking(false) // the care is chosen: only the date is left on this step
       }
@@ -523,7 +521,7 @@ export function BookingFlow({
                         <TimePills
                           id="startTime"
                           label="Start time"
-                          hint="Lagos time."
+                          hint="Local time in Nigeria (WAT)."
                           value={draft.startTime}
                           onChange={(v) => set("startTime", v)}
                           error={errors.startTime}
@@ -710,14 +708,12 @@ export function BookingFlow({
                               // Typed over a chosen suggestion: keep its map position only while its street is still there.
                               if (picked && !text.includes(picked)) {
                                 setPicked(null)
-                                setAreaNote(null)
-                                setDraft((d) => ({ ...d, lat: null, lng: null }))
+                                setDraft((d) => ({ ...d, lat: null, lng: null, areaId: "" }))
                               }
                             }}
                             onPick={(sug) => {
                               setPicked(sug.line1)
-                              setDraft((d) => ({ ...d, address: sug.text, lat: sug.lat, lng: sug.lng, areaId: sug.areaId ?? d.areaId }))
-                              setAreaNote(sug.areaId ? (rates.areas.find((x) => x.id === sug.areaId)?.name ?? null) : null)
+                              setDraft((d) => ({ ...d, address: sug.text, lat: sug.lat, lng: sug.lng, areaId: sug.areaId ?? "" }))
                               setErrors((e) => {
                                 const rest = { ...e }
                                 delete rest.address
@@ -729,7 +725,14 @@ export function BookingFlow({
                         )}
                       </Field>
                       <div className="grid gap-5 sm:grid-cols-2">
-                        <Field id="areaId" label="Area" hint={areaNote ? "Set from the address. Change it if it is wrong." : undefined} error={errors.areaId}>
+                        <Field
+                          id="areaId"
+                          label="Service area"
+                          hint={picked && !draft.areaId
+                            ? "We couldn’t match this address. Check the list of areas we currently serve."
+                            : "Choose the area that covers the home address."}
+                          error={errors.areaId}
+                        >
                           {(a) => (
                             <Dropdown
                               {...a}

@@ -9,7 +9,7 @@ import type { AddressSuggestion } from "@/lib/address/suggest"
 type FieldAria = { id: string; "aria-describedby"?: string; "aria-invalid"?: boolean }
 
 /**
- * An address box that suggests Lagos addresses as you type (through /api/address). Suggestions
+ * An address box that suggests addresses in Nigeria as you type (through /api/address). Suggestions
  * only help: any text can be typed and kept. Choosing one fills the box and reports the place, so
  * the form can set the area and keep its position on the map.
  */
@@ -69,7 +69,7 @@ export function AddressField({
     status === "loading" && items.length === 0
       ? "Looking up addresses…"
       : status === "empty"
-        ? "No match in Lagos. Type the full address and carry on."
+        ? "No match found. Type the full address and carry on."
         : status === "error"
           ? "Suggestions are not available just now. Type the full address."
           : null
@@ -103,7 +103,7 @@ export function AddressField({
         <Autocomplete.Input
           {...aria}
           autoComplete="street-address"
-          placeholder="Start typing the street or estate"
+          placeholder="Enter the street or estate and city"
           className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground"
         />
       </div>
