@@ -17,8 +17,9 @@ export function PhoneField({
   value,
   onChange,
   defaultCountry = "NG",
+  readOnly,
   ...aria
-}: FieldAria & { value: string; onChange: (value: string) => void; defaultCountry?: string }) {
+}: FieldAria & { value: string; onChange: (value: string) => void; defaultCountry?: string; readOnly?: boolean }) {
   const [country, setCountry] = React.useState<DialCountry>(() => splitPhone(value, defaultCountry).country)
   const [national, setNational] = React.useState(() => splitPhone(value, defaultCountry).national)
 
@@ -56,14 +57,14 @@ export function PhoneField({
   return (
     <div
       className={cn(
-        "flex min-h-12 w-full items-stretch rounded-xl border border-input bg-surface transition-colors hover:border-foreground focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-ring",
+        "flex min-h-12 w-full items-stretch rounded-xl border border-input bg-surface transition-colors has-read-only:bg-mist hover:border-foreground focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-ring",
         aria["aria-invalid"] && "border-destructive",
       )}
     >
-      <Select.Root items={items} value={country.iso} onValueChange={(v) => pickCountry(v as string | null)} modal={false}>
+      <Select.Root items={items} value={country.iso} onValueChange={(v) => pickCountry(v as string | null)} modal={false} disabled={readOnly}>
         <Select.Trigger
           aria-label={`Country code: ${country.name} +${country.dial}`}
-          className="flex shrink-0 items-center gap-1.5 rounded-l-xl border-r border-line pr-2.5 pl-3.5 text-base font-bold outline-none hover:bg-mist data-popup-open:bg-mist"
+          className="flex shrink-0 items-center gap-1.5 rounded-l-xl border-r border-line pr-2.5 pl-3.5 text-base font-bold outline-none hover:bg-mist disabled:hover:bg-transparent data-popup-open:bg-mist"
         >
           <span aria-hidden className="text-xl leading-none">
             {flag(country.iso)}
@@ -91,6 +92,7 @@ export function PhoneField({
         autoComplete="tel-national"
         placeholder={country.example ?? "Phone number"}
         value={national}
+        readOnly={readOnly}
         onChange={(e) => typeNumber(e.target.value)}
         className="min-w-0 flex-1 rounded-r-xl bg-transparent px-3.5 text-base tabular-nums outline-none placeholder:text-muted-foreground"
       />

@@ -5,13 +5,13 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Select } from "@/components/ui/select"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Field, FormMessage } from "@/components/ui/field"
 import { useActionForm } from "@/hooks/use-action-form"
+import { CountryAndPhone } from "@/components/auth/country-and-phone"
 import { BotCheck } from "@/components/auth/bot-check"
 import { PASSWORD_MIN, signUpSchema, type SignUpInput } from "@/lib/validation/auth"
 import { signUp } from "@/app/(auth)/actions"
-import { COUNTRIES } from "@/lib/countries"
 
 export function SignUpForm({ role, next }: { role: "family" | "caregiver"; next?: string }) {
   const form = useForm<SignUpInput>({
@@ -34,27 +34,15 @@ export function SignUpForm({ role, next }: { role: "family" | "caregiver"; next?
       <Field id="email" label="Email" error={errors.email?.message}>
         {(a) => <Input {...a} type="email" autoComplete="email" inputMode="email" {...form.register("email")} />}
       </Field>
-      <Field
-        id="phone"
-        label="Mobile number"
-        hint="Coordinators use it to reach you about bookings. Outside Nigeria, start with + and your country code."
-        error={errors.phone?.message}
-      >
-        {(a) => <Input {...a} type="tel" autoComplete="tel" inputMode="tel" {...form.register("phone")} />}
-      </Field>
-      <Field id="country" label="Country you live in" error={errors.country?.message}>
-        {(a) => (
-          <Select {...a} autoComplete="country" {...form.register("country")}>
-            {COUNTRIES.map(([code, name]) => (
-              <option key={code} value={code}>
-                {name}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
+      <CountryAndPhone
+        country={form.watch("country")}
+        phone={form.watch("phone")}
+        onCountry={(v) => form.setValue("country", v, { shouldValidate: form.formState.isSubmitted })}
+        onPhone={(v) => form.setValue("phone", v, { shouldValidate: form.formState.isSubmitted })}
+        errors={{ country: errors.country?.message, phone: errors.phone?.message }}
+      />
       <Field id="password" label="Password" hint={`At least ${PASSWORD_MIN} characters.`} error={errors.password?.message}>
-        {(a) => <Input {...a} type="password" autoComplete="new-password" {...form.register("password")} />}
+        {(a) => <PasswordInput {...a} autoComplete="new-password" {...form.register("password")} />}
       </Field>
 
       <p className="text-base text-muted-foreground">

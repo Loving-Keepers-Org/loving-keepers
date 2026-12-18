@@ -25,11 +25,15 @@ export default async function LogInPage({ searchParams }: { searchParams: Promis
   const notice = reason ? REASONS[reason] : undefined
   return (
     <AuthShell
-      title="Log in"
+      title="Welcome back"
+      intro="Log in to see your requests, bookings and messages."
       footer={
-        <Link href="/sign-up" className="inline-flex min-h-11 items-center underline underline-offset-4">
-          Create an account
-        </Link>
+        <p>
+          New to Loving Keepers?{" "}
+          <Link href={next ? `/sign-up?next=${encodeURIComponent(next)}` : "/sign-up"} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+            Create an account
+          </Link>
+        </p>
       }
     >
       <div className="flex flex-col gap-5">

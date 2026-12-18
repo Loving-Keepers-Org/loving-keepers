@@ -10,7 +10,7 @@ const phone = z
   .trim()
   .min(1, { error: "Enter your mobile number" })
   .refine((v) => normalisePhone(v) !== null, {
-    error: "Enter a Nigerian mobile number, or start with + and your country code",
+    error: "Check the mobile number and its country code",
   })
 
 export const PASSWORD_MIN = 10
