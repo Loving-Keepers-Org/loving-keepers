@@ -1,6 +1,7 @@
 import Script from "next/script"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
+import { SupportChat } from "@/components/support/support-chat"
 import { analyticsDomain } from "@/lib/site/analytics"
 
 // The header's Services menu shows live hourly rates: rebuild at most every 10 minutes, like the pages.
@@ -22,6 +23,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />
+      <SupportChat area="site" />
     </>
   )
 }

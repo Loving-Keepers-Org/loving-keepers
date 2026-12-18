@@ -15,7 +15,7 @@ export default async function AdminHome() {
   const access = await requireArea("admin")
   if (!access.allowed) return null
   const supabase = await createClient()
-  const [counts, toMatch, toReview, waiting_family, unpaid, upcoming, flags, alerts, declined] = await Promise.all([
+  const [counts, toMatch, toReview, waiting_family, unpaid, upcoming, flags, alerts, declined, chats] = await Promise.all([
     stageCounts(),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "requested"),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "requested").eq("needs_review", true).is("reviewed_at", null),
@@ -31,6 +31,7 @@ export default async function AdminHome() {
       .order("created_at", { ascending: false })
       .limit(20),
     supabase.from("offers").select("id", { count: "exact", head: true }).eq("status", "declined").gte("responded_at", new Date(Date.now() - 7 * 86400_000).toISOString()),
+    supabase.from("support_conversations").select("id", { count: "exact", head: true }).eq("status", "open").eq("last_sender", "visitor"),
   ])
   const waiting = counts.applied + counts.checks + counts.interview
 
@@ -68,6 +69,19 @@ export default async function AdminHome() {
           </p>
         </section>
       )}
+      <section className={`mt-8 rounded-xl bg-card p-6 ${chats.count ? "ring-2 ring-accent" : ""}`}>
+        <h2 className="text-xl">Help chat</h2>
+        <p className="mt-2">
+          {chats.count
+            ? `${chats.count} ${chats.count === 1 ? "person is" : "people are"} waiting for a reply.`
+            : "Nobody is waiting for a reply."}
+        </p>
+        <p className="mt-4">
+          <Link href="/admin/inbox" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            Open the inbox
+          </Link>
+        </p>
+      </section>
       <section className="mt-8 rounded-xl bg-card p-6">
         <h2 className="text-xl">Care requests</h2>
         <p className="mt-2">

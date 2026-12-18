@@ -25,6 +25,10 @@ export const LIMITS = {
   twoStepUser: { limit: 5, windowSeconds: 5 * MIN },
   // Address suggestions while typing (one request a pause in typing); keeps our Geoapify allowance safe.
   addressIp: { limit: 150, windowSeconds: 15 * MIN },
+  // Support chat messages: plenty for a real conversation, not enough to flood the inbox.
+  supportIp: { limit: 40, windowSeconds: 15 * MIN },
+  supportVisitor: { limit: 20, windowSeconds: 10 * MIN },
+  supportStartIp: { limit: 6, windowSeconds: HOUR },
 } satisfies Record<string, Rule>
 
 export type LimitName = keyof typeof LIMITS
