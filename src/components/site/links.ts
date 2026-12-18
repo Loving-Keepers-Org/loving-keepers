@@ -18,7 +18,7 @@ export const LEGAL = [
 ] as const
 
 export const BOOK_CARE_HREF = "/book"
-export const BECOME_CAREGIVER_HREF = "/sign-up?as=caregiver"
+export const BECOME_CAREGIVER_HREF = "/join"
 
 // The header's dropdowns. Icons are named here and drawn by the header (client) component.
 export type MenuIcon = "older" | "child" | "home" | "steps" | "abroad" | "circle" | "questions" | "about" | "why" | "pay" | "apply" | "login" | "prices" | "estimate" | "packages"
@@ -42,6 +42,6 @@ export const HOW_IT_WORKS_MENU: MenuLink[] = [
 export const CAREGIVER_MENU: MenuLink[] = [
   { href: "/for-caregivers", label: "Work with us", description: "Choose your services, areas and hours", icon: "why" },
   { href: "/for-caregivers#pay", label: "Pay and requirements", description: "What you keep and what you need", icon: "pay" },
-  { href: BECOME_CAREGIVER_HREF, label: "Apply to be a caregiver", description: "Free to register, saves as you go", icon: "apply" },
+  { href: BECOME_CAREGIVER_HREF, label: "Join the caregiver waitlist", description: "Free, takes two minutes", icon: "apply" },
   { href: "/log-in?next=/caregiver", label: "Caregiver log in", description: "Your offers, visits and pay", icon: "login" },
 ]

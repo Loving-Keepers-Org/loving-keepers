@@ -12,6 +12,7 @@ const LINKS = [
   { key: "payouts", href: "/admin/payouts", label: "Payouts" },
   { key: "money", href: "/admin/money", label: "Money" },
   { key: "caregivers", href: "/admin/caregivers", label: "Caregivers" },
+  { key: "waitlist", href: "/admin/waitlist", label: "Waitlist" },
   { key: "settings", href: "/admin/settings", label: "Settings", adminOnly: true },
   { key: "people", href: "/admin/people", label: "People", adminOnly: true },
   { key: "audit", href: "/admin/audit", label: "Audit log", adminOnly: true },

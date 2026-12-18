@@ -68,7 +68,7 @@ export function SiteFooter() {
           </li>
           <li>
             <Link href={BECOME_CAREGIVER_HREF} className={footLink}>
-              Apply to be a caregiver
+              Join the caregiver waitlist
             </Link>
           </li>
           <li>

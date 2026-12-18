@@ -3,6 +3,20 @@
 import { DOC_NAME, SITE, email, naira, onDay, signOff, when, type Payload, type Rendered } from "./format"
 
 export const caregiverTemplates = {
+  // Joined the waitlist on /join (no account yet).
+  waitlist_joined: (p: Payload): Rendered => ({
+    subject: "You're on the Loving Keepers caregiver waitlist",
+    text: email(
+      p.hello,
+      "Thank you for joining the Loving Keepers caregiver waitlist.",
+      `We're opening in a few areas first. When we start taking applications${p.s("state") ? ` in ${p.s("state")}` : " near you"}, a coordinator will contact you with the next steps: an online application, ID and reference checks, and a short interview.`,
+      "Applying and the checks are free. We will never ask you to pay to join.",
+      `While you wait, you can read how working with us works: ${SITE}/for-caregivers`,
+      signOff,
+    ),
+    sms: "Loving Keepers: you're on our caregiver waitlist. We'll contact you when applications open near you. We never charge to join.",
+  }),
+
   application_received: (p: Payload): Rendered => ({
     subject: "We have your application",
     text: email(

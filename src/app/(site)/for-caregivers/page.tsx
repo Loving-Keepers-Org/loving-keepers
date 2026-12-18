@@ -46,7 +46,7 @@ export default async function ForCaregiversPage() {
               ]}
             />
             <Link href={BECOME_CAREGIVER_HREF} className={`${primaryButton} mt-6`}>
-              Apply to be a caregiver
+              Join the waitlist
             </Link>
           </div>
         }
@@ -172,10 +172,10 @@ export default async function ForCaregiversPage() {
       </Section>
 
       <CallToAction
-        title="Ready to apply?"
-        body="Create your account and start your application. You can stop and finish it later."
+        title="Be one of our first caregivers"
+        body="Join the waitlist and we'll invite you to apply when we open in your area. It takes two minutes."
         href={BECOME_CAREGIVER_HREF}
-        label="Apply to be a caregiver"
+        label="Join the waitlist"
       />
     </>
   )

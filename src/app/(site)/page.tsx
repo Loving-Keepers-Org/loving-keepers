@@ -357,7 +357,7 @@ function ForCaregivers({ rates }: { rates: PublicRates | null }) {
           )}
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href={BECOME_CAREGIVER_HREF} className={secondaryButton}>
-              Apply to be a caregiver
+              Join the caregiver waitlist
             </Link>
             <MoreLink href="/for-caregivers">Pay, requirements and how it works</MoreLink>
           </div>

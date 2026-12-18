@@ -116,6 +116,7 @@ describe("every template", () => {
         "strike_recorded",
         "support_message_staff",
         "support_reply",
+        "waitlist_joined",
         "welcome",
       ].sort(),
     )

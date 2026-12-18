@@ -908,6 +908,78 @@ export type Database = {
           },
         ]
       }
+      caregiver_waitlist: {
+        Row: {
+          area: string
+          availability: string[]
+          consented_at: string
+          created_at: string
+          email: string | null
+          experience: string
+          full_name: string
+          id: string
+          note: string | null
+          phone: string
+          services: string[]
+          source: string | null
+          staff_note: string | null
+          state: string
+          status: Database["public"]["Enums"]["waitlist_status"]
+          updated_at: string
+          updated_by: string | null
+          whatsapp: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          area: string
+          availability?: string[]
+          consented_at?: string
+          created_at?: string
+          email?: string | null
+          experience: string
+          full_name: string
+          id?: string
+          note?: string | null
+          phone: string
+          services?: string[]
+          source?: string | null
+          staff_note?: string | null
+          state: string
+          status?: Database["public"]["Enums"]["waitlist_status"]
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp?: boolean
+        }
+        Update: {
+          area?: string
+          availability?: string[]
+          consented_at?: string
+          created_at?: string
+          email?: string | null
+          experience?: string
+          full_name?: string
+          id?: string
+          note?: string | null
+          phone?: string
+          services?: string[]
+          source?: string | null
+          staff_note?: string | null
+          state?: string
+          status?: Database["public"]["Enums"]["waitlist_status"]
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregiver_waitlist_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       caregivers: {
         Row: {
           account_last4: string | null
@@ -2894,6 +2966,7 @@ export type Database = {
         | "caregiver"
         | "other"
       user_role: "family" | "caregiver" | "coordinator" | "admin"
+      waitlist_status: "new" | "contacted" | "invited" | "not_suitable"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3103,6 +3176,7 @@ export const Constants = {
         "other",
       ],
       user_role: ["family", "caregiver", "coordinator", "admin"],
+      waitlist_status: ["new", "contacted", "invited", "not_suitable"],
     },
   },
 } as const
