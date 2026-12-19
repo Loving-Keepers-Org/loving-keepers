@@ -16,10 +16,10 @@ import {
 import { CareQuiz, type QuizAudience, type QuizRates } from "@/components/site/care-quiz"
 import { BECOME_CAREGIVER_HREF, BOOK_CARE_HREF } from "@/components/site/links"
 import { primaryButton, secondaryButton } from "@/components/site/site-header"
-import { EXAMPLE_SERVICE } from "@/content/services"
 import { faqGroups } from "@/content/faq"
 import { applyBps, formatNaira } from "@/lib/money"
-import { getPublicRates, percent, type PublicRates } from "@/lib/public/rates"
+import { getPublicRates, lowestByKind, percent, type PublicRates } from "@/lib/public/rates"
+import { PACKAGE_KINDS, PACKAGE_KIND_LABEL, PACKAGE_PER } from "@/lib/packages"
 // Stock photos (Pexels licence), used to illustrate. See src/assets/photos/CREDITS.md.
 import heroPhoto from "@/assets/photos/hero-baby-play.jpg"
 import caregiverPortrait from "@/assets/photos/caregiver-portrait.jpg"
@@ -36,7 +36,7 @@ export const revalidate = 600
 export const metadata: Metadata = {
   title: "Loving Keepers: trusted caregivers for your family",
   description:
-    "Book vetted, independent caregivers in Nigeria for children, older parents and loved ones with extra needs, by the hour, shift, week or month. A coordinator confirms every match.",
+    "Book vetted, independent caregivers in Nigeria for children, older parents and loved ones with extra needs, by the day, week or month. A coordinator confirms every match.",
   alternates: { canonical: "/" },
 }
 
@@ -173,7 +173,7 @@ function Hero() {
           </h1>
           <p className="mt-6 max-w-[46ch] text-xl text-white">
             Book vetted caregivers in Nigeria for children, older parents and loved ones with extra needs.
-            Choose care by the hour or the month. A coordinator confirms every match.
+            Choose care by the day, week or month. A coordinator confirms every match.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={BOOK_CARE_HREF} className={primaryButton}>
@@ -241,20 +241,43 @@ function HowItWorks() {
 function Services({ rates }: { rates: PublicRates | null }) {
   return (
     <Section id="services" className="bg-bg">
-      <H2>Care by the hour</H2>
+      <H2>Care for every stage of family life</H2>
       <p className="mt-3 max-w-[60ch] text-muted-foreground">
         Our caregivers give everyday care and company. They are not nurses, and we don&apos;t offer nursing care.
       </p>
       <div className="mt-10">{rates ? <ServiceGroups rates={rates} linkToDetail /> : <PricesUnavailable />}</div>
+      {rates && <PlanPrices rates={rates} />}
       {rates && (
         <p className="mt-8 max-w-[65ch]">
           {feeSentence(rates)}
         </p>
       )}
       <div className="mt-6">
-        <MoreLink href="/services">Packages, fees and the price estimator</MoreLink>
+        <MoreLink href="/services">Prices, fees and the price estimator</MoreLink>
       </div>
     </Section>
+  )
+}
+
+/** "Daily from ₦18,000", "Weekly from ₦55,000", "Monthly from ₦200,000", for any service. */
+function PlanPrices({ rates }: { rates: PublicRates }) {
+  const low = lowestByKind(rates)
+  const plans = PACKAGE_KINDS.flatMap((k) => (low[k] ? [{ kind: k, pkg: low[k] }] : []))
+  if (!plans.length) return null
+  return (
+    <ul className="mt-8 grid gap-4 sm:grid-cols-3">
+      {plans.map(({ kind, pkg }) => (
+        <li key={kind} className="rounded-xl bg-surface p-5 ring-1 ring-line">
+          <p className="font-bold">{PACKAGE_KIND_LABEL[kind]}</p>
+          <p className="mt-1 font-heading text-2xl font-extrabold tabular-nums">
+            <span className="font-sans text-base font-normal text-muted-foreground">from </span>
+            {formatNaira(pkg.priceKobo)}
+            <span className="font-sans text-base font-normal text-muted-foreground"> {PACKAGE_PER[kind]}</span>
+          </p>
+          <p className="mt-1 text-base text-muted-foreground">{pkg.name}</p>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -334,9 +357,8 @@ function FromAbroad() {
 
 
 function ForCaregivers({ rates }: { rates: PublicRates | null }) {
-  const example = rates?.services.find((s) => s.code === EXAMPLE_SERVICE) ?? rates?.services[0]
-  const hours = example && rates ? Math.max(example.minHours, rates.minHours) : 0
-  const amount = example ? example.hourlyRateKobo * hours : 0
+  // Pay example: a full day of care, the most common first booking.
+  const example = rates ? lowestByKind(rates).shift : undefined
 
   return (
     <Section id="for-caregivers" className="bg-surface">
@@ -349,10 +371,10 @@ function ForCaregivers({ rates }: { rates: PublicRates | null }) {
           </p>
           {rates && example && (
             <p className="mt-4 max-w-[52ch] text-lg">
-              You keep {percent(10000 - rates.commissionBps.hourly)} of the service price on hourly, shift and weekly
-              bookings, and {percent(10000 - rates.commissionBps.monthly)} on monthly ones. For {hours} hours of{" "}
-              {example.name.toLowerCase().split(" /")[0]} at {formatNaira(example.hourlyRateKobo)} an hour, you are paid{" "}
-              <strong>{formatNaira(amount - applyBps(amount, rates.commissionBps.hourly))}</strong>.
+              You keep most of the price of every booking: {percent(10000 - rates.commissionBps.shift)} on daily and weekly
+              care, and {percent(10000 - rates.commissionBps.monthly)} on monthly care. For a{" "}
+              {example.name.toLowerCase().replace(/\s*\(.*\)$/, "")} at {formatNaira(example.priceKobo)}, you are paid{" "}
+              <strong>{formatNaira(example.priceKobo - applyBps(example.priceKobo, example.commissionBps))}</strong>.
             </p>
           )}
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">

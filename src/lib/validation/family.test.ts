@@ -72,11 +72,13 @@ describe("care circle", () => {
 })
 
 describe("request", () => {
-  it("accepts an hourly request", () => {
-    expect(requestSchema.safeParse(request).success).toBe(true)
+  it("no longer accepts an hourly request", () => {
+    expect(requestSchema.safeParse(request).success).toBe(false)
   })
-  it("needs a package when booking a package", () => {
+  it("needs a daily, weekly or monthly package", () => {
     expect(requestSchema.safeParse({ ...request, mode: "package" }).success).toBe(false)
+    const daily = { ...request, mode: "package" as const, packageCode: "day_shift", packageKind: "shift" as const, packageDays: 1 }
+    expect(requestSchema.safeParse(daily).success).toBe(true)
   })
   it("needs the package's number of weekdays", () => {
     const weekly = { ...request, mode: "package" as const, packageCode: "weekly_5x8", packageKind: "weekly" as const, packageDays: 5 }

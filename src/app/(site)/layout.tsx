@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/site/site-header"
 import { SupportChat } from "@/components/support/support-chat"
 import { analyticsDomain } from "@/lib/site/analytics"
 
-// The header's Services menu shows live hourly rates: rebuild at most every 10 minutes, like the pages.
+// The header's Services menu reads the live rate card: rebuild at most every 10 minutes, like the pages.
 export const revalidate = 600
 
 // Public pages: header, main content and footer. Visit counting runs on these pages only, never in

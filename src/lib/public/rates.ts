@@ -1,11 +1,12 @@
 import "server-only"
 import { createPublicClient } from "@/lib/supabase/public"
+import type { PackageKind } from "@/lib/packages"
 
 export type CancellationRule = { min_hours_before: number; caregiver_share_bps: number }
 
 export type PublicRates = {
   services: { code: string; name: string; description: string; hourlyRateKobo: number; minHours: number; needsReview: boolean; transportAtCost: boolean }[]
-  packages: { code: string; name: string; kind: string; days: number; hours: number; serviceCode: string | null; priceKobo: number; commissionBps: number; specialNeedsUplift: boolean; needsReview: boolean }[]
+  packages: { code: string; name: string; kind: PackageKind; days: number; hours: number; serviceCode: string | null; priceKobo: number; commissionBps: number; specialNeedsUplift: boolean; needsReview: boolean }[]
   areas: string[]
   familyFeeBps: { local: number; international: number }
   commissionBps: { hourly: number; shift: number; weekly: number; monthly: number }
@@ -109,4 +110,14 @@ export function disputeSentence(rates: PublicRates | null): string {
   return rates?.paymentMode === "hold_and_release"
     ? "The caregiver's pay for the part in question is held while a coordinator looks into it and records a decision. The rest is paid as normal."
     : "A coordinator looks into it, talks to you and the caregiver, and records a decision. If part of the price should come back to you, we refund it."
+}
+
+/** The lowest daily, weekly and monthly price on the rate card, for "from ₦…" lines. */
+export function lowestByKind(rates: PublicRates) {
+  const out: Partial<Record<PackageKind, PublicRates["packages"][number]>> = {}
+  for (const p of rates.packages) {
+    const cur = out[p.kind]
+    if (!cur || p.priceKobo < cur.priceKobo) out[p.kind] = p
+  }
+  return out
 }

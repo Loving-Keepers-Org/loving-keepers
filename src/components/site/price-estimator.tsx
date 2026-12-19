@@ -3,52 +3,42 @@
 import { useId, useState } from "react"
 import Link from "next/link"
 import { Select } from "@/components/ui/select"
-import { Input } from "@/components/ui/input"
 import { applyBps, formatNaira } from "@/lib/money"
+import { PACKAGE_KINDS, PACKAGE_KIND_LABEL, PACKAGE_PER, type PackageKind } from "@/lib/packages"
 
 export type EstimatorRates = {
-  services: { code: string; name: string; hourlyRateKobo: number; minHours: number; transportAtCost: boolean }[]
-  packages: { code: string; name: string; priceKobo: number; specialNeedsUplift: boolean }[]
+  services: { code: string; name: string; transportAtCost: boolean }[]
+  packages: { code: string; name: string; kind: PackageKind; priceKobo: number; specialNeedsUplift: boolean; serviceCode?: string | null }[]
   areas: string[]
   feeBps: { local: number; international: number }
   specialNeedsUpliftBps: number
   careAssessmentFeeKobo: number
-  minHours: number
 }
 
 const pct = (bps: number) => `${bps / 100}%`
-const MAX_HOURS = 24
 
 /**
- * Shows what a booking would cost from the live rate card. It is an estimate for planning: the
- * amount you pay is always calculated again on the server when you book.
+ * Shows what daily, weekly or monthly care would cost from the live rate card. It is an estimate
+ * for planning: the amount you pay is always calculated again on the server when you book.
  */
 export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; bookHref: string }) {
   const uid = useId()
-  const [mode, setMode] = useState<"hourly" | "package">("hourly")
+  const kinds = PACKAGE_KINDS.filter((k) => rates.packages.some((p) => p.kind === k))
+  const [kind, setKind] = useState<PackageKind>(kinds[0] ?? "shift")
   const [serviceCode, setServiceCode] = useState(rates.services[0]?.code ?? "")
-  const [packageCode, setPackageCode] = useState(rates.packages[0]?.code ?? "")
-  const [hoursText, setHoursText] = useState("")
+  const offered = rates.packages.filter((p) => p.kind === kind && (!p.serviceCode || p.serviceCode === serviceCode))
+  const [packageCode, setPackageCode] = useState(offered[0]?.code ?? "")
   const [card, setCard] = useState<"local" | "international">("local")
   const [specialNeeds, setSpecialNeeds] = useState(false)
   const [area, setArea] = useState("")
 
   const service = rates.services.find((s) => s.code === serviceCode)
-  const pkg = rates.packages.find((p) => p.code === packageCode)
-  const minHours = service ? Math.max(service.minHours, rates.minHours) : rates.minHours
-  const typed = Number(hoursText)
-  const hours = hoursText === "" ? minHours : typed
-  const hoursError =
-    mode === "hourly" && hoursText !== "" && (!Number.isInteger(typed) || typed < minHours || typed > MAX_HOURS)
-      ? `Enter whole hours from ${minHours} to ${MAX_HOURS}`
-      : null
+  // Changing daily/weekly/monthly or the service falls back to the first plan still offered.
+  const pkg = offered.find((p) => p.code === packageCode) ?? offered[0]
 
   let amount = 0
   let label = ""
-  if (mode === "hourly" && service && !hoursError) {
-    amount = service.hourlyRateKobo * hours
-    label = `${hours} hours of ${service.name.toLowerCase()}`
-  } else if (mode === "package" && pkg) {
+  if (pkg) {
     const uplift = pkg.specialNeedsUplift && specialNeeds ? applyBps(pkg.priceKobo, rates.specialNeedsUpliftBps) : 0
     amount = pkg.priceKobo + uplift
     label = pkg.name + (uplift ? ", special-needs care" : "")
@@ -62,100 +52,59 @@ export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; boo
     <div className="grid gap-8 rounded-xl bg-surface p-5 sm:p-8 lg:grid-cols-[1fr_1fr]">
       <form className="flex flex-col gap-5" onSubmit={(e) => e.preventDefault()} aria-describedby={`${uid}-note`}>
         <fieldset className="flex flex-col gap-2">
-          <legend className="font-bold">How do you want to book?</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                ["hourly", "By the hour"],
-                ["package", "A shift, week or month"],
-              ] as const
-            ).map(([value, text]) => (
+          <legend className="font-bold">Daily, weekly or monthly?</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {kinds.map((value) => (
               <label
                 key={value}
                 className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input px-3 py-2 has-checked:border-foreground has-checked:bg-mist has-focus-visible:outline-3 has-focus-visible:outline-ring"
               >
                 <input
                   type="radio"
-                  name={`${uid}-mode`}
+                  name={`${uid}-kind`}
                   value={value}
-                  checked={mode === value}
-                  onChange={() => setMode(value)}
+                  checked={kind === value}
+                  onChange={() => setKind(value)}
                   className="size-5 accent-[var(--text)]"
                 />
-                {text}
+                {PACKAGE_KIND_LABEL[value]}
               </label>
             ))}
           </div>
         </fieldset>
 
-        {mode === "hourly" ? (
-          <>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${uid}-service`} className="font-bold">
-                Service
-              </label>
-              <Select id={`${uid}-service`} value={serviceCode} onChange={(e) => setServiceCode(e.target.value)}>
-                {rates.services.map((s) => (
-                  <option key={s.code} value={s.code}>
-                    {s.name} ({formatNaira(s.hourlyRateKobo)} an hour)
-                  </option>
-                ))}
-              </Select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${uid}-hours`} className="font-bold">
-                Hours
-              </label>
-              <p id={`${uid}-hours-hint`} className="text-base text-muted-foreground">
-                At least {minHours} hours a booking.
-              </p>
-              <Input
-                id={`${uid}-hours`}
-                type="number"
-                inputMode="numeric"
-                min={minHours}
-                max={MAX_HOURS}
-                step={1}
-                placeholder={String(minHours)}
-                value={hoursText}
-                onChange={(e) => setHoursText(e.target.value)}
-                aria-invalid={hoursError ? true : undefined}
-                aria-describedby={`${uid}-hours-hint${hoursError ? ` ${uid}-hours-error` : ""}`}
-                className="max-w-40"
-              />
-              {hoursError && (
-                <p id={`${uid}-hours-error`} className="text-base font-bold text-destructive">
-                  {hoursError}
-                </p>
-              )}
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${uid}-package`} className="font-bold">
-                Package
-              </label>
-              <Select id={`${uid}-package`} value={packageCode} onChange={(e) => setPackageCode(e.target.value)}>
-                {rates.packages.map((p) => (
-                  <option key={p.code} value={p.code}>
-                    {p.name}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            {pkg?.specialNeedsUplift && rates.specialNeedsUpliftBps > 0 && (
-              <label className="flex min-h-11 cursor-pointer items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={specialNeeds}
-                  onChange={(e) => setSpecialNeeds(e.target.checked)}
-                  className="size-5 accent-[var(--text)]"
-                />
-                The care is for someone with special needs (+{pct(rates.specialNeedsUpliftBps)})
-              </label>
-            )}
-          </>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${uid}-service`} className="font-bold">
+            Service
+          </label>
+          <Select id={`${uid}-service`} value={serviceCode} onChange={(e) => setServiceCode(e.target.value)}>
+            {rates.services.map((s) => (
+              <option key={s.code} value={s.code}>
+                {s.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+
+        {offered.length > 1 && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={`${uid}-package`} className="font-bold">
+              Plan
+            </label>
+            <Select id={`${uid}-package`} value={pkg?.code ?? ""} onChange={(e) => setPackageCode(e.target.value)}>
+              {offered.map((p) => (
+                <option key={p.code} value={p.code}>
+                  {p.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
+        {pkg?.specialNeedsUplift && rates.specialNeedsUpliftBps > 0 && (
+          <label className="flex min-h-11 cursor-pointer items-center gap-3">
+            <input type="checkbox" checked={specialNeeds} onChange={(e) => setSpecialNeeds(e.target.checked)} className="size-5 accent-[var(--text)]" />
+            The care is for someone with special needs (+{pct(rates.specialNeedsUpliftBps)})
+          </label>
         )}
 
         <fieldset className="flex flex-col gap-2">
@@ -212,7 +161,10 @@ export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; boo
           <>
             <dl className="mt-4 flex flex-col gap-3">
               <div className="flex justify-between gap-4">
-                <dt>{label}</dt>
+                <dt>
+                  {label}
+                  {pkg && <span className="block text-base text-muted-foreground">{PACKAGE_PER[pkg.kind].replace(/^a /, "Per ")}</span>}
+                </dt>
                 <dd className="font-bold tabular-nums">{formatNaira(amount)}</dd>
               </div>
               <div className="flex justify-between gap-4">
@@ -225,7 +177,7 @@ export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; boo
               </div>
             </dl>
             <ul className="mt-4 flex list-disc flex-col gap-1 pl-5 text-base text-muted-foreground">
-              {mode === "hourly" && service?.transportAtCost && <li>Transport to and from the appointment is added at cost.</li>}
+              {service?.transportAtCost && <li>Transport to and from appointments is added at cost.</li>}
               {assessment && (
                 <li>
                   A one-time {formatNaira(rates.careAssessmentFeeKobo)} care assessment fee is paid before your first
@@ -235,7 +187,7 @@ export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; boo
             </ul>
           </>
         ) : (
-          <p className="mt-4 text-muted-foreground">Fix the hours to see the total.</p>
+          <p className="mt-4 text-muted-foreground">There is no plan for this service yet. Message us and we will price it for you.</p>
         )}
         <p id={`${uid}-note`} className="mt-4 text-base text-muted-foreground">
           This is an estimate from today&apos;s prices. You see the exact amount before you pay.

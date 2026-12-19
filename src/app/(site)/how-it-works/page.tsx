@@ -23,7 +23,7 @@ export default async function HowItWorksPage() {
     {
       title: "Send your request",
       body: rates
-        ? `Choose the service, the area, the days and the times. You see the full price, with the fee, before you send it. Bookings are at least ${rates.minHours} hours and start at least ${rates.minLeadTimeHours} hours after you ask.`
+        ? `Choose the service, the area, and daily, weekly or monthly care. You see the full price, with the fee, before you send it. Bookings start at least ${rates.minLeadTimeHours} hours after you ask.`
         : "Choose the service, the area, the days and the times. You see the full price, with the fee, before you send it.",
     },
     {

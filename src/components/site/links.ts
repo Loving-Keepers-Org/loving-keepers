@@ -28,7 +28,7 @@ export type ServiceGroupMenu = { title: string; icon: MenuIcon; links: MenuLink[
 export const SERVICES_SIDE: MenuLink[] = [
   { href: "/services", label: "All services and prices", description: "What each service includes", icon: "prices" },
   { href: "/services#estimate", label: "Price estimator", description: "See the full price for your days", icon: "estimate" },
-  { href: "/services#packages", label: "Weekly and monthly packages", description: "Regular care at a set price", icon: "packages" },
+  { href: "/services#packages", label: "Daily, weekly and monthly prices", description: "Care at a set price", icon: "packages" },
 ]
 
 export const HOW_IT_WORKS_MENU: MenuLink[] = [

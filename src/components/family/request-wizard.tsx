@@ -12,6 +12,7 @@ import { useActionForm } from "@/hooks/use-action-form"
 import { createRequest, getQuote, type Quote } from "@/app/family/actions"
 import { requestSchema, WEEKDAYS, type RequestInput } from "@/lib/validation/family"
 import { QUIZ_STORAGE_KEY, readQuizChoice } from "@/lib/quiz-choice"
+import { PACKAGE_KINDS, PACKAGE_KIND_LABEL as KIND_LABEL } from "@/lib/packages"
 
 export type WizardRecipient = { id: string; name: string; note?: string }
 export type WizardService = { code: string; name: string; description: string; minHours: number }
@@ -49,7 +50,7 @@ export function RequestWizard({
     defaultValues: {
       recipientId: initialRecipient ?? (recipients.length === 1 ? recipients[0].id : ""),
       serviceCode: "",
-      mode: "hourly",
+      mode: "package",
       packageCode: "",
       packageKind: "",
       packageDays: 0,
@@ -76,7 +77,7 @@ export function RequestWizard({
   const seq = useRef(0)
   const quoteKey = JSON.stringify([v.serviceCode, v.mode, v.packageCode, v.packageKind, v.hours, v.weekdays])
   useEffect(() => {
-    if (!v.serviceCode || (v.mode === "package" && !v.packageCode)) {
+    if (!v.serviceCode || !v.packageCode) {
       setQuote(null)
       return
     }
@@ -85,7 +86,7 @@ export function RequestWizard({
     const t = setTimeout(async () => {
       const q = await getQuote({
         serviceCode: v.serviceCode ?? "",
-        mode: v.mode ?? "hourly",
+        mode: "package",
         packageCode: v.packageCode ?? "",
         packageKind: v.packageKind ?? "",
         hours: v.hours ?? 0,
@@ -114,13 +115,7 @@ export function RequestWizard({
     if (!choice || !svc) return
     form.setValue("serviceCode", svc.code)
     const p = choice.mode === "package" ? packages.find((x) => x.code === choice.packageCode && (x.serviceCode === null || x.serviceCode === svc.code)) : undefined
-    if (p) {
-      form.setValue("mode", "package")
-      choosePackage(p.code)
-    } else {
-      form.setValue("mode", "hourly")
-      form.setValue("hours", Math.max(choice.hours, svc.minHours))
-    }
+    if (p) choosePackage(p.code)
     setFromQuiz(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -141,10 +136,6 @@ export function RequestWizard({
     const fields = STEPS[step].fields
     const ok = await form.trigger(fields, { shouldFocus: true })
     if (!ok) return
-    if (step === 2 && v.mode === "hourly" && service && Number(v.hours) < service.minHours) {
-      form.setError("hours", { message: `Book at least ${service.minHours} hours` }, { shouldFocus: true })
-      return
-    }
     go(step + 1)
   }
 
@@ -230,8 +221,8 @@ export function RequestWizard({
                     className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]"
                     {...form.register("serviceCode", {
                       onChange: () => {
-                        choosePackage("")
-                        form.setValue("hours", Math.max(Number(form.getValues("hours")) || 0, s.minHours))
+                        const kept = packages.find((p) => p.code === form.getValues("packageCode"))
+                        if (!kept || (kept.serviceCode !== null && kept.serviceCode !== s.code)) choosePackage("")
                       },
                     })}
                   />
@@ -247,29 +238,24 @@ export function RequestWizard({
                 </p>
               )}
             </fieldset>
-            {service && pkgChoices.length > 0 && (
-              <fieldset className="flex flex-col gap-1">
-                <legend className="mb-2 font-bold">How would you like to book?</legend>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-mist">
-                  <input type="radio" value="hourly" className="size-5 accent-[var(--accent)]" {...form.register("mode", { onChange: () => choosePackage("") })} />
-                  By the hour (at least {service.minHours} hours)
-                </label>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-mist">
-                  <input type="radio" value="package" className="size-5 accent-[var(--accent)]" {...form.register("mode")} />
-                  A package: a set shift, or regular care each week or month
-                </label>
-              </fieldset>
-            )}
-            {v.mode === "package" && (
-              <Field id="packageCode" label="Package" error={e.packageCode?.message}>
+            {service && (
+              <Field id="packageCode" label="Daily, weekly or monthly?" error={e.packageCode?.message}>
                 {(a) => (
                   <Select {...a} value={v.packageCode ?? ""} onChange={(ev) => choosePackage(ev.target.value)}>
                     <option value="">Choose</option>
-                    {pkgChoices.map((p) => (
-                      <option key={p.code} value={p.code}>
-                        {p.name}
-                      </option>
-                    ))}
+                    {PACKAGE_KINDS.map((k) =>
+                      pkgChoices.some((p) => p.kind === k) ? (
+                        <optgroup key={k} label={KIND_LABEL[k]}>
+                          {pkgChoices
+                            .filter((p) => p.kind === k)
+                            .map((p) => (
+                              <option key={p.code} value={p.code}>
+                                {p.name}
+                              </option>
+                            ))}
+                        </optgroup>
+                      ) : null,
+                    )}
                   </Select>
                 )}
               </Field>
@@ -292,18 +278,7 @@ export function RequestWizard({
                 {(a) => <Input {...a} type="time" step={900} {...form.register("startTime")} />}
               </Field>
             </div>
-            {v.mode === "hourly" ? (
-              <Field
-                id="hours"
-                label="How many hours?"
-                hint={service ? `Whole hours, at least ${service.minHours}.` : undefined}
-                error={e.hours?.message}
-              >
-                {(a) => <Input {...a} type="number" inputMode="numeric" min={service?.minHours ?? 1} max={24} className="max-w-32" {...form.register("hours")} />}
-              </Field>
-            ) : (
-              pkg && <p>{pkg.hours} hours each day.</p>
-            )}
+            {pkg && <p>{pkg.hours} hours each day.</p>}
             {needDays > 0 && (
               <fieldset className="flex flex-col gap-1" aria-describedby={e.weekdays ? "weekdays-error" : "weekdays-hint"}>
                 <legend className="font-bold">Which days each week?</legend>
@@ -365,14 +340,14 @@ export function RequestWizard({
             <dt className="font-bold">Service</dt>
             <dd>
               {service?.name}
-              {pkg ? `, ${pkg.name}` : ""}
+              {pkg ? `, ${KIND_LABEL[pkg.kind].toLowerCase()}: ${pkg.name}` : ""}
             </dd>
             <dt className="font-bold">Starts</dt>
             <dd>
               {v.startDate} at {v.startTime}
             </dd>
             <dt className="font-bold">Hours</dt>
-            <dd>{pkg ? `${pkg.hours} a day` : `${v.hours}`}</dd>
+            <dd>{pkg ? `${pkg.hours} a day` : ""}</dd>
             {needDays > 0 && (
               <>
                 <dt className="font-bold">Days</dt>

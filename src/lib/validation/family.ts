@@ -88,7 +88,8 @@ export const requestSchema = z
     recipientId: z.uuid({ error: "Choose who the care is for" }),
     serviceCode: z.string().min(1, { error: "Choose a service" }),
     mode: z.enum(["hourly", "package"]),
-    packageCode: z.string(),
+    /** Care is booked by the day, week or month: a plan is always chosen. */
+    packageCode: z.string().min(1, { error: "Choose daily, weekly or monthly care" }),
     packageKind: z.enum(["", "shift", "weekly", "monthly"]),
     packageDays: z.number().int(),
     startDate: isoDate,
@@ -98,7 +99,8 @@ export const requestSchema = z
     duties: notes(2000),
     notes: notes(2000),
   })
-  .refine((v) => v.mode === "hourly" || v.packageCode !== "", { path: ["packageCode"], error: "Choose a package" })
+  // Hourly bookings are no longer offered.
+  .refine((v) => v.mode === "package", { path: ["packageCode"], error: "Choose daily, weekly or monthly care" })
   .refine((v) => v.mode !== "package" || v.packageKind === "shift" || v.packageKind === "" || v.weekdays.length === v.packageDays, {
     path: ["weekdays"],
     error: "Choose the days of the week",

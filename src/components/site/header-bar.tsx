@@ -60,8 +60,7 @@ const bookCare =
 /**
  * Public site header. On the home page it sits over the hero photo, transparent with white text,
  * and turns solid when a menu opens; elsewhere it is a solid bar. Once the page scrolls it becomes
- * a floating pill and stays at the top of the screen. Large screens get dropdown menus (Services shows every service with
- * its hourly rate); phones get a full-screen menu with sections that open in place. "Book care"
+ * a floating pill and stays at the top of the screen. Large screens get dropdown menus (Services lists every service); phones get a full-screen menu with sections that open in place. "Book care"
  * is always visible.
  */
 export function HeaderBar({ services }: { services: ServiceGroupMenu[] }) {

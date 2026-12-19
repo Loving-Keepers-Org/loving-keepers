@@ -1,6 +1,5 @@
 import { getPublicRates } from "@/lib/public/rates"
 import { SERVICE_GROUPS } from "@/content/services"
-import { formatNaira } from "@/lib/money"
 import { HeaderBar } from "./header-bar"
 import type { MenuIcon, ServiceGroupMenu } from "./links"
 
@@ -11,8 +10,8 @@ export const secondaryButton =
 
 const GROUP_ICON = (title: string): MenuIcon => (/older/i.test(title) ? "older" : /child|mother/i.test(title) ? "child" : "home")
 
-// The Services menu lists each service with its live hourly rate, from the same rate card as the
-// pages. If the rate card can't be read, the menu shows the groups and links without prices.
+// The Services menu lists each service from the same rate card as the pages. Care is priced by the
+// day, week or month for any service, so the menu shows no per-service price.
 export async function SiteHeader() {
   const rates = await getPublicRates()
   const byCode = new Map((rates?.services ?? []).map((s) => [s.code, s]))
@@ -21,7 +20,7 @@ export async function SiteHeader() {
     icon: GROUP_ICON(g.title),
     links: g.codes.flatMap((code) => {
       const s = byCode.get(code)
-      return s ? [{ href: `/services#${code}`, label: s.name, meta: `${formatNaira(s.hourlyRateKobo)} an hour` }] : []
+      return s ? [{ href: `/services#${code}`, label: s.name }] : []
     }),
   }))
   return <HeaderBar services={services} />

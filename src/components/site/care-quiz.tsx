@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react"
 import Image, { type StaticImageData } from "next/image"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, CalendarDays, CalendarRange, Clock, Globe, MapPin, Pencil, RotateCcw, Sun } from "lucide-react"
+import { ArrowLeft, ArrowRight, CalendarDays, CalendarRange, Globe, MapPin, Pencil, RotateCcw, Sun } from "lucide-react"
 import { cn } from "cn"
 import { applyBps, formatNaira } from "@/lib/money"
+import { PACKAGE_PER } from "@/lib/packages"
 import { QUIZ_STORAGE_KEY, type QuizChoice } from "@/lib/quiz-choice"
 
 export type QuizAudience = {
@@ -30,7 +31,7 @@ export type QuizRates = {
   minHours: number
 }
 
-type Often = "visit" | "day_shift" | "weekly_live_out" | "monthly_live_out"
+type Often = "day_shift" | "weekly_live_out" | "monthly_live_out"
 
 const TINT: Record<QuizAudience["tint"], string> = {
   marigold: "bg-tint-marigold",
@@ -40,10 +41,9 @@ const TINT: Record<QuizAudience["tint"], string> = {
 }
 
 const OFTEN: { key: Often; label: string; hint: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { key: "visit", label: "Now and then", hint: "A few hours at a time", icon: Clock },
-  { key: "day_shift", label: "A full day", hint: "One 10-hour day shift", icon: Sun },
-  { key: "weekly_live_out", label: "Weekdays, for a week", hint: "Monday to Friday, 8 hours a day", icon: CalendarDays },
-  { key: "monthly_live_out", label: "Every weekday, ongoing", hint: "Month by month, 8 hours a day", icon: CalendarRange },
+  { key: "day_shift", label: "Daily", hint: "A full day of care, 10 hours", icon: Sun },
+  { key: "weekly_live_out", label: "Weekly", hint: "Monday to Friday, 8 hours a day", icon: CalendarDays },
+  { key: "monthly_live_out", label: "Monthly", hint: "Every weekday, month by month", icon: CalendarRange },
 ]
 
 const STEPS = ["Who needs care?", "How often do you need care?", "Where are you paying from?"]
@@ -77,7 +77,7 @@ export function CareQuiz({
     moved.current = true
   }, [step])
 
-  const oftenChoices = OFTEN.filter((o) => o.key === "visit" || rates.packages[o.key])
+  const oftenChoices = OFTEN.filter((o) => rates.packages[o.key])
   const done = step === STEPS.length
 
   function restart() {
@@ -266,19 +266,18 @@ function Result({
   onRestart: () => void
 }) {
   const service = rates.services[who.serviceCode]
-  const pkg = often === "visit" ? undefined : rates.packages[often]
-  if (!service) return null
+  const pkg = rates.packages[often]
+  if (!service || !pkg) return null
 
   // The same sums as the price estimator: base price, special-needs uplift on monthly packages,
   // then the payment and protection fee for where the card was issued.
-  const hours = Math.max(service.minHours, rates.minHours)
-  const base = pkg ? pkg.priceKobo : service.hourlyKobo * hours
-  const uplift = pkg && who.specialNeeds && pkg.specialNeedsUplift ? applyBps(base, rates.specialNeedsUpliftBps) : 0
+  const base = pkg.priceKobo
+  const uplift = who.specialNeeds && pkg.specialNeedsUplift ? applyBps(base, rates.specialNeedsUpliftBps) : 0
   const feeBps = abroad ? rates.feeBps.international : rates.feeBps.local
   const fee = applyBps(base + uplift, feeBps)
   const total = base + uplift + fee
-  const per = pkg ? (pkg.kind === "monthly" ? "a month" : pkg.kind === "weekly" ? "a week" : "a shift") : "a visit"
-  const plan = pkg ? pkg.name : `One visit of ${hours} hours`
+  const per = PACKAGE_PER[pkg.kind]
+  const plan = pkg.name
 
   const answers: { label: string; step: number }[] = [
     { label: who.label, step: 0 },
@@ -289,9 +288,9 @@ function Result({
   function keepChoice() {
     const choice: QuizChoice = {
       serviceCode: who.serviceCode,
-      mode: pkg ? "package" : "hourly",
-      packageCode: pkg ? often : "",
-      hours,
+      mode: "package",
+      packageCode: often,
+      hours: Math.max(service.minHours, rates.minHours),
       abroad,
       savedAt: Date.now(),
     }

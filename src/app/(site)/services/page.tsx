@@ -22,7 +22,7 @@ export const revalidate = 600
 export const metadata = pageMetadata({
   title: "Services and prices",
   description:
-    "Hourly prices and shift, weekly and monthly packages for caregivers in Nigeria: elderly support, childcare, appointment accompaniment, postpartum help, special-needs companions and domestic help.",
+    "Daily, weekly and monthly prices for caregivers in Nigeria: elderly support, childcare, appointment accompaniment, postpartum help, special-needs companions and domestic help.",
   path: "/services",
 })
 
@@ -39,12 +39,12 @@ export default async function ServicesPage() {
     <>
       <PageIntro title="Services and prices">
         <p>
-          Everyday, non-clinical care at home, by the hour or as a shift, week or month. Every price on this page comes
-          from our current rate card.
+          Everyday, non-clinical care at home, booked by the day, week or month. Every price on this page comes from
+          our current rate card.
         </p>
         {rates && (
           <p className="text-muted-foreground">
-            Bookings are at least {rates.minHours} hours. {feeSentence(rates)}
+            {feeSentence(rates)}
           </p>
         )}
       </PageIntro>
@@ -58,55 +58,57 @@ export default async function ServicesPage() {
           <Section id="estimate">
             <H2>Estimate your total</H2>
             <p className="mt-3 mb-8 max-w-[60ch] text-lg text-muted-foreground">
-              Choose a service or package and see the full price, including the fee.
+              Choose daily, weekly or monthly care and see the full price, including the fee.
             </p>
             <PriceEstimator
               bookHref={BOOK_CARE_HREF}
               rates={{
-                services: rates.services.map(({ code, name, hourlyRateKobo, minHours, transportAtCost }) => ({
+                services: rates.services.map(({ code, name, transportAtCost }) => ({ code, name, transportAtCost })),
+                packages: rates.packages.map(({ code, name, kind, priceKobo, specialNeedsUplift, serviceCode }) => ({
                   code,
                   name,
-                  hourlyRateKobo,
-                  minHours,
-                  transportAtCost,
-                })),
-                packages: rates.packages.map(({ code, name, priceKobo, specialNeedsUplift }) => ({
-                  code,
-                  name,
+                  kind,
                   priceKobo,
                   specialNeedsUplift,
+                  serviceCode,
                 })),
                 areas: rates.areas,
                 feeBps: rates.familyFeeBps,
                 specialNeedsUpliftBps: rates.specialNeedsUpliftBps,
                 careAssessmentFeeKobo: rates.careAssessmentFeeKobo,
-                minHours: rates.minHours,
               }}
             />
           </Section>
 
-          <Section id="hourly" className="bg-surface">
-            <H2>Care by the hour</H2>
+          <Section id="packages" className="bg-surface">
+            <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+              <div>
+                <H2>Daily, weekly and monthly prices</H2>
+                <p className="mt-3 max-w-[48ch] text-lg text-muted-foreground">
+                  Book care for a day, a week or a month. The prices are the same for any of our non-clinical
+                  services, and longer bookings cost less per day.
+                  {rates.specialNeedsUpliftBps > 0 &&
+                    ` Monthly packages for special-needs care cost ${percent(rates.specialNeedsUpliftBps)} more.`}
+                </p>
+              </div>
+              <PackagesTable rates={rates} />
+            </div>
+          </Section>
+
+          <Section id="services">
+            <H2>What each service includes</H2>
             <div className="mt-10 flex flex-col gap-6">
               {ordered.map((s) => {
                 const detail = SERVICE_DETAIL[s.code]
-                const hours = Math.max(s.minHours, rates.minHours)
                 return (
                   <article
                     key={s.code}
                     id={s.code}
-                    className="scroll-mt-4 grid gap-6 rounded-xl bg-bg p-6 sm:p-8 lg:grid-cols-[1fr_1.4fr]"
+                    className="scroll-mt-4 grid gap-6 rounded-xl bg-surface p-6 sm:p-8 lg:grid-cols-[1fr_1.4fr]"
                   >
                     <div>
                       <h3 className="text-2xl">{s.name}</h3>
-                      <p className="mt-2 font-heading text-3xl font-extrabold tabular-nums">
-                        {formatNaira(s.hourlyRateKobo)}
-                        <span className="font-sans text-lg font-normal text-muted-foreground"> an hour</span>
-                      </p>
-                      <p className="mt-1 text-muted-foreground">
-                        {hours} hours from {formatNaira(s.hourlyRateKobo * hours)}
-                        {s.transportAtCost && ", plus transport at cost"}
-                      </p>
+                      {s.transportAtCost && <p className="mt-1 text-muted-foreground">Transport to appointments is added at cost.</p>}
                       <p className="mt-4">{detail?.goodFor ?? s.description}</p>
                       {s.needsReview && (
                         <p className="mt-3 text-muted-foreground">
@@ -139,20 +141,6 @@ export default async function ServicesPage() {
             </div>
           </Section>
 
-          <Section id="packages">
-            <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
-              <div>
-                <H2>Shifts, weeks and months</H2>
-                <p className="mt-3 max-w-[48ch] text-lg text-muted-foreground">
-                  For regular care, a package costs less than paying by the hour. Package prices are for any of our
-                  non-clinical services.
-                  {rates.specialNeedsUpliftBps > 0 &&
-                    ` Monthly packages for special-needs care cost ${percent(rates.specialNeedsUpliftBps)} more.`}
-                </p>
-              </div>
-              <PackagesTable rates={rates} />
-            </div>
-          </Section>
 
           <Section id="fees" className="bg-surface">
             <div className="grid gap-10 lg:grid-cols-2">

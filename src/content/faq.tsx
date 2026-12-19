@@ -57,7 +57,7 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
       q: "How much does it cost?",
       a: (
         <>
-          Each service has an hourly price, and there are packages for shifts, weeks and months.{" "}
+          Care is priced by the day, week or month, and the prices are the same for any of our services.{" "}
           <Link href="/services">See every price and estimate your total</Link>.
         </>
       ),

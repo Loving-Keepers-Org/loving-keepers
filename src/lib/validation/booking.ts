@@ -8,7 +8,8 @@ import { consentSchema, quoteArgs, recipientSchema, requestSchema } from "./fami
 const care = z.object({
   serviceCode: z.string().min(1, { error: "Choose a service" }),
   mode: z.enum(["hourly", "package"]),
-  packageCode: z.string(),
+  /** Care is booked by the day, week or month: a plan is always chosen. */
+  packageCode: z.string().min(1, { error: "Choose daily, weekly or monthly care" }),
   packageKind: z.enum(["", "shift", "weekly", "monthly"]),
   packageDays: z.number().int(),
   /** Only for the price shown while booking: cards from abroad pay the higher fee. */
@@ -61,7 +62,8 @@ export const bookingDraftSchema = care
   .extend(details.shape)
   .extend(confirmation.shape)
   .superRefine((v, ctx) => {
-    if (v.mode === "package" && !v.packageCode) ctx.addIssue({ code: "custom", path: ["packageCode"], message: "Choose a package" })
+    // Care is booked by the day, week or month; hourly bookings are no longer offered.
+    if (v.mode !== "package" || !v.packageCode) ctx.addIssue({ code: "custom", path: ["packageCode"], message: "Choose daily, weekly or monthly care" })
     if (v.mode === "package" && (v.packageKind === "weekly" || v.packageKind === "monthly") && v.weekdays.length !== v.packageDays) {
       ctx.addIssue({ code: "custom", path: ["weekdays"], message: `Choose ${v.packageDays} days of the week` })
     }

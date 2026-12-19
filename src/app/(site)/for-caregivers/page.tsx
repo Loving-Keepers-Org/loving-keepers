@@ -5,6 +5,7 @@ import { primaryButton } from "@/components/site/site-header"
 import { caregiverQuestions } from "@/content/faq"
 import { applyBps, formatNaira } from "@/lib/money"
 import { getPublicRates, percent } from "@/lib/public/rates"
+import { PACKAGE_KINDS, PACKAGE_KIND_LABEL, PACKAGE_PER } from "@/lib/packages"
 import { pageMetadata } from "@/lib/site/metadata"
 
 export const revalidate = 600
@@ -62,63 +63,44 @@ export default async function ForCaregiversPage() {
         <Section id="pay">
           <H2>What you earn</H2>
           <p className="mt-4 max-w-[60ch] text-lg">
-            You keep {percent(keep(rates.commissionBps.hourly))} of the service price on hourly, shift and weekly
-            bookings, and {percent(keep(rates.commissionBps.monthly))} on monthly ones. You are paid to your own bank
-            account {rates.payoutDelayHours} hours after you check out, as long as the family hasn&apos;t reported a
-            problem.
+            Families book care by the day, week or month. You keep {percent(keep(rates.commissionBps.shift))} of the
+            price on daily and weekly care, and {percent(keep(rates.commissionBps.monthly))} on monthly care. You are
+            paid to your own bank account {rates.payoutDelayHours} hours after you check out, as long as the family
+            hasn&apos;t reported a problem.
           </p>
-          <div className="mt-10 grid gap-10 lg:grid-cols-2">
-            <table className="w-full text-left">
-              <caption className="mb-3 text-left font-heading text-xl font-extrabold">By the hour</caption>
-              <thead>
-                <tr className="border-b border-border">
-                  <th scope="col" className="py-3 pr-4">Service</th>
-                  <th scope="col" className="py-3 text-right">You earn an hour</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rates.services.map((s) => {
-                  const hours = Math.max(s.minHours, rates.minHours)
-                  const amount = s.hourlyRateKobo * hours
-                  const earn = amount - applyBps(amount, rates.commissionBps.hourly)
-                  return (
-                    <tr key={s.code} className="border-b border-border">
-                      <th scope="row" className="py-3 pr-4 font-normal">
-                        {s.name}
-                        <span className="block text-base text-muted-foreground">
-                          {formatNaira(earn)} for a {hours}-hour booking
-                        </span>
+          <table className="mt-10 w-full max-w-2xl text-left">
+            <caption className="sr-only">What you earn for daily, weekly and monthly care</caption>
+            <thead>
+              <tr className="border-b border-border">
+                <th scope="col" className="py-3 pr-4">Booking</th>
+                <th scope="col" className="py-3 text-right">You earn</th>
+              </tr>
+            </thead>
+            {PACKAGE_KINDS.map((k) => {
+              const items = rates.packages.filter((p) => p.kind === k)
+              if (!items.length) return null
+              return (
+                <tbody key={k}>
+                  <tr>
+                    <th scope="colgroup" colSpan={2} className="pt-6 pb-2 font-heading text-lg font-extrabold">
+                      {PACKAGE_KIND_LABEL[k]}
+                    </th>
+                  </tr>
+                  {items.map((p) => (
+                    <tr key={p.code} className="border-b border-border">
+                      <th scope="row" className="py-3 pr-4 align-top font-normal">
+                        {p.name}
                       </th>
-                      <td className="py-3 text-right align-top font-bold tabular-nums">
-                        {formatNaira(s.hourlyRateKobo - applyBps(s.hourlyRateKobo, rates.commissionBps.hourly))}
+                      <td className="py-3 text-right align-top whitespace-nowrap">
+                        <span className="font-bold tabular-nums">{formatNaira(p.priceKobo - applyBps(p.priceKobo, p.commissionBps))}</span>
+                        <span className="block text-base text-muted-foreground">{PACKAGE_PER[k]}</span>
                       </td>
                     </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-            <table className="w-full text-left">
-              <caption className="mb-3 text-left font-heading text-xl font-extrabold">Shifts, weeks and months</caption>
-              <thead>
-                <tr className="border-b border-border">
-                  <th scope="col" className="py-3 pr-4">Package</th>
-                  <th scope="col" className="py-3 text-right">You earn</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rates.packages.map((p) => (
-                  <tr key={p.code} className="border-b border-border">
-                    <th scope="row" className="py-3 pr-4 align-top font-normal">
-                      {p.name}
-                    </th>
-                    <td className="py-3 text-right align-top font-bold tabular-nums">
-                      {formatNaira(p.priceKobo - applyBps(p.priceKobo, p.commissionBps))}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              )
+            })}
+          </table>
           <p className="mt-6 max-w-[65ch] text-muted-foreground">
             The family pays a separate fee on top, which doesn&apos;t come out of your pay. Each offer tells you how
             transport works for that booking.

@@ -72,7 +72,7 @@ export default async function TermsPage() {
           </p>
           {rates && (
             <p>
-              Each visit is at least {rates.minHours} hours, and the first visit can start {rates.minLeadTimeHours} hours after you book at
+              Care is booked by the day, week or month, and the first visit can start {rates.minLeadTimeHours} hours after you book at
               the earliest.
               {rates.careAssessmentFeeKobo > 0 &&
                 ` Some requests, such as special-needs care and bookings from abroad, need a care assessment first, for a fee of ${formatNaira(rates.careAssessmentFeeKobo)}.`}

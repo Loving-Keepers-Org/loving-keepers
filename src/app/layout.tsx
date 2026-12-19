@@ -14,11 +14,11 @@ export const metadata: Metadata = {
     siteName: "Loving Keepers",
     locale: "en_NG",
     title: "Loving Keepers: trusted caregivers for your family",
-    description: "Book vetted, independent caregivers in Nigeria by the hour, shift, week or month.",
+    description: "Book vetted, independent caregivers in Nigeria by the day, week or month.",
   },
   twitter: { card: "summary_large_image" },
   description:
-    "Book vetted, independent caregivers in Nigeria by the hour, shift, week or month. A coordinator confirms every match.",
+    "Book vetted, independent caregivers in Nigeria by the day, week or month. A coordinator confirms every match.",
 };
 
 export const viewport: Viewport = { themeColor: "#FFFFFF" };

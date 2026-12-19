@@ -20,6 +20,7 @@ import { sendBooking } from "@/app/(book)/book/actions"
 import { clearDraft, loadDraft, saveDraft } from "@/lib/booking-draft"
 import { estimate } from "@/lib/estimate"
 import { formatNaira } from "@/lib/money"
+import { PACKAGE_KINDS as KINDS, PACKAGE_KIND_LABEL as KIND_LABEL, PACKAGE_PER } from "@/lib/packages"
 import { servicePhoto } from "@/lib/site/service-photos"
 import { QUIZ_STORAGE_KEY, readQuizChoice } from "@/lib/quiz-choice"
 import { BOOKING_STEPS, bookingDraftSchema, stepOfField, type BookingDraft } from "@/lib/validation/booking"
@@ -50,6 +51,8 @@ export type FlowRates = {
   careAssessmentFeeKobo: number
 }
 
+type FlowPackage = FlowRates["packages"][number]
+
 type Account = { signedIn: false } | { signedIn: true; firstName: string; isFamily: boolean }
 
 const STEP_TITLES = ["Care and timing", "Who is the care for?", "Check and send"]
@@ -68,6 +71,16 @@ const CARD = "rounded-3xl bg-surface shadow-[0_1px_2px_rgb(31_38_41/0.05),0_10px
 /** Text fields match the dropdowns and calendar: taller, rounder. */
 const FIELD = "min-h-12 rounded-xl px-4"
 
+/** "From ₦18,000 a day" for the cheapest plan offered with a service. */
+function fromPrice(packages: FlowPackage[], serviceCode: string) {
+  const offered = packages.filter((p) => p.serviceCode === null || p.serviceCode === serviceCode)
+  const daily = offered.filter((p) => p.kind === "shift")
+  const pool = daily.length ? daily : offered
+  if (!pool.length) return undefined
+  const low = pool.reduce((a, b) => (b.priceKobo < a.priceKobo ? b : a))
+  return `From ${formatNaira(low.priceKobo)} ${PACKAGE_PER[low.kind]}`
+}
+
 /** Weekly and monthly packages start on Monday to Friday (or the first N weekdays); easy to change. */
 function usualDays(days: number) {
   return days > 0
@@ -79,7 +92,7 @@ function usualDays(days: number) {
 
 const EMPTY: BookingDraft = {
   serviceCode: "",
-  mode: "hourly",
+  mode: "package",
   packageCode: "",
   packageKind: "",
   packageDays: 0,
@@ -144,9 +157,11 @@ export function BookingFlow({
   useEffect(() => {
     const saved = loadDraft()
     if (saved) {
-      setDraft({ ...EMPTY, ...saved.draft })
-      setStep(resume ? LAST : Math.min(saved.step, LAST))
-      setPicking(!saved.draft.serviceCode)
+      // Drafts saved when hourly care was still offered start again at choosing the plan.
+      const hourly = saved.draft.mode !== "package" || !saved.draft.packageCode
+      setDraft({ ...EMPTY, ...saved.draft, ...(hourly ? { mode: "package" as const, packageCode: "", packageKind: "" as const, packageDays: 0, weekdays: [] } : {}) })
+      setStep(hourly ? 0 : resume ? LAST : Math.min(saved.step, LAST))
+      setPicking(!saved.draft.serviceCode || hourly)
       setNoteOpen(Boolean(saved.draft.duties || saved.draft.notes))
     } else {
       let quiz = null
@@ -162,15 +177,14 @@ export function BookingFlow({
         setDraft({
           ...EMPTY,
           serviceCode: svc.code,
-          mode: pkg ? "package" : "hourly",
+          mode: "package",
           packageCode: pkg?.code ?? "",
           packageKind: pkg?.kind ?? "",
           packageDays: pkg?.days ?? 0,
           weekdays: pkg && pkg.kind !== "shift" ? usualDays(pkg.days) : [],
           abroad: quiz.abroad === true,
-          hours: Math.max(quiz.hours, svc.minHours),
         })
-        setPicking(false) // the care is chosen: only the date is left on this step
+        setPicking(!pkg) // with the plan chosen, only the date is left on this step
       }
     }
     if (resume && account.signedIn)
@@ -189,7 +203,8 @@ export function BookingFlow({
   const service = rates.services.find((s) => s.code === draft.serviceCode)
   const pkg = draft.mode === "package" ? rates.packages.find((p) => p.code === draft.packageCode) : undefined
   const area = rates.areas.find((a) => a.id === draft.areaId)
-  const price = service
+  const price =
+    service && pkg
     ? estimate({
         hourlyKobo: service.hourlyKobo,
         hours: Number(draft.hours) || service.minHours,
@@ -198,13 +213,13 @@ export function BookingFlow({
         feeBps: draft.abroad ? rates.feeBps.international : rates.feeBps.local,
       })
     : null
-  const per = pkg ? (pkg.kind === "monthly" ? "a month" : pkg.kind === "weekly" ? "a week" : "for the shift") : "for the visit"
-  const plan = service ? (pkg ? pkg.name : `${draft.hours} hours, by the hour`) : ""
+  const per = pkg ? PACKAGE_PER[pkg.kind] : ""
+  const plan = pkg ? `${KIND_LABEL[pkg.kind]}: ${pkg.name}` : ""
   const feeBps = draft.abroad ? rates.feeBps.international : rates.feeBps.local
   const priceLines: [string, number][] =
     service && price
       ? [
-          [pkg ? "Package price" : `${Number(draft.hours) || service.minHours} hours × ${formatNaira(service.hourlyKobo)}`, price.base],
+          [pkg ? `${KIND_LABEL[pkg.kind]} price` : "Price", price.base],
           ...(price.uplift ? ([[`Special-needs care (+${rates.specialNeedsUpliftBps / 100}%)`, price.uplift]] as [string, number][]) : []),
           [`Payment fee (${feeBps / 100}%)`, price.fee],
         ]
@@ -238,9 +253,6 @@ export function BookingFlow({
         const field = String(issue.path[0] ?? "")
         if (stepOfField(field) === of && !found[field]) found[field] = issue.message
       }
-    }
-    if (of === 0 && draft.mode === "hourly" && service && Number(draft.hours) < service.minHours) {
-      found.hours = `Book at least ${service.minHours} hours`
     }
     return found
   }
@@ -408,7 +420,7 @@ export function BookingFlow({
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="font-bold leading-snug">{service.name}</p>
-                          <p className="text-base text-muted-foreground">{pkg ? pkg.name : `By the hour, ${formatNaira(service.hourlyKobo)} an hour`}</p>
+                          <p className="text-base text-muted-foreground">{pkg ? `${KIND_LABEL[pkg.kind]}: ${pkg.name}` : "Choose daily, weekly or monthly care"}</p>
                         </div>
                         <button
                           type="button"
@@ -431,69 +443,59 @@ export function BookingFlow({
                                   setDraft((d) => ({
                                     ...d,
                                     serviceCode: s.code,
-                                    mode: "hourly",
-                                    packageCode: "",
-                                    packageKind: "",
-                                    packageDays: 0,
-                                    weekdays: [],
-                                    hours: Math.max(Number(d.hours) || 0, s.minHours),
+                                    // Keep the plan if it is offered for this service too.
+                                    ...(rates.packages.some((p) => p.code === d.packageCode && (p.serviceCode === null || p.serviceCode === s.code))
+                                      ? {}
+                                      : { mode: "package" as const, packageCode: "", packageKind: "" as const, packageDays: 0, weekdays: [] }),
                                   }))
                                   setErrors({})
                                 }}
                                 photo={servicePhoto(s.code)}
                                 title={s.name}
-                                sub={`${formatNaira(s.hourlyKobo)} an hour`}
+                                sub={fromPrice(rates.packages, s.code) ?? s.description}
                               />
                             ))}
                           </div>
                         </ChoiceGroup>
                         {service && (
-                          <ChoiceGroup legend="How often?" error={errors.packageCode} id="packageCode">
-                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                              <PlanCard
-                                checked={draft.mode === "hourly"}
-                                onChange={() =>
-                                  setDraft((d) => ({
-                                    ...d,
-                                    mode: "hourly",
-                                    packageCode: "",
-                                    packageKind: "",
-                                    packageDays: 0,
-                                    weekdays: [],
-                                  }))
-                                }
-                                title="By the hour"
-                                sub={`${service.minHours} hours or more`}
-                                price={`from ${formatNaira(service.hourlyKobo * service.minHours)}`}
-                                per="a visit"
-                              />
-                              {pkgChoices.map((p) => {
-                                const [title, detail] = splitPlanName(p.name)
-                                return (
-                                  <PlanCard
-                                    key={p.code}
-                                    checked={draft.mode === "package" && draft.packageCode === p.code}
-                                    onChange={() =>
-                                      setDraft((d) => ({
-                                        ...d,
-                                        mode: "package",
-                                        packageCode: p.code,
-                                        packageKind: p.kind,
-                                        packageDays: p.days,
-                                        weekdays: p.kind === "shift" ? [] : usualDays(p.days),
-                                      }))
-                                    }
-                                    title={title}
-                                    sub={detail}
-                                    price={formatNaira(p.priceKobo)}
-                                    per={p.kind === "monthly" ? "a month" : p.kind === "weekly" ? "a week" : "a shift"}
-                                  />
-                                )
-                              })}
+                          <ChoiceGroup legend="Daily, weekly or monthly?" error={errors.packageCode} id="packageCode">
+                            <div className="flex flex-col gap-5">
+                              {KINDS.filter((k) => pkgChoices.some((p) => p.kind === k)).map((k) => (
+                                <div key={k}>
+                                  <p className="mb-2 text-base font-bold text-muted-foreground">{KIND_LABEL[k]}</p>
+                                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                    {pkgChoices
+                                      .filter((p) => p.kind === k)
+                                      .map((p) => {
+                                        const [title, detail] = splitPlanName(p.name)
+                                        return (
+                                          <PlanCard
+                                            key={p.code}
+                                            checked={draft.mode === "package" && draft.packageCode === p.code}
+                                            onChange={() =>
+                                              setDraft((d) => ({
+                                                ...d,
+                                                mode: "package",
+                                                packageCode: p.code,
+                                                packageKind: p.kind,
+                                                packageDays: p.days,
+                                                weekdays: p.kind === "shift" ? [] : usualDays(p.days),
+                                              }))
+                                            }
+                                            title={title}
+                                            sub={detail}
+                                            price={formatNaira(p.priceKobo)}
+                                            per={PACKAGE_PER[p.kind]}
+                                          />
+                                        )
+                                      })}
+                                  </div>
+                                </div>
+                              ))}
                             </div>
                           </ChoiceGroup>
                         )}
-                        {service && (
+                        {service && pkg && (
                           <button
                             type="button"
                             onClick={() => setPicking(false)}
@@ -526,20 +528,7 @@ export function BookingFlow({
                           onChange={(v) => set("startTime", v)}
                           error={errors.startTime}
                         />
-                        {draft.mode === "hourly" ? (
-                          <Field id="hours" label="How many hours?" hint={`At least ${service.minHours}.`} error={errors.hours}>
-                            {(a) => (
-                              <Stepper
-                                {...a}
-                                value={Number(draft.hours) || service.minHours}
-                                min={service.minHours}
-                                max={24}
-                                onChange={(n) => set("hours", n)}
-                              />
-                            )}
-                          </Field>
-                        ) : (
-                          pkg &&
+                        {pkg &&
                           pkg.kind !== "shift" && (
                             <fieldset aria-describedby={errors.weekdays ? "weekdays-error" : "weekdays-hint"}>
                               <legend id="weekdays" tabIndex={-1} className="font-bold outline-none">
@@ -601,8 +590,7 @@ export function BookingFlow({
                                 </p>
                               )}
                             </fieldset>
-                          )
-                        )}
+                          )}
                         {draft.startDate && (
                           <p className="flex items-start gap-3 rounded-2xl bg-tint-sky/60 p-4">
                             <Check aria-hidden className="mt-0.5 size-5 shrink-0" />
@@ -1058,45 +1046,6 @@ function ContinueButton({ onClick }: { onClick: () => void }) {
       Continue
       <ArrowRight aria-hidden className="size-5" />
     </button>
-  )
-}
-
-function Stepper({
-  value,
-  min,
-  max,
-  onChange,
-  ...aria
-}: {
-  value: number
-  min: number
-  max: number
-  onChange: (n: number) => void
-  id: string
-  "aria-describedby"?: string
-  "aria-invalid"?: boolean
-}) {
-  const btn = "flex size-12 items-center justify-center rounded-full text-2xl font-bold ring-1 ring-line hover:ring-foreground disabled:opacity-35"
-  return (
-    <div className="flex items-center gap-3">
-      <button type="button" className={btn} onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label="One hour less">
-        −
-      </button>
-      <input
-        {...aria}
-        type="number"
-        inputMode="numeric"
-        min={min}
-        max={max}
-        value={value}
-        onChange={(e) => onChange(Math.min(max, Math.max(0, Math.round(Number(e.target.value) || 0))))}
-        className="h-12 w-20 rounded-xl border-2 border-input bg-surface text-center text-lg font-bold tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-      />
-      <button type="button" className={btn} onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label="One hour more">
-        +
-      </button>
-      <span className="text-base text-muted-foreground">hours</span>
-    </div>
   )
 }
 

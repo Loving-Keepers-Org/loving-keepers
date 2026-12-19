@@ -7,7 +7,7 @@ import { WaitlistForm } from "@/components/site/waitlist-form"
 import { caregiverQuestions } from "@/content/faq"
 import portrait from "@/assets/photos/caregiver-portrait.jpg"
 import { applyBps, formatNaira } from "@/lib/money"
-import { getPublicRates, percent } from "@/lib/public/rates"
+import { getPublicRates, lowestByKind, percent } from "@/lib/public/rates"
 import { pageMetadata } from "@/lib/site/metadata"
 
 export const revalidate = 600
@@ -28,11 +28,13 @@ const STEPS = [
 
 export default async function JoinPage() {
   const rates = await getPublicRates()
-  const keep = rates ? percent(10000 - rates.commissionBps.hourly) : null
-  // The best hourly pay across services, to give a feel for earnings without overpromising.
-  const topHourly = rates?.services.length
-    ? Math.max(...rates.services.map((s) => s.hourlyRateKobo - applyBps(s.hourlyRateKobo, rates.commissionBps.hourly)))
-    : null
+  const keep = rates ? percent(10000 - rates.commissionBps.shift) : null
+  // Pay for a day of care and the best monthly pay, to give a feel for earnings without overpromising.
+  const earn = (p: { priceKobo: number; commissionBps: number }) => p.priceKobo - applyBps(p.priceKobo, p.commissionBps)
+  const day = rates ? lowestByKind(rates).shift : undefined
+  const monthly = rates?.packages.filter((p) => p.kind === "monthly") ?? []
+  const dayPay = day ? earn(day) : null
+  const topMonthly = monthly.length ? Math.max(...monthly.map(earn)) : null
 
   const perks = [
     { icon: HandCoins, title: keep ? `Keep ${keep} of the price` : "Fair, clear pay", body: "See exactly what you'll earn before you accept a booking. The family's fee never comes out of your pay." },
@@ -104,11 +106,18 @@ export default async function JoinPage() {
               </li>
             ))}
           </ul>
-          {topHourly && (
+          {dayPay && (
             <p className="mt-8 max-w-[60ch] text-lg">
-              Caregivers can earn up to <strong>{formatNaira(topHourly)} an hour</strong>, depending on the service.{" "}
+              Caregivers earn <strong>{formatNaira(dayPay)} for a day of care</strong>
+              {topMonthly ? (
+                <>
+                  {" "}
+                  and up to <strong>{formatNaira(topMonthly)} a month</strong>
+                </>
+              ) : null}
+              , depending on the booking.{" "}
               <Link href="/for-caregivers#pay" className="underline underline-offset-4">
-                See pay for every service
+                See pay for every booking
               </Link>
               .
             </p>

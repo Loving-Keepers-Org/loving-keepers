@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Check } from "lucide-react"
 import { cn } from "cn"
 import { formatNaira } from "@/lib/money"
+import { PACKAGE_KINDS, PACKAGE_KIND_LABEL, PACKAGE_PER } from "@/lib/packages"
 import { percent, type CancellationRule, type PublicRates } from "@/lib/public/rates"
 import { SERVICE_GROUPS } from "@/content/services"
 import { ChildIcon, HomeHelpIcon, OlderParentIcon } from "@/components/brand/care-icons"
@@ -115,7 +116,7 @@ export function PricesUnavailable() {
   )
 }
 
-/** Hourly services grouped by who the care is for. */
+/** Services grouped by who the care is for. Prices are by the day, week or month, so they are shown with the packages. */
 export function ServiceGroups({ rates, linkToDetail = false }: { rates: PublicRates; linkToDetail?: boolean }) {
   const grouped = SERVICE_GROUPS.map((g) => ({ ...g, items: rates.services.filter((s) => g.codes.includes(s.code)) }))
   const other = rates.services.filter((s) => !SERVICE_GROUPS.some((g) => g.codes.includes(s.code)))
@@ -139,10 +140,6 @@ export function ServiceGroups({ rates, linkToDetail = false }: { rates: PublicRa
                     ) : (
                       <span className="font-bold">{s.name}</span>
                     )}
-                    <span className="font-heading text-lg font-extrabold tabular-nums">
-                      {formatNaira(s.hourlyRateKobo)}
-                      <span className="font-sans text-base font-normal text-muted-foreground"> an hour</span>
-                    </span>
                   </p>
                   <p className="mt-1 text-muted-foreground">{s.description}</p>
                 </li>
@@ -164,31 +161,43 @@ function GroupIcon({ title }: { title: string }) {
   )
 }
 
+/** Daily, weekly and monthly prices, grouped by kind. */
 export function PackagesTable({ rates }: { rates: PublicRates }) {
+  const groups = PACKAGE_KINDS.map((k) => ({ kind: k, items: rates.packages.filter((p) => p.kind === k) })).filter((g) => g.items.length)
   return (
     <table className="w-full text-left">
-      <caption className="sr-only">Package prices</caption>
+      <caption className="sr-only">Daily, weekly and monthly prices</caption>
       <thead>
         <tr className="border-b border-border">
           <th scope="col" className="py-3 pr-4 font-bold">
-            Package
+            Plan
           </th>
           <th scope="col" className="py-3 text-right font-bold">
             Price
           </th>
         </tr>
       </thead>
-      <tbody>
-        {rates.packages.map((p) => (
-          <tr key={p.code} className="border-b border-border">
-            <th scope="row" className="py-3 pr-4 font-normal">
-              {p.name}
-              {p.needsReview && <span className="block text-base text-muted-foreground">Agreed with a coordinator first</span>}
+      {groups.map((g) => (
+        <tbody key={g.kind}>
+          <tr>
+            <th scope="colgroup" colSpan={2} className="pt-6 pb-2 font-heading text-lg font-extrabold">
+              {PACKAGE_KIND_LABEL[g.kind]}
             </th>
-            <td className="py-3 text-right align-top font-bold tabular-nums">{formatNaira(p.priceKobo)}</td>
           </tr>
-        ))}
-      </tbody>
+          {g.items.map((p) => (
+            <tr key={p.code} className="border-b border-border">
+              <th scope="row" className="py-3 pr-4 font-normal">
+                {p.name}
+                {p.needsReview && <span className="block text-base text-muted-foreground">Agreed with a coordinator first</span>}
+              </th>
+              <td className="py-3 text-right align-top whitespace-nowrap">
+                <span className="font-bold tabular-nums">{formatNaira(p.priceKobo)}</span>
+                <span className="block text-base text-muted-foreground">{PACKAGE_PER[g.kind]}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
     </table>
   )
 }
