@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Settings | Loving Keepers admin" }
 const SECTIONS = [
   ...(Object.keys(GROUP_TITLE) as Group[]).map((g) => ({ id: g, title: GROUP_TITLE[g] })),
   { id: "cancellation", title: "Cancellation rules" },
-  { id: "services", title: "Hourly services" },
+  { id: "services", title: "Services" },
   { id: "packages", title: "Packages" },
   { id: "areas", title: "Service areas" },
 ]
@@ -122,22 +122,21 @@ export default async function SettingsPage() {
 
         <section id="services" aria-labelledby="services-h" className="scroll-mt-6 rounded-xl bg-card p-5 sm:p-6">
           <h2 id="services-h" className="mb-4 text-xl">
-            Hourly services
+            Services
           </h2>
+          <p className="mb-4 text-muted-foreground">Prices are set per package below: care is booked by the day, week or month.</p>
           <div className="flex flex-col gap-3">
             {(services ?? []).map((s) => (
               <Item
                 key={s.id}
                 title={s.name}
-                sub={s.active ? `${formatNaira(s.hourly_rate_kobo)} an hour, ${s.min_hours} hours minimum` : "Not offered"}
+                sub={s.active ? (s.needs_review ? "Offered, reviewed first" : "Offered") : "Not offered"}
               >
                 <ServiceForm
                   s={{
                     id: s.id,
                     name: s.name,
                     description: s.description,
-                    rateKobo: s.hourly_rate_kobo,
-                    minHours: s.min_hours,
                     active: s.active,
                     needsReview: s.needs_review,
                     transportAtCost: s.transport_at_cost,

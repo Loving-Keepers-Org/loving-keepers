@@ -92,8 +92,6 @@ const serviceInput = z.object({
   id: z.uuid(),
   name: z.string().trim().min(3, "Enter a name").max(80),
   description: z.string().trim().max(500),
-  rate: money("Hourly rate"),
-  minHours: whole(1, 24, "hours"),
   active: z.boolean(),
   needsReview: z.boolean(),
   transportAtCost: z.boolean(),
@@ -153,8 +151,6 @@ export async function saveService(input: ServiceInput): Promise<ActionResult> {
     .update({
       name: v.name,
       description: v.description,
-      hourly_rate_kobo: v.rate,
-      min_hours: v.minHours,
       active: v.active,
       needs_review: v.needsReview,
       transport_at_cost: v.transportAtCost,

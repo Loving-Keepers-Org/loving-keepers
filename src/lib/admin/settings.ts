@@ -40,8 +40,7 @@ export const SETTING_DEFS: SettingDef[] = [
     hint: "Taken from the care price before the caregiver is paid. Packages have their own commission in the rate card.",
     group: "money",
     parts: [
-      pct("hourly", "Hourly care", 5000),
-      pct("shift", "Shifts", 5000),
+      pct("shift", "Daily", 5000),
       pct("weekly", "Weekly", 5000),
       pct("monthly", "Monthly", 5000),
     ],
@@ -73,13 +72,6 @@ export const SETTING_DEFS: SettingDef[] = [
     hint: "Added to a package price when the care needs extra skill.",
     group: "money",
     parts: [{ label: "Uplift", kind: "percent", min: 0, max: 10_000 }],
-  },
-  {
-    key: "min_hours",
-    label: "Minimum hours per visit",
-    hint: "Families cannot book fewer hours than this.",
-    group: "booking",
-    parts: [{ label: "Hours", kind: "int", unit: "hours", min: 1, max: 24 }],
   },
   {
     key: "min_lead_time_hours",

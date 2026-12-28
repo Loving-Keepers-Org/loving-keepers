@@ -158,8 +158,6 @@ export type ServiceRow = {
   id: string
   name: string
   description: string
-  rateKobo: number
-  minHours: number
   active: boolean
   needsReview: boolean
   transportAtCost: boolean
@@ -171,8 +169,6 @@ export function ServiceForm({ s }: { s: ServiceRow }) {
     id: s.id,
     name: s.name,
     description: s.description,
-    rate: toDisplay("naira", s.rateKobo),
-    minHours: String(s.minHours),
     active: s.active,
     needsReview: s.needsReview,
     transportAtCost: s.transportAtCost,
@@ -187,17 +183,9 @@ export function ServiceForm({ s }: { s: ServiceRow }) {
         save(() => saveService(v))
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id={`${p}-name`} label="Name" error={errors.name}>
-          {(a) => <Input {...a} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />}
-        </Field>
-        <Field id={`${p}-rate`} label="Hourly rate (₦)" error={errors.rate}>
-          {(a) => <Input {...a} inputMode="decimal" value={v.rate} onChange={(e) => setV({ ...v, rate: e.target.value })} />}
-        </Field>
-        <Field id={`${p}-min`} label="Minimum hours" error={errors.minHours}>
-          {(a) => <Input {...a} inputMode="numeric" value={v.minHours} onChange={(e) => setV({ ...v, minHours: e.target.value })} />}
-        </Field>
-      </div>
+      <Field id={`${p}-name`} label="Name" error={errors.name}>
+        {(a) => <Input {...a} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />}
+      </Field>
       <Field id={`${p}-desc`} label="Description" hint="Shown to families." error={errors.description}>
         {(a) => <Textarea {...a} rows={2} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} />}
       </Field>

@@ -26,16 +26,16 @@ describe("settings editor conversions", () => {
   })
 
   it("refuses values outside the limits, with the limits in the message", () => {
-    expect(fromDisplay(def("min_hours").parts[0], "0")).toEqual({ ok: false, message: "Between 1 and 24 hours" })
+    expect(fromDisplay(def("offer_response_hours").parts[0], "0")).toEqual({ ok: false, message: "Between 1 and 72 hours" })
     expect(fromDisplay(def("commission_bps").parts[0], "60")).toEqual({ ok: false, message: "Between 0% and 50%" })
     expect(fromDisplay(def("care_assessment_fee_kobo").parts[0], "200000")).toEqual({ ok: false, message: "Between ₦0 and ₦100,000" })
   })
 
   it("refuses fractions where whole numbers are needed, and too many decimals", () => {
-    expect(fromDisplay(def("min_hours").parts[0], "4.5").ok).toBe(false)
+    expect(fromDisplay(def("offer_response_hours").parts[0], "4.5").ok).toBe(false)
     expect(fromDisplay(def("commission_bps").parts[0], "12.345").ok).toBe(false)
-    expect(fromDisplay(def("min_hours").parts[0], "").ok).toBe(false)
-    expect(fromDisplay(def("min_hours").parts[0], "abc").ok).toBe(false)
+    expect(fromDisplay(def("offer_response_hours").parts[0], "").ok).toBe(false)
+    expect(fromDisplay(def("offer_response_hours").parts[0], "abc").ok).toBe(false)
   })
 
   it("checks text settings with their pattern", () => {
@@ -49,7 +49,7 @@ describe("settings editor conversions", () => {
   })
 
   it("builds a plain value", () => {
-    expect(buildSetting(def("min_hours"), { min_hours: "6" }, 5)).toEqual({ ok: true, value: 6 })
+    expect(buildSetting(def("offer_response_hours"), { offer_response_hours: "6" }, 5)).toEqual({ ok: true, value: 6 })
   })
 
   it("builds an object value and keeps keys it does not edit", () => {
