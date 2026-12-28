@@ -118,7 +118,7 @@ export function HeaderBar({ services }: { services: ServiceGroupMenu[] }) {
           <Link
             href="/log-in"
             className={cn(
-              "inline-flex min-h-11 items-center rounded-md px-3 font-bold underline-offset-4 hover:underline max-lg:hidden",
+              "inline-flex min-h-11 items-center rounded-md px-3 font-bold whitespace-nowrap underline-offset-4 hover:underline max-xl:hidden",
             )}
           >
             Log in
@@ -149,7 +149,7 @@ function DesktopNav({
   path: string
 }) {
   const trigger = cn(
-    "group inline-flex min-h-11 items-center gap-1 rounded-md px-3 font-bold transition-colors duration-150 outline-none focus-visible:outline-3 focus-visible:outline-offset-2",
+    "group inline-flex min-h-11 items-center gap-1 rounded-md px-3 font-bold whitespace-nowrap transition-colors duration-150 outline-none focus-visible:outline-3 focus-visible:outline-offset-2",
     clear
       ? "hover:bg-white/15 data-[popup-open]:bg-white/15 focus-visible:outline-white"
       : "hover:bg-mist data-[popup-open]:bg-mist focus-visible:outline-ring",
@@ -160,7 +160,7 @@ function DesktopNav({
   return (
     <NavigationMenu.Root
       aria-label="Main"
-      className="max-lg:hidden"
+      className="max-xl:hidden"
       onValueChange={(value) => onOpenChange(value != null)}
     >
       <NavigationMenu.List className="flex items-center gap-1">
@@ -172,6 +172,16 @@ function DesktopNav({
           <NavigationMenu.Content className={content}>
             <ServicesPanel services={services} />
           </NavigationMenu.Content>
+        </NavigationMenu.Item>
+
+        <NavigationMenu.Item>
+          <NavigationMenu.Link
+            render={<Link href="/pricing" />}
+            aria-current={isCurrent("/pricing") ? "page" : undefined}
+            className={cn(trigger, isCurrent("/pricing") && "underline decoration-2 underline-offset-8")}
+          >
+            Pricing
+          </NavigationMenu.Link>
         </NavigationMenu.Item>
 
         <NavigationMenu.Item value="how">
@@ -190,7 +200,7 @@ function DesktopNav({
             aria-current={isCurrent("/safety") ? "page" : undefined}
             className={cn(trigger, isCurrent("/safety") && "underline decoration-2 underline-offset-8")}
           >
-            Safety
+            Safety &amp; trust
           </NavigationMenu.Link>
         </NavigationMenu.Item>
 
@@ -202,6 +212,16 @@ function DesktopNav({
           <NavigationMenu.Content className={content}>
             <LinkList links={CAREGIVER_MENU} />
           </NavigationMenu.Content>
+        </NavigationMenu.Item>
+
+        <NavigationMenu.Item>
+          <NavigationMenu.Link
+            render={<Link href="/contact" />}
+            aria-current={isCurrent("/contact") ? "page" : undefined}
+            className={cn(trigger, isCurrent("/contact") && "underline decoration-2 underline-offset-8")}
+          >
+            Contact
+          </NavigationMenu.Link>
         </NavigationMenu.Item>
       </NavigationMenu.List>
 
@@ -324,7 +344,7 @@ function MobileMenu({ services, clear, pill }: { services: ServiceGroupMenu[]; c
       <Dialog.Trigger
         aria-label="Menu"
         className={cn(
-          "flex size-11 items-center justify-center lg:hidden",
+          "flex size-11 items-center justify-center xl:hidden",
           pill ? "rounded-full" : "rounded-md",
           clear ? "hover:bg-white/15" : "hover:bg-mist",
         )}
@@ -332,7 +352,7 @@ function MobileMenu({ services, clear, pill }: { services: ServiceGroupMenu[]; c
         <Menu aria-hidden className="size-6" />
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Popup className="fixed inset-0 z-50 flex flex-col bg-surface text-foreground transition-[opacity,translate] duration-200 data-[ending-style]:translate-y-2 data-[ending-style]:opacity-0 data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 motion-reduce:transition-none lg:hidden">
+        <Dialog.Popup className="fixed inset-0 z-50 flex flex-col bg-surface text-foreground transition-[opacity,translate] duration-200 data-[ending-style]:translate-y-2 data-[ending-style]:opacity-0 data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 motion-reduce:transition-none xl:hidden">
           <div className="flex items-center justify-between px-5 py-3">
             <Dialog.Title className="inline-flex min-h-11 items-center gap-2 font-heading text-lg font-extrabold text-accent">
               <Mark className="size-8" />
@@ -376,19 +396,29 @@ function MobileMenu({ services, clear, pill }: { services: ServiceGroupMenu[]; c
                 </Section>
               </li>
               <li>
+                <Link href="/pricing" onClick={close} className={row}>
+                  Pricing
+                </Link>
+              </li>
+              <li>
                 <Section title="How it works">
                   <SimpleList links={HOW_IT_WORKS_MENU} onPick={close} className={sub} />
                 </Section>
               </li>
               <li>
                 <Link href="/safety" onClick={close} className={row}>
-                  Safety
+                  Safety &amp; trust
                 </Link>
               </li>
               <li>
                 <Section title="For caregivers">
                   <SimpleList links={CAREGIVER_MENU} onPick={close} className={sub} />
                 </Section>
+              </li>
+              <li>
+                <Link href="/contact" onClick={close} className={row}>
+                  Contact us
+                </Link>
               </li>
             </ul>
           </nav>

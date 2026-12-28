@@ -21,6 +21,28 @@ function reminder(p: Payload, lead: string): Rendered {
 }
 
 export const sharedTemplates = {
+  // Sent straight after the contact form or a custom placement enquiry. Neither confirms anything.
+  contact_received: (p: Payload): Rendered => ({
+    subject: "We have your message",
+    text: email(
+      p.hello,
+      `Thank you for contacting Loving Keepers. We have your message about: ${p.s("reason", "your enquiry")}.`,
+      "Our team will review it and reply to this email address.",
+      signOff,
+    ),
+    sms: "Loving Keepers: we have your message and will reply by email.",
+  }),
+  placement_enquiry_received: (p: Payload): Rendered => ({
+    subject: "We have your custom placement enquiry",
+    text: email(
+      p.hello,
+      "Thank you for your custom caregiver placement enquiry.",
+      "This is an enquiry, and it does not confirm a placement. Our team will review your requirements and contact you about the next steps.",
+      signOff,
+    ),
+    sms: "Loving Keepers: we have your placement enquiry. It does not confirm a placement; we will contact you about next steps.",
+  }),
+
   // A coordinator answered in the help chat. Guests have no account, so they go back to the chat on
   // the device they used.
   support_reply: (p: Payload): Rendered => ({

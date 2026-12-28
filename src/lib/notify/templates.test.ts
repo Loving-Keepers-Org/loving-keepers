@@ -85,6 +85,8 @@ describe("every template", () => {
         "booking_confirmed_family",
         "caregiver_approved",
         "care_circle_invite",
+        "contact_received",
+        "placement_enquiry_received",
         "checked_in",
         "checked_out",
         "issue_decided",

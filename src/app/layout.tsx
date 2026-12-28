@@ -7,18 +7,18 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lovingkeepers.com"
 // src/app/opengraph-image.tsx; Next adds the tags for them.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "Loving Keepers: trusted caregivers for your family",
+  title: "Loving Keepers: care you can trust, people who truly care",
   applicationName: "Loving Keepers",
   openGraph: {
     type: "website",
     siteName: "Loving Keepers",
     locale: "en_NG",
-    title: "Loving Keepers: trusted caregivers for your family",
-    description: "Book vetted, independent caregivers in Nigeria by the day, week or month.",
+    title: "Loving Keepers: care you can trust, people who truly care",
+    description: "Screened, trained and suitable caregivers for families in Nigeria.",
   },
   twitter: { card: "summary_large_image" },
   description:
-    "Book vetted, independent caregivers in Nigeria by the day, week or month. A coordinator confirms every match.",
+    "Loving Keepers sources, screens and matches caregivers in Nigeria for elderly care, childcare, mother and baby support, special needs, daily living help and hospital companionship.",
 };
 
 export const viewport: Viewport = { themeColor: "#FFFFFF" };

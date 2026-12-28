@@ -6,7 +6,7 @@ export const contentType = OG_CONTENT_TYPE
 
 export default function Image() {
   return ogImage({
-    title: "Trusted caregivers for your family",
-    line: "Book vetted caregivers in Nigeria by the day, week or month.",
+    title: "Care you can trust. People who truly care.",
+    line: "Screened, trained and suitable caregivers for families in Nigeria.",
   })
 }

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation"
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, Lock, MapPin, User, X } from "lucide-react"
 import { cn } from "cn"
 import { Mark } from "@/components/brand/mark"
+import { NonClinicalNotice } from "@/components/site/non-clinical-notice"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Dropdown, formatTime } from "@/components/ui/pickers"
@@ -22,6 +23,7 @@ import { estimate } from "@/lib/estimate"
 import { formatNaira } from "@/lib/money"
 import { PACKAGE_KINDS as KINDS, PACKAGE_KIND_LABEL as KIND_LABEL, PACKAGE_PER } from "@/lib/packages"
 import { servicePhoto } from "@/lib/site/service-photos"
+import { HOSPITAL_SERVICE } from "@/content/services"
 import { QUIZ_STORAGE_KEY, readQuizChoice } from "@/lib/quiz-choice"
 import { BOOKING_STEPS, bookingDraftSchema, stepOfField, type BookingDraft } from "@/lib/validation/booking"
 import { AGE_BANDS, AGE_BAND_LABEL, CONSENT_BASES, CONSENT_BASIS_LABEL, WEEKDAYS } from "@/lib/validation/family"
@@ -128,12 +130,15 @@ export function BookingFlow({
   maxDate,
   account,
   resume,
+  initialService,
 }: {
   rates: FlowRates
   minDate: string
   maxDate: string
   account: Account
   resume: boolean
+  /** From /book?service=…, e.g. the "Request hospital support" buttons. */
+  initialService?: string
 }) {
   const router = useRouter()
   const [draft, setDraft] = useState<BookingDraft>(EMPTY)
@@ -192,6 +197,17 @@ export function BookingFlow({
         tone: "info",
         text: `Welcome, ${account.firstName}. Check your request and send it.`,
       })
+    // A link that names a service starts there, keeping the rest of a saved draft.
+    const named = initialService && rates.services.find((s) => s.code === initialService)
+    if (named && !resume) {
+      setDraft((d) =>
+        d.serviceCode === named.code
+          ? d
+          : { ...d, serviceCode: named.code, mode: "package", packageCode: "", packageKind: "", packageDays: 0, weekdays: [] },
+      )
+      setStep(0)
+      setPicking(true)
+    }
     setLoaded(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -201,6 +217,7 @@ export function BookingFlow({
   }, [draft, step, loaded])
 
   const service = rates.services.find((s) => s.code === draft.serviceCode)
+  const hospital = service?.code === HOSPITAL_SERVICE
   const pkg = draft.mode === "package" ? rates.packages.find((p) => p.code === draft.packageCode) : undefined
   const area = rates.areas.find((a) => a.id === draft.areaId)
   const price =
@@ -817,19 +834,34 @@ export function BookingFlow({
 
                   <details
                     id="note"
-                    open={noteOpen}
+                    open={noteOpen || hospital}
                     onToggle={(e) => setNoteOpen(e.currentTarget.open)}
                     className={cn(CARD, "group [&_summary::-webkit-details-marker]:hidden")}
                   >
                     <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 font-bold sm:px-7">
-                      Add a note for the caregiver (optional)
+                      {hospital ? "Hospital details" : "Add a note for the caregiver (optional)"}
                       <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform group-open:rotate-180" />
                     </summary>
                     <div className="flex flex-col gap-5 px-5 pb-6 sm:px-7">
-                      <Field id="duties" label="What should they help with?" hint="For example: company, meals, a walk, school pick-up." error={errors.duties}>
+                      {hospital && (
+                        <p className="text-base text-muted-foreground">
+                          Our caregivers keep your loved one company and help with non-clinical needs. They follow the hospital&apos;s rules and don&apos;t take the place of nurses or doctors.
+                        </p>
+                      )}
+                      <Field
+                        id="duties"
+                        label={hospital ? "Which hospital, and where?" : "What should they help with?"}
+                        hint={hospital ? "The hospital or facility name, its location, and the ward or room if you know it." : "For example: company, meals, a walk, school pick-up."}
+                        error={errors.duties}
+                      >
                         {(a) => <Textarea {...a} className={FIELD} rows={3} value={draft.duties} onChange={(e) => set("duties", e.target.value)} />}
                       </Field>
-                      <Field id="notes" label="Anything else we should know?" error={errors.notes}>
+                      <Field
+                        id="notes"
+                        label={hospital ? "Who may receive updates?" : "Anything else we should know?"}
+                        hint={hospital ? "The family member authorised to receive updates, with their phone number, and anything else we should know." : undefined}
+                        error={errors.notes}
+                      >
                         {(a) => <Textarea {...a} className={FIELD} rows={3} value={draft.notes} onChange={(e) => set("notes", e.target.value)} />}
                       </Field>
                     </div>
@@ -879,7 +911,7 @@ export function BookingFlow({
                       { step: 1, label: "Where", value: draft.address, sub: area?.name },
                       { step: 1, label: "Emergency", value: draft.emergencyContactName, sub: formatPhone(draft.emergencyContactPhone) },
                       { step: 1, label: "Consent", value: draft.basis ? CONSENT_BASIS_LABEL[draft.basis as keyof typeof CONSENT_BASIS_LABEL] : "", sub: draft.consentBy ? `Given by ${draft.consentBy}` : undefined },
-                      ...(draft.duties || draft.notes ? [{ step: 1, label: "Note", value: [draft.duties, draft.notes].filter(Boolean).join(" · ") }] : []),
+                      ...(draft.duties || draft.notes ? [{ step: 1, label: hospital ? "Hospital details" : "Note", value: [draft.duties, draft.notes].filter(Boolean).join(" · ") }] : []),
                     ]}
                     onEdit={go}
                   />
@@ -904,6 +936,8 @@ export function BookingFlow({
                     </ol>
                     {assessment && <p className="mt-4 text-base text-muted-foreground">A one-time {assessment} care assessment is paid before the first booking and taken off its price.</p>}
                   </section>
+
+                  <NonClinicalNotice />
 
                   <section className={cn(CARD, "p-5 sm:p-7")} aria-label="Send your request">
                     <label className="flex min-h-11 cursor-pointer items-start gap-3">

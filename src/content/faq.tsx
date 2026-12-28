@@ -9,74 +9,82 @@ import { percent, type PublicRates } from "@/lib/public/rates"
 export type QAGroup = { title: string; items: QA[] }
 
 export function faqGroups(rates: PublicRates | null): QAGroup[] {
-  const booking: QA[] = [
+  const about: QA[] = [
+    {
+      q: "What is Loving Keepers?",
+      a: "Loving Keepers connects families with screened and suitable caregivers for different home-care and support needs.",
+    },
+    {
+      q: "What types of care do you provide?",
+      a: (
+        <>
+          Elderly care, personal care assistance, childcare, mother and baby support, special-needs support, domestic and
+          daily living assistance, hospital accompaniment and bedside companionship, and custom caregiver placement.{" "}
+          <Link href="/services">See every service</Link>.
+        </>
+      ),
+    },
+    {
+      q: "Where do you operate?",
+      a: "We confirm service locations and caregiver availability when you book. Contact us to check whether we can arrange care in your area.",
+    },
     {
       q: "Are the caregivers employed by Loving Keepers?",
-      a: "No. They are independent providers who have passed our checks and agreed to our standards. We find them for you, confirm each match, handle payment and support both sides on every booking.",
-    },
-    {
-      q: "How quickly can I get a caregiver?",
-      a: rates
-        ? `Bookings start at least ${rates.minLeadTimeHours} hours after you send the request, so a coordinator has time to find and confirm the right person. If you need someone sooner, say so in your request and a coordinator will tell you what is possible.`
-        : "Send your request as early as you can, so a coordinator has time to find and confirm the right person.",
-    },
-    {
-      q: "Can I choose the caregiver?",
-      a: "Yes. A coordinator sends you 1 to 3 caregivers who fit your request, with their profiles, and you choose. You can also ask for the same caregiver again on later bookings.",
-    },
-    {
-      q: "What if the caregiver can't come?",
-      a: "Our coordinator is alerted straight away and offers you a replacement caregiver or a full refund.",
-    },
-    {
-      q: "Can I book for a relative while I live abroad?",
-      a: (
-        <>
-          Yes. You can book and pay from anywhere. Enter their address in Nigeria and a local emergency contact.
-          You can also invite relatives to see visit updates. <Link href="/how-it-works#from-abroad">How booking from abroad works</Link>.
-        </>
-      ),
-    },
-    {
-      q: "Where do you work?",
-      a: (
-        <>
-          We offer home care in selected areas of Nigeria.{" "}
-          {rates?.areas.length ? (
-            <Link href="/services#estimate">Check your area in the price estimator</Link>
-          ) : (
-            "Contact us to check availability in your area."
-          )}
-        </>
-      ),
+      a: "No. They are independent providers who have passed our screening and agreed to our standards. We find them for you, confirm each match, handle payment and support both sides on every booking.",
     },
   ]
 
-  const money: QA[] = [
+  const booking: QA[] = [
     {
-      q: "How much does it cost?",
+      q: "How do I book a caregiver?",
       a: (
         <>
-          Each service has a daily, weekly and monthly price. A day is one 8-hour daytime shift.{" "}
-          <Link href="/services">See every price and estimate your total</Link>.
+          Send a care request through our website. Our team reviews your needs and contacts you about the next steps.{" "}
+          <Link href="/how-it-works">How it works</Link>.
         </>
       ),
+    },
+    {
+      q: "Can I book a caregiver for one day?",
+      a: "Yes. Daily bookings are available, subject to caregiver availability and suitability. A day is one 8-hour daytime shift.",
+    },
+    {
+      q: "Do you offer weekly and monthly care packages?",
+      a: (
+        <>
+          Yes. We offer daily, weekly and monthly arrangements. <Link href="/pricing">See every price</Link>.
+        </>
+      ),
+    },
+    {
+      q: "Are transport costs included?",
+      a: "The caregiver covers their own journey to and from the agreed place of work. If the care needs them to travel somewhere else, you pay that cost, discussed and agreed in advance.",
     },
     ...(rates
       ? [
           {
             q: "Are there any other fees?",
-            a: `A payment and protection fee of ${percent(rates.familyFeeBps.local)} is added to the service price (${percent(rates.familyFeeBps.international)} for cards issued outside Nigeria). The caregiver covers their own journey to and from the place of work; travel somewhere else during the care is agreed with you in advance and paid by you. For bookings from abroad and special-needs care there is a one-time care assessment fee of ${formatNaira(rates.careAssessmentFeeKobo)}, taken off your first booking. You see every amount before you pay.`,
+            a: `A payment and protection fee of ${percent(rates.familyFeeBps.local)} is added to the service price (${percent(rates.familyFeeBps.international)} for cards issued outside Nigeria). For bookings from abroad and special-needs care there is a one-time care assessment fee of ${formatNaira(rates.careAssessmentFeeKobo)}, taken off your first booking. You see every amount before you pay.`,
           },
         ]
       : []),
     {
       q: "How do I pay?",
-      a: "By card or bank transfer through Paystack, after you have chosen your caregiver. You see the service price, the fee and the total before you pay.",
+      a: "By card or bank transfer through Paystack, once your caregiver is agreed. You see the service price, the fee and the total before you pay.",
     },
-    ...(rates?.familyCancellation.length
-      ? [{ q: "What if I need to cancel?", a: <CancellationList rules={rates.familyCancellation} /> }]
-      : []),
+    {
+      q: "Can I request a caregiver with specific training?",
+      a: "Yes. Say what training or experience you need in your request. We review it and confirm whether a suitable caregiver is available.",
+    },
+    {
+      q: "Can I request the same caregiver again?",
+      a: "You can ask for a previous caregiver and we will consider it based on availability and suitability. We can't guarantee a particular caregiver will always be available.",
+    },
+    {
+      q: "What if the caregiver can't come?",
+      a: "Our coordinator is alerted straight away and offers you a replacement caregiver or a full refund.",
+    },
+    ...(rates?.familyCancellation.length ? [{ q: "What if I need to cancel?", a: <CancellationList rules={rates.familyCancellation} /> }] : []),
     ...(rates
       ? [
           {
@@ -90,30 +98,93 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
       : []),
   ]
 
-  const safety: QA[] = [
+  const verification: QA[] = [
     {
-      q: "How do you check caregivers?",
+      q: "Are your caregivers verified?",
       a: (
         <>
-          We check their ID and address, call two references, and they pass an interview and a practical assessment.
-          Each service they offer is approved on its own. <Link href="/safety">Read how we keep care safe</Link>.
+          Our screening includes identity checks, review of relevant qualifications and training documents, an experience
+          assessment and other checks suited to the role. <Link href="/safety">Our screening process</Link>.
         </>
       ),
+    },
+    {
+      q: "Do you verify training certificates?",
+      a: "Yes. We ask for relevant certificates and take steps to verify them with the institution or organisation that issued them, where possible.",
+    },
+    {
+      q: "Are your caregivers nurses or doctors?",
+      a: "No. They are not doctors, nurses or medical specialists. They provide caregiving, companionship and non-clinical practical support only.",
     },
     {
       q: "Who sees my family's details?",
       a: "Only our coordinators and the caregiver you book. The caregiver sees the exact address and care notes only once the booking is confirmed and paid, and the Special Needs Support Passport only for bookings they are assigned to.",
     },
+  ]
+
+  const medical: QA[] = [
     {
-      q: "Do you offer nursing or medical care?",
-      a: "No. Our caregivers give everyday care, company and help at home. For nursing or medical care, please speak to a licensed provider.",
+      q: "Do you provide special-needs care?",
+      a: "We consider each special-needs request on its own. The caregiver's relevant training, experience and suitability must match the person's needs before an arrangement can be confirmed.",
+    },
+    {
+      q: "Do your caregivers provide medical treatment or therapy?",
+      a: "No. Please don't ask caregivers to carry out procedures, give treatment or medical advice, or perform clinical duties. For these, engage an appropriately qualified and registered healthcare professional.",
+    },
+    {
+      q: "Can I arrange a caregiver for someone in hospital?",
+      a: (
+        <>
+          Yes. We offer non-clinical appointment accompaniment and bedside companionship, subject to the hospital&apos;s
+          rules and caregiver availability. <Link href="/services#appointment_accompaniment">Hospital support</Link>.
+        </>
+      ),
+    },
+    {
+      q: "Do you provide 24-hour hospital companionship?",
+      a: "Yes, subject to availability. It needs two caregivers working separate 12-hour shifts. One caregiver is never expected to work for 24 hours straight.",
+    },
+  ]
+
+  const placement: QA[] = [
+    {
+      q: "Can I request a long-term or live-in caregiver?",
+      a: (
+        <>
+          Yes. Our <Link href="/custom-placement">custom caregiver placement</Link> service covers long-term, live-in,
+          direct employment and relocation arrangements.
+        </>
+      ),
+    },
+    {
+      q: "How much does custom placement cost?",
+      a: "It starts from ₦150,000 as a one-time recruitment and placement fee. The caregiver's salary and any actual relocation or transport costs are separate. Complex requests may be quoted separately.",
+    },
+  ]
+
+  const circle: QA[] = [
+    {
+      q: "Can I arrange care for my parent or relative from outside Nigeria?",
+      a: (
+        <>
+          Yes. You can book and pay from anywhere, and <Link href="/contact?reason=care_circle">contact us</Link> to discuss the communication
+          support available through Family Care Circle.
+        </>
+      ),
+    },
+    {
+      q: "Will I receive updates about my loved one?",
+      a: "Ordinary service communication is included. Extra scheduled updates may be available through Family Care Circle, to authorised family contacts only.",
     },
   ]
 
   return [
-    { title: "Booking care", items: booking },
-    { title: "Prices and payment", items: money },
-    { title: "Safety and privacy", items: safety },
+    { title: "About Loving Keepers", items: about },
+    { title: "Booking and pricing", items: booking },
+    { title: "Caregiver verification", items: verification },
+    { title: "Special needs and medical support", items: medical },
+    { title: "Custom caregiver placement", items: placement },
+    { title: "Family Care Circle", items: circle },
   ]
 }
 
@@ -128,6 +199,10 @@ export function caregiverQuestions(rates: PublicRates | null): QA[] {
       a: "No. Applying and the checks are free.",
     },
     {
+      q: "Does joining guarantee bookings?",
+      a: "No. Being accepted into the network doesn't guarantee immediate or continuous bookings. We match caregivers to requests based on suitability and availability.",
+    },
+    {
       q: "When and how am I paid?",
       a: rates
         ? `To your own bank account through Paystack, ${rates.payoutDelayHours} hours after you check out of a visit, as long as the family hasn't reported a problem.`
@@ -135,7 +210,7 @@ export function caregiverQuestions(rates: PublicRates | null): QA[] {
     },
     {
       q: "What do I see before accepting a booking?",
-      a: "The area, the duties, the hours, what you will be paid, how transport works, the cancellation terms and the coordinator's contact. You decide with all of that in front of you.",
+      a: "The area, the duties, the hours, what you will be paid, the cancellation terms and the coordinator's contact. You decide with all of that in front of you.",
     },
     {
       q: "What if a family cancels late?",

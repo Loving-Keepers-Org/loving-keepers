@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { CallToAction, CancellationList, CheckList, H2, MoreLink, PageIntro, Section } from "@/components/site/blocks"
 import { formatNaira } from "@/lib/money"
 import { disputeSentence, getPublicRates, percent } from "@/lib/public/rates"
@@ -6,53 +7,59 @@ import { pageMetadata } from "@/lib/site/metadata"
 export const revalidate = 600
 
 export const metadata = pageMetadata({
-  title: "How booking works",
+  title: "How it works",
   description:
-    "From request to visit: tell us who needs care, a coordinator sends you 1 to 3 checked caregivers, you choose and pay, and you follow every visit.",
+    "How to arrange care with Loving Keepers: send a care request, our team reviews it, we match a suitable caregiver, you confirm and pay, and care begins.",
   path: "/how-it-works",
 })
 
 export default async function HowItWorksPage() {
   const rates = await getPublicRates()
 
-  const steps = [
+  const steps: { title: string; body: React.ReactNode }[] = [
     {
-      title: "Create an account and tell us who the care is for",
-      body: "Add the person who needs care: their age, needs, routines and what helps them. For special-needs care, you fill in their Special Needs Support Passport, which only their assigned caregiver sees.",
+      title: "Submit your care request",
+      body: (
+        <>
+          <p>Fill in the booking form about the person who needs care. We ask about:</p>
+          <ul className="mt-3 flex list-disc flex-col gap-1 pl-5">
+            <li>The type of care needed, and the person&apos;s age and general support needs</li>
+            <li>Where care is needed, the preferred start date, and the days and hours</li>
+            <li>Any mobility, communication or personal care needs</li>
+            <li>Anything else that helps us understand the request</li>
+          </ul>
+          {rates && <p className="mt-3">Care starts at least {rates.minLeadTimeHours} hours after you ask, so we have time to match properly.</p>}
+        </>
+      ),
     },
     {
-      title: "Send your request",
+      title: "Our team reviews the request",
+      body: "We look at the information to understand the level of care needed. Where it helps, we contact you with questions or arrange a conversation before recommending a caregiver.",
+    },
+    {
+      title: "Caregiver matching",
+      body: "We consider each caregiver's availability, experience, training, verified documents and suitability for your request. We never match on availability alone. For hospital support we also consider the shift, the hospital's rules and how you want to be updated.",
+    },
+    {
+      title: "Booking confirmation and payment",
+      body: "Once we have a suitable arrangement, we share the booking details and price with you. The booking is confirmed when payment and the arrangements are complete. You pay by card or bank transfer through Paystack.",
+    },
+    {
+      title: "Care begins",
+      body: "The caregiver starts the agreed assignment, checking in and out so the time and place are recorded. You can contact us through the help chat with any question, feedback or concern.",
+    },
+    {
+      title: "Feedback and follow-up",
       body: rates
-        ? `Choose the service, the area, and daily, weekly or monthly care. You see the full price, with the fee, before you send it. Bookings start at least ${rates.minLeadTimeHours} hours after you ask.`
-        : "Choose the service, the area, the days and the times. You see the full price, with the fee, before you send it.",
-    },
-    {
-      title: "A coordinator sends you 1 to 3 caregivers",
-      body: "We shortlist checked caregivers who are approved for that service, live nearby and are free for all your times. We ring them to confirm, then send you their profiles. For personal care, mother and baby support and special-needs care, the coordinator talks with you first.",
-    },
-    {
-      title: "Choose your caregiver and pay",
-      body: "Pay by card or bank transfer through Paystack. The booking is confirmed as soon as the payment goes through, and you and the caregiver both get the booking summary.",
-    },
-    {
-      title: "On the day",
-      body: "The caregiver checks in when they arrive and checks out when they leave, with the time and place recorded. You, and anyone you have added, can see each visit.",
-    },
-    {
-      title: "After the visit",
-      body: rates
-        ? `You have ${rates.reviewWindowHours} hours to confirm the visit went well, or tell us about a problem. Then you can rate the caregiver. The caregiver is paid once the visit is confirmed or the time has passed with no problem raised.`
-        : "You confirm the visit went well, or tell us about a problem, and then rate the caregiver. The caregiver is paid once the visit is confirmed.",
+        ? `We encourage you to share feedback. You have ${rates.reviewWindowHours} hours after each visit to confirm it or tell us about a problem, and our team reviews any concern and takes the right steps.`
+        : "We encourage you to share feedback. Where a concern comes up, our team reviews it and takes the right steps.",
     },
   ]
 
   return (
     <>
-      <PageIntro title="How booking works">
-        <p>
-          You tell us who needs care and when. A coordinator finds and confirms the right caregiver. You choose, pay and
-          follow every visit from your phone.
-        </p>
+      <PageIntro title="How to arrange care with Loving Keepers">
+        <p>We want finding care to be as straightforward as possible. Here is what happens when you make a request.</p>
       </PageIntro>
 
       <Section>
@@ -67,13 +74,21 @@ export default async function HowItWorksPage() {
                   <span className="sr-only">Step {i + 1}: </span>
                   {s.title}
                 </h2>
-                <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{s.body}</p>
+                <div className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{typeof s.body === "string" ? <p>{s.body}</p> : s.body}</div>
               </div>
             </li>
           ))}
         </ol>
-        <div className="mt-12">
-          <MoreLink href="/services">See services and prices</MoreLink>
+        <p className="mt-12 max-w-[60ch] text-lg">
+          Looking for a long-term, live-in or relocation arrangement? That follows its own process.{" "}
+          <Link href="/custom-placement" className="font-bold underline underline-offset-4">
+            How custom placement works
+          </Link>
+          .
+        </p>
+        <div className="mt-6 flex flex-wrap gap-x-8">
+          <MoreLink href="/services">Our services</MoreLink>
+          <MoreLink href="/pricing">Pricing</MoreLink>
         </div>
       </Section>
 
@@ -103,16 +118,37 @@ export default async function HowItWorksPage() {
 
       <Section id="care-circle">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
-          <H2>Keep the family in the loop</H2>
+          <H2>Family Care Circle</H2>
           <div className="flex flex-col gap-4 text-lg">
             <p>
-              Add the people who should know how care is going. They see the visit record for the person you name, with
-              check-in and check-out times.
+              Living in another city or country shouldn&apos;t stop you being involved in the care of someone you love.
+              Booking coordination, ordinary communication and basic follow-up are already part of our service, at no
+              extra charge.
             </p>
+            <p>
+              You can add the people who should know how care is going. They see the visit record for the person you name,
+              with check-in and check-out times. They can&apos;t pay or change bookings unless you give them that right.
+            </p>
+            <p>
+              Family Care Circle is for families, especially outside Nigeria, who want extra, structured communication.
+              Depending on the arrangement agreed, it may include:
+            </p>
+            <CheckList
+              items={[
+                "Scheduled written care updates",
+                "Structured phone or video check-ins with an authorised family contact",
+                "Monthly summaries of the care arrangement",
+                "Coordination of several care arrangements",
+              ]}
+            />
             <p className="text-muted-foreground">
-              They can&apos;t pay or change bookings unless you give them that right, and they only see the people you
-              choose.
+              Updates go only to the family contacts agreed in the arrangement, and we respect the privacy of the person
+              receiving care. Family Care Circle is not medical monitoring and does not guarantee anyone&apos;s health or
+              wellbeing.
             </p>
+            <div>
+              <MoreLink href="/contact?reason=care_circle">Enquire about Family Care Circle</MoreLink>
+            </div>
           </div>
         </div>
       </Section>
@@ -156,7 +192,8 @@ export default async function HowItWorksPage() {
 
       <CallToAction
         title="Tell us who needs care"
-        body="You see the price before you send your request, and you only pay once you have chosen your caregiver."
+        body="Send a care request and our team will review it and contact you about the next steps."
+        label="Submit a care request"
       />
     </>
   )

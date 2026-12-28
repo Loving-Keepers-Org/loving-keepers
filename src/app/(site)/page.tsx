@@ -2,24 +2,15 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { AbroadIcon, CheckedIcon } from "@/components/brand/care-icons"
-import {
-  CallToAction,
-  CheckList,
-  H2,
-  MoreLink,
-  PricesUnavailable,
-  QuestionList,
-  Section,
-  ServiceGroups,
-  feeSentence,
-} from "@/components/site/blocks"
+import { CallToAction, CheckList, H2, MoreLink, NonClinicalNotice, PricesUnavailable, QuestionList, Section, feeSentence } from "@/components/site/blocks"
 import { CareQuiz, type QuizAudience, type QuizRates } from "@/components/site/care-quiz"
-import { BECOME_CAREGIVER_HREF, BOOK_CARE_HREF } from "@/components/site/links"
+import { BECOME_CAREGIVER_HREF, BOOK_CARE_HREF, CUSTOM_PLACEMENT_HREF, HOSPITAL_SUPPORT_HREF } from "@/components/site/links"
 import { primaryButton, secondaryButton } from "@/components/site/site-header"
 import { faqGroups } from "@/content/faq"
+import { HOSPITAL_SERVICE, SERVICE_DETAIL } from "@/content/services"
 import { formatNaira } from "@/lib/money"
-import { getPublicRates, lowestByKind, type PublicRates } from "@/lib/public/rates"
-import { PACKAGE_KINDS, PACKAGE_KIND_LABEL, PACKAGE_PER } from "@/lib/packages"
+import { getPublicRates, type PublicRates } from "@/lib/public/rates"
+import { servicePhoto } from "@/lib/site/service-photos"
 // Illustrative photos (AI-generated, not our caregivers or clients). See src/assets/photos/CREDITS.md.
 import heroPhoto from "@/assets/photos/family-care.jpg"
 import caregiverTeam from "@/assets/photos/caregiver-team.jpg"
@@ -29,14 +20,15 @@ import { COMPANY } from "@/content/company"
 import newMother from "@/assets/photos/mother-and-baby.jpg"
 import olderParents from "@/assets/photos/elderly-companionship.jpg"
 import careCoordination from "@/assets/photos/care-coordination.jpg"
+import hospitalPhoto from "@/assets/photos/hospital-accompaniment.jpg"
 
 // Rebuilt in the background at most every 10 minutes, so rate card changes in admin reach the site.
 export const revalidate = 600
 
 export const metadata: Metadata = {
-  title: "Loving Keepers: trusted caregivers for your family",
+  title: "Loving Keepers: care you can trust, people who truly care",
   description:
-    "Book vetted, independent caregivers in Nigeria for children, older parents and loved ones with extra needs, by the day, week or month. A coordinator confirms every match.",
+    "Loving Keepers sources, screens and matches caregivers in Nigeria for elderly care, personal care, childcare, mother and baby support, special-needs support, everyday help and hospital companionship.",
   alternates: { canonical: "/" },
 }
 
@@ -49,7 +41,7 @@ function OrganizationData() {
     name: "Loving Keepers",
     url: site,
     logo: `${site}/brand/mark-1024.png`,
-    slogan: "Trusted caregivers for your family",
+    slogan: "Care you can trust. People who truly care.",
     areaServed: { "@type": "Country", name: "Nigeria" },
     ...(COMPANY.email ? { email: COMPANY.email } : {}),
     ...(COMPANY.phone ? { telephone: COMPANY.phone } : {}),
@@ -63,19 +55,35 @@ export default async function Home() {
     <>
       <OrganizationData />
       <Hero />
-      {rates && <Finder rates={rates} />}
-      <HowItWorks />
+      <Hospital rates={rates} />
       <Services rates={rates} />
-      <Safety />
-      <FromAbroad />
+      {rates && <Finder rates={rates} />}
+      <WhyUs />
+      <CustomPlacement />
+      <HowItWorks />
+      <FamiliesAnywhere />
       <ForCaregivers />
       <Questions rates={rates} />
       <CallToAction
-        title="Tell us who needs care"
-        body="Create an account, add who the care is for and choose your days. A coordinator takes it from there."
+        title="Let's find the right care for someone you love"
+        body="Tell us what kind of support you need, and our team will help you understand the next steps."
+        label="Find a caregiver"
       />
+      <Section className="bg-bg">
+        <NonClinicalNotice />
+      </Section>
     </>
   )
+}
+
+/** The lowest daily price for a service, or the lowest price of any plan if it has no daily one. */
+function fromLine(rates: PublicRates, code: string) {
+  const plans = rates.packages.filter((p) => p.serviceCode === code || p.serviceCode === null)
+  const daily = plans.filter((p) => p.kind === "shift")
+  const pool = daily.length ? daily : plans
+  if (!pool.length) return null
+  const low = pool.reduce((a, b) => (b.priceKobo < a.priceKobo ? b : a))
+  return `From ${formatNaira(low.priceKobo)} ${low.kind === "monthly" ? "a month" : low.kind === "weekly" ? "a week" : "a day"}`
 }
 
 // "Find the right care" quiz: one entry per audience, with the service we suggest first.
@@ -168,22 +176,20 @@ function Hero() {
       />
       <div className="mx-auto flex min-h-[760px] max-w-6xl items-end px-5 pt-72 pb-12 sm:min-h-[820px] sm:pb-16 lg:min-h-[min(100svh,900px)] lg:items-center lg:pt-32 lg:pb-24">
         <div className="max-w-lg">
-          <h1 className="text-[2.75rem] leading-[1.05] text-white sm:text-6xl lg:text-7xl">
-            Trusted caregivers for your family
-          </h1>
+          <h1 className="text-[2.75rem] leading-[1.05] text-white sm:text-6xl lg:text-7xl">Care you can trust. People who truly care.</h1>
           <p className="mt-6 max-w-[46ch] text-xl text-white">
-            Book vetted caregivers in Nigeria for children, older parents and loved ones with extra needs.
-            Choose care by the day, week or month. A coordinator confirms every match.
+            Finding the right person to care for someone you love should not be difficult. We source, screen and match
+            caregivers, and we take verification seriously, so you can feel more confident about who comes into your home.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={BOOK_CARE_HREF} className={primaryButton}>
-              Book care
+              Find a caregiver
             </Link>
             <Link
-              href={BECOME_CAREGIVER_HREF}
+              href="/services"
               className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md border-2 border-white px-5 font-bold text-white transition-[background-color,transform] duration-150 hover:bg-white/15 active:translate-y-px"
             >
-              Become a caregiver
+              Explore our services
             </Link>
           </div>
           <p className="mt-6 text-white/85">Coming soon...</p>
@@ -193,31 +199,179 @@ function Hero() {
   )
 }
 
+function Hospital({ rates }: { rates: PublicRates | null }) {
+  const from = rates ? fromLine(rates, HOSPITAL_SERVICE) : null
+  return (
+    <Section id="hospital-support" className="bg-surface">
+      <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div>
+          <p className="font-bold text-text-muted">Hospital accompaniment and bedside companionship</p>
+          <H2 className="mt-3">You can&apos;t always be there. We can help you be there in another way.</H2>
+          <p className="mt-5 max-w-[56ch] text-lg">
+            Work, distance and other responsibilities can make it hard to go with a loved one to hospital appointments,
+            or stay with them in hospital. We can arrange a suitable caregiver for non-clinical company and practical help.
+          </p>
+          <CheckList
+            className="mt-6 text-lg"
+            items={[
+              "Hospital and appointment accompaniment",
+              "Company during hospital visits",
+              "Bedside companionship on day and night shifts",
+              "Agreed updates to authorised family contacts",
+              "Practical help within the caregiver's competence and hospital rules",
+            ]}
+          />
+          <p className="mt-6 max-w-[56ch] text-muted-foreground">
+            Round-the-clock cover needs two caregivers working separate 12-hour shifts.
+            {from && ` ${from}.`}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href={HOSPITAL_SUPPORT_HREF} className={primaryButton}>
+              Request hospital support
+            </Link>
+            <MoreLink href={`/services#${HOSPITAL_SERVICE}`}>Learn more</MoreLink>
+          </div>
+        </div>
+        <Image
+          src={hospitalPhoto}
+          alt="A caregiver walking beside an older man with a walking stick, outside a clinic"
+          placeholder="blur"
+          sizes="(min-width: 1024px) 520px, 100vw"
+          className="aspect-[4/3] w-full rounded-[20px] object-cover lg:aspect-[4/5]"
+        />
+      </div>
+    </Section>
+  )
+}
+
+function Services({ rates }: { rates: PublicRates | null }) {
+  return (
+    <Section id="services" className="bg-bg">
+      <H2>Support for every stage of life</H2>
+      <p className="mt-4 max-w-[62ch] text-lg text-muted-foreground">
+        Every family has different care needs. Whether you need regular help at home, support for an older parent, help
+        with your child or someone with the right experience for a loved one with additional needs, we can help you find
+        suitable care.
+      </p>
+      {rates ? (
+        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {rates.services.map((s) => {
+            const from = fromLine(rates, s.code)
+            return (
+              <li key={s.code} className="flex flex-col overflow-hidden rounded-[20px] bg-surface ring-1 ring-line">
+                <Image src={servicePhoto(s.code)} alt="" placeholder="blur" sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="aspect-[3/2] w-full object-cover" />
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="text-xl">
+                    <Link href={`/services#${s.code}`} className="underline-offset-4 hover:underline">
+                      {s.name}
+                    </Link>
+                  </h3>
+                  <p className="mt-2 flex-1 text-muted-foreground">{SERVICE_DETAIL[s.code]?.summary ?? s.description}</p>
+                  {from && <p className="mt-4 font-bold">{from}</p>}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <div className="mt-10">
+          <PricesUnavailable />
+        </div>
+      )}
+      {rates && <p className="mt-8 max-w-[65ch] text-muted-foreground">{feeSentence(rates)}</p>}
+      <div className="mt-6 flex flex-wrap gap-x-8">
+        <MoreLink href="/services">View all services</MoreLink>
+        <MoreLink href="/pricing">See every price</MoreLink>
+      </div>
+    </Section>
+  )
+}
+
 function Finder({ rates }: { rates: PublicRates }) {
   const audiences = AUDIENCES.filter((a) => rates.services.some((s) => s.code === a.serviceCode))
   if (audiences.length === 0) return null
   return <CareQuiz id="find-care" audiences={audiences} rates={quizRates(rates)} bookHref={BOOK_CARE_HREF} />
 }
 
-function HowItWorks() {
-  const steps = [
+function WhyUs() {
+  const points = [
+    { title: "Caregiver verification", body: "We check each caregiver's identity and ask for relevant supporting documents before we consider them for a placement." },
     {
-      title: "Tell us who needs care, and when",
-      body: "Choose the service, the area and the days. You see the full price before you pay anything.",
+      title: "Training and certificate checks",
+      body: "We review relevant training certificates and, where possible, take steps to verify them with the institution or organisation that issued them.",
     },
-    {
-      title: "A coordinator sends you 1 to 3 caregivers",
-      body: "We shortlist checked caregivers who are approved for that service, live nearby and are free on your days, ring them to confirm, and send you their profiles.",
-    },
-    {
-      title: "Pay, then follow every visit",
-      body: "Pay through Paystack. The caregiver checks in and out in the app, so you and anyone you add can see each visit.",
-    },
+    { title: "Experience and suitability", body: "We consider previous experience, references, practical skills and suitability for the particular assignment." },
+    { title: "Careful matching", body: "We look at the needs of the person receiving care before recommending a caregiver." },
+    { title: "Ongoing communication", body: "We encourage families and our team to keep talking, so concerns and feedback are dealt with." },
+    { title: "Booking coordination and follow-up", body: "We manage the booking, communication and follow-up, so you always have a clear point of contact." },
   ]
   return (
-    <Section id="how-it-works" className="bg-surface">
-      <H2>How booking works</H2>
-      <ol className="mt-10 grid gap-10 md:grid-cols-3">
+    <section id="why-us" className="scroll-mt-4 bg-foreground text-white [&_:focus-visible]:outline-white">
+      <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+        <span className="inline-flex size-14 items-center justify-center rounded-md bg-white/10">
+          <CheckedIcon className="size-8" />
+        </span>
+        <h2 className="mt-6 max-w-[20ch] text-3xl sm:text-5xl lg:text-6xl">We take caregiving seriously</h2>
+        <p className="mt-5 max-w-[60ch] text-lg text-white/85">
+          Inviting someone into your home to care for a loved one takes trust. That is why we don&apos;t simply assign the
+          first available person: we screen, verify training and match caregivers to each family&apos;s needs.
+        </p>
+        <ul className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {points.map((p) => (
+            <li key={p.title}>
+              <h3 className="text-xl text-white">{p.title}</h3>
+              <p className="mt-2 text-white/80">{p.body}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-10 max-w-[60ch] text-white/80">Screening reduces risk but cannot remove it completely.</p>
+        <Link href="/safety" className="mt-4 inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+          Learn about our standards
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+function CustomPlacement() {
+  return (
+    <Section id="custom-placement" className="bg-surface">
+      <div className="grid gap-8 rounded-[20px] bg-mist p-6 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+        <div>
+          <H2>Need a dedicated caregiver for your home or family?</H2>
+          <p className="mt-4 max-w-[58ch] text-lg">
+            For long-term, live-in, direct employment or relocation arrangements, we source, screen and shortlist suitable
+            candidates and help coordinate the placement.
+          </p>
+        </div>
+        <div className="flex flex-col items-start gap-4">
+          <p className="text-lg">
+            <span className="font-heading text-3xl font-extrabold">From ₦150,000</span>
+            <span className="block text-muted-foreground">
+              A one-time recruitment and placement fee. The caregiver&apos;s salary and any relocation or transport costs are separate.
+            </span>
+          </p>
+          <Link href={CUSTOM_PLACEMENT_HREF} className={primaryButton}>
+            Request a custom placement
+          </Link>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+function HowItWorks() {
+  const steps = [
+    { title: "Tell us what you need", body: "Send a short request about the person who needs care, the support they need and your preferred schedule." },
+    { title: "We review your request", body: "Our team looks at the level of support needed and the kind of caregiver who would suit." },
+    { title: "We match you with a caregiver", body: "We find a suitable caregiver based on the care needed, availability, experience and relevant training." },
+    { title: "Confirm your booking", body: "Once the details are agreed, you confirm the booking and pay securely online." },
+    { title: "Care begins", body: "The caregiver gives the agreed support, and our team stays available for any questions or concerns." },
+  ]
+  return (
+    <Section id="how-it-works" className="bg-bg">
+      <H2>Getting the right care is simple</H2>
+      <ol className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
         {steps.map((s, i) => (
           <li key={s.title} className="flex flex-col gap-3">
             <span aria-hidden className="font-heading text-5xl font-extrabold text-muted-foreground">
@@ -227,105 +381,23 @@ function HowItWorks() {
               <span className="sr-only">Step {i + 1}: </span>
               {s.title}
             </h3>
-            <p className="max-w-[40ch] text-muted-foreground">{s.body}</p>
+            <p className="text-muted-foreground">{s.body}</p>
           </li>
         ))}
       </ol>
-      <div className="mt-8">
-        <MoreLink href="/how-it-works">More about how booking works</MoreLink>
+      <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+        <Link href={BOOK_CARE_HREF} className={primaryButton}>
+          Book care now
+        </Link>
+        <MoreLink href="/how-it-works">More about how it works</MoreLink>
       </div>
     </Section>
   )
 }
 
-function Services({ rates }: { rates: PublicRates | null }) {
+function FamiliesAnywhere() {
   return (
-    <Section id="services" className="bg-bg">
-      <H2>Care for every stage of family life</H2>
-      <p className="mt-3 max-w-[60ch] text-muted-foreground">
-        Our caregivers give everyday care and company. They are not nurses, and we don&apos;t offer nursing care.
-      </p>
-      <div className="mt-10">{rates ? <ServiceGroups rates={rates} linkToDetail /> : <PricesUnavailable />}</div>
-      {rates && <PlanPrices rates={rates} />}
-      {rates && (
-        <p className="mt-8 max-w-[65ch]">
-          {feeSentence(rates)}
-        </p>
-      )}
-      <div className="mt-6">
-        <MoreLink href="/services">Prices, fees and the price estimator</MoreLink>
-      </div>
-    </Section>
-  )
-}
-
-/** "Daily from ₦18,000", "Weekly from ₦55,000", "Monthly from ₦200,000", for any service. */
-function PlanPrices({ rates }: { rates: PublicRates }) {
-  const low = lowestByKind(rates)
-  const plans = PACKAGE_KINDS.flatMap((k) => (low[k] ? [{ kind: k, pkg: low[k] }] : []))
-  if (!plans.length) return null
-  return (
-    <ul className="mt-8 grid gap-4 sm:grid-cols-3">
-      {plans.map(({ kind, pkg }) => (
-        <li key={kind} className="rounded-xl bg-surface p-5 ring-1 ring-line">
-          <p className="font-bold">{PACKAGE_KIND_LABEL[kind]}</p>
-          <p className="mt-1 font-heading text-2xl font-extrabold tabular-nums">
-            <span className="font-sans text-base font-normal text-muted-foreground">from </span>
-            {formatNaira(pkg.priceKobo)}
-            <span className="font-sans text-base font-normal text-muted-foreground"> {PACKAGE_PER[kind]}</span>
-          </p>
-          <p className="mt-1 text-base text-muted-foreground">{pkg.name}</p>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function Safety() {
-  return (
-    <section id="safety" className="scroll-mt-4 bg-foreground text-white [&_:focus-visible]:outline-white">
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
-        <div>
-          <span className="inline-flex size-14 items-center justify-center rounded-md bg-white/10">
-            <CheckedIcon className="size-8" />
-          </span>
-          <h2 className="mt-6 text-3xl sm:text-5xl lg:text-6xl">Every caregiver is checked before their first booking.</h2>
-          <CheckList
-            tone="inherit"
-            className="mt-8 text-lg"
-            items={[
-              "Their ID document is checked and their identity verified",
-              "Their home address is checked",
-              "Two references are called",
-              "They pass an interview and a practical assessment",
-              "Each service they offer is approved on its own",
-            ]}
-          />
-          <Link href="/safety" className="mt-8 inline-flex min-h-11 items-center font-bold underline underline-offset-4">
-            How we keep care safe
-          </Link>
-        </div>
-        <div className="self-end rounded-[20px] bg-white/10 p-6 sm:p-8">
-          <h3 className="text-2xl">On every booking</h3>
-          <CheckList
-            tone="inherit"
-            className="mt-5"
-            items={[
-              "A coordinator confirms every match",
-              "Families confirm their ID before their first booking",
-              "Caregivers check in and out with the time and place recorded",
-              "An emergency button alerts our coordinator and your emergency contact",
-            ]}
-          />
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function FromAbroad() {
-  return (
-    <Section className="bg-bg">
+    <Section className="bg-surface">
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
         <Image
           src={careCoordination}
@@ -335,18 +407,21 @@ function FromAbroad() {
           className="aspect-[4/3] w-full rounded-[20px] object-cover object-[50%_30%] lg:aspect-[4/5]"
         />
         <div>
-          <span className="inline-flex size-12 items-center justify-center rounded-md bg-surface">
+          <span className="inline-flex size-12 items-center justify-center rounded-md bg-mist">
             <AbroadIcon className="size-7" />
           </span>
-          <H2 className="mt-5">Book care for a parent from abroad</H2>
+          <H2 className="mt-5">Supporting families, wherever they are</H2>
           <div className="mt-5 flex flex-col gap-4 text-lg">
+            <p>You do not have to be close by to stay involved in a loved one&apos;s care.</p>
             <p>
-              You can book and pay from anywhere. Enter your parent’s address in Nigeria and a local emergency contact.
-              You can also invite siblings or a neighbour to see visit updates.
+              If you live in another city or outside Nigeria, we make it easier to arrange support for your loved one here.
+              Booking coordination and ordinary communication are part of our service.
             </p>
-            <p>A coordinator rings each caregiver before you see their profile, and you choose who comes.</p>
+            <p>
+              Family Care Circle is for families who want extra, structured updates about their loved one&apos;s care.
+            </p>
             <div>
-              <MoreLink href="/how-it-works#from-abroad">How booking from abroad works</MoreLink>
+              <MoreLink href="/how-it-works#care-circle">Learn about Family Care Circle</MoreLink>
             </div>
           </div>
         </div>
@@ -355,49 +430,31 @@ function FromAbroad() {
   )
 }
 
-
 function ForCaregivers() {
   return (
-    <Section id="for-caregivers" className="bg-surface">
-      <div className="grid gap-10 lg:grid-cols-2">
+    <Section id="for-caregivers" className="bg-bg">
+      <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
         <div>
-          <H2>Work as a Loving Keepers caregiver</H2>
+          <H2>Join the Loving Keepers caregiver network</H2>
           <p className="mt-4 max-w-[52ch] text-lg">
-            Choose the services you offer, the areas you travel to and the hours you are free. We find the families,
-            handle payment and support you on every booking.
+            Are you a trained caregiver with the right attitude, experience and commitment to quality care? We welcome
+            caregivers who are patient, dependable and professional, and who work within their training and experience.
           </p>
           <p className="mt-4 max-w-[52ch] text-lg">You see your pay for each booking before you accept it.</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href={BECOME_CAREGIVER_HREF} className={secondaryButton}>
-              Join the caregiver waitlist
+              Join our caregiver network
             </Link>
-            <MoreLink href="/for-caregivers">Requirements and how it works</MoreLink>
+            <MoreLink href="/for-caregivers">Who can apply and how</MoreLink>
           </div>
         </div>
-        <div className="flex flex-col gap-6">
-          <Image
-            src={caregiverTeam}
-            alt="A female and a male caregiver in sage-green uniforms, smiling"
-            placeholder="blur"
-            sizes="(min-width: 1024px) 520px, 100vw"
-            className="aspect-[4/3] w-full rounded-[20px] object-cover object-[50%_20%]"
-          />
-          <div className="rounded-[20px] bg-bg p-6 sm:p-8">
-          <h3 className="text-2xl">What you need to apply</h3>
-          <CheckList
-            className="mt-5"
-            items={[
-              "You are 18 or older",
-              "A government ID",
-              "Two people who can give you a reference",
-              "A smartphone, to check in and out of visits",
-            ]}
-          />
-          <p className="mt-5 text-muted-foreground">
-            The application saves as you go, so you can stop and finish it later.
-          </p>
-          </div>
-        </div>
+        <Image
+          src={caregiverTeam}
+          alt="A female and a male caregiver in sage-green uniforms, smiling"
+          placeholder="blur"
+          sizes="(min-width: 1024px) 520px, 100vw"
+          className="aspect-[4/3] w-full rounded-[20px] object-cover object-[50%_20%]"
+        />
       </div>
     </Section>
   )
@@ -405,7 +462,14 @@ function ForCaregivers() {
 
 function Questions({ rates }: { rates: PublicRates | null }) {
   const all = faqGroups(rates).flatMap((g) => g.items)
-  const pick = ["Are the caregivers employed by Loving Keepers?", "What if the caregiver can't come?", "What if I need to cancel?", "How do I pay?", "Do you offer nursing or medical care?"]
+  const pick = [
+    "Are your caregivers verified?",
+    "Are your caregivers nurses or doctors?",
+    "Can I book a caregiver for one day?",
+    "Are transport costs included?",
+    "Do you provide 24-hour hospital companionship?",
+    "What if I need to cancel?",
+  ]
   const items = pick.map((q) => all.find((i) => i.q === q)).filter((i) => !!i)
   return (
     <Section id="questions" className="bg-surface">

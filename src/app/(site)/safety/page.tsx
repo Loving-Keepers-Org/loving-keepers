@@ -1,78 +1,70 @@
 import { Mark } from "@/components/brand/mark"
-import { CallToAction, CheckList, H2, PageIntro, Section } from "@/components/site/blocks"
+import { CallToAction, CheckList, H2, NonClinicalNotice, PageIntro, Section } from "@/components/site/blocks"
 import { disputeSentence, getPublicRates } from "@/lib/public/rates"
 import { pageMetadata } from "@/lib/site/metadata"
 
 export const revalidate = 600
 
 export const metadata = pageMetadata({
-  title: "Safety: how we check caregivers",
+  title: "Safety and trust",
   description:
-    "Every Loving Keepers caregiver passes ID, address and reference checks, an interview and a practical assessment before their first booking. How we verify families, record visits and handle emergencies.",
+    "How Loving Keepers screens caregivers: identity checks, training and certificate verification, experience and references, role suitability, conduct expectations and ongoing feedback.",
   path: "/safety",
 })
 
 const VETTING = [
+  { title: "Identity verification", body: "We ask for and review identification documents to confirm the caregiver's identity." },
   {
-    title: "Application",
-    body: "They tell us about their experience, the age groups they care for and the services they want to offer, and upload their documents. They agree to background checks.",
+    title: "Training and certificate verification",
+    body: "We ask for relevant training certificates and qualifications. Where possible, we confirm them with the institution or training organisation. An uploaded certificate alone is not proof that it is genuine.",
   },
+  { title: "Experience review", body: "We ask about previous caregiving roles, responsibilities, experience and the kinds of people they have supported." },
+  { title: "References", body: "Where applicable, we ask for and check professional or previous work references." },
   {
-    title: "Identity",
-    body: "We check their government ID document and verify their identity through a verification provider.",
+    title: "Role suitability",
+    body: "We assess whether their experience and training suit the type of care requested. Someone suitable for companionship may not be suitable for personal care or a special-needs assignment.",
   },
-  {
-    title: "Address",
-    body: "We check where they live, which is also how we match them to nearby families.",
-  },
-  {
-    title: "References",
-    body: "We call two people who know their work, such as a former employer or a family they cared for.",
-  },
-  {
-    title: "Interview and practical assessment",
-    body: "A coordinator meets them, and they show how they would handle real care situations.",
-  },
-  {
-    title: "Approval, one service at a time",
-    body: "Each service they offer is approved separately. A caregiver approved for childcare is not offered postpartum or special-needs bookings unless approved for those too.",
-  },
+  { title: "Conduct and professional expectations", body: "Caregivers are expected to show professionalism, respect, patience, confidentiality and responsibility." },
+  { title: "Ongoing feedback", body: "We encourage families to report concerns and share feedback, so service quality can be monitored." },
+  { title: "Booking coordination and follow-up", body: "We manage the booking, keep in touch with families and follow up on the service." },
 ]
 
 export default async function SafetyPage() {
   const rates = await getPublicRates()
   return (
     <>
-      <PageIntro title="How we keep care safe">
-        <p>
-          You are letting someone into your home to care for a person you love. Here is what we do before, during and
-          after every booking.
+      <PageIntro title="Trust begins with the right checks">
+        <p>Choosing someone to care for a loved one is a major decision, and screening caregivers is a central part of our service.</p>
+        <p className="text-muted-foreground">
+          Willingness to care isn&apos;t enough. Relevant knowledge, training, experience, conduct and suitability matter.
         </p>
       </PageIntro>
 
       <section id="vetting" className="scroll-mt-4 bg-foreground text-white [&_:focus-visible]:outline-white">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
           <Mark tone="white" className="size-14" />
-          <h2 className="mt-6 max-w-[22ch] text-3xl sm:text-5xl lg:text-6xl">
-            Every caregiver is checked before their first booking.
-          </h2>
-          <ol className="mt-12 grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+          <h2 className="mt-6 max-w-[22ch] text-3xl sm:text-5xl lg:text-6xl">Our caregiver screening process</h2>
+          <p className="mt-5 max-w-[60ch] text-lg text-white/85">
+            Our difference is the work behind each match: sourcing, identity checks, certificate review, experience and
+            reference checks, a suitability assessment, coordination and follow-up.
+          </p>
+          <ol className="mt-12 grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-4">
             {VETTING.map((v, i) => (
               <li key={v.title}>
                 <h3 className="text-xl">
                   <span className="mr-2 font-heading" aria-hidden>
                     {i + 1}.
                   </span>
-                  <span className="sr-only">Stage {i + 1}: </span>
+                  <span className="sr-only">Step {i + 1}: </span>
                   {v.title}
                 </h3>
-                <p className="mt-2 text-lg">{v.body}</p>
+                <p className="mt-2 text-white/85">{v.body}</p>
               </li>
             ))}
           </ol>
           <p className="mt-12 max-w-[60ch] text-lg">
-            Caregivers&apos; documents and check results are kept in private storage that only our coordinators can
-            open, through links that expire after a few minutes.
+            Caregivers&apos; documents and check results are kept in private storage that only our coordinators can open,
+            through links that expire after a few minutes.
           </p>
         </div>
       </section>
@@ -82,8 +74,8 @@ export default async function SafetyPage() {
           <div>
             <H2>A person confirms every match</H2>
             <p className="mt-4 max-w-[52ch] text-lg">
-              Our app suggests caregivers who are approved for the service, nearby and free. A coordinator then rings
-              them, checks they are right for your family and confirms before you see their profiles.
+              We never match on availability alone. A coordinator looks at the needs of the person receiving care, checks
+              the caregiver is right for your family and confirms before you see their profile.
             </p>
             <p className="mt-4 max-w-[52ch] text-lg text-muted-foreground">
               Personal care, mother and baby support and special-needs care always get a conversation with a coordinator first.
@@ -145,24 +137,50 @@ export default async function SafetyPage() {
       </Section>
 
       <Section id="limits" className="bg-surface">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
-          <H2>What our caregivers don&apos;t do</H2>
-          <div className="flex flex-col gap-4 text-lg">
-            <p>
-              Our caregivers give everyday care, company and help at home. They are not nurses, and they don&apos;t give
-              injections, dress wounds or carry out other nursing tasks.
-            </p>
-            <p className="text-muted-foreground">
-              If your relative needs nursing or medical care, please arrange it with a licensed provider. Our caregiver
-              can work alongside them.
+        <H2>A non-clinical service</H2>
+        <NonClinicalNotice className="mt-8 bg-bg" />
+        <div className="mt-10 grid gap-10 lg:grid-cols-2">
+          <div>
+            <h3 className="text-2xl">Please don&apos;t ask caregivers to</h3>
+            <CheckList
+              className="mt-4 text-lg"
+              items={[
+                "Carry out medical procedures",
+                "Give injections or medical treatment",
+                "Give medical advice or diagnoses",
+                "Dress wounds or carry out other clinical duties",
+                "Carry out clinical monitoring",
+                "Provide physiotherapy, occupational therapy, speech therapy, ABA or other specialist therapy",
+                "Do anything outside their verified training and competence",
+              ]}
+            />
+          </div>
+          <div>
+            <h3 className="text-2xl">Our commitment to families</h3>
+            <CheckList
+              className="mt-4 text-lg"
+              items={[
+                "Take caregiver screening seriously",
+                "Match caregivers to the care that is needed",
+                "Communicate clearly about the service",
+                "Encourage respectful treatment of every client",
+                "Deal with service concerns through a proper process",
+              ]}
+            />
+            <p className="mt-6 text-muted-foreground">
+              Verification reduces risk but cannot guarantee that no incident will happen. Please give us accurate
+              information about the person&apos;s needs and any relevant risks, so we can make the right matching decisions.
+              We will never describe a caregiver as a nurse, therapist or other regulated professional unless the
+              qualification and registration have been checked where applicable.
             </p>
           </div>
         </div>
       </Section>
 
       <CallToAction
-        title="Book care you can check"
-        body="See who is coming, what it costs and every visit record, from your phone."
+        title="Find care with confidence"
+        body="Tell us what support you need, and we will match a screened, suitable caregiver."
+        label="Find a caregiver"
         secondary={{ href: "/how-it-works", label: "How booking works" }}
       />
     </>

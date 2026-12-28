@@ -5,5 +5,5 @@ export const size = OG_SIZE
 export const contentType = OG_CONTENT_TYPE
 
 export default function Image() {
-  return ogImage({ title: "Services and prices", line: "Daily, weekly and monthly care, with the full price shown before you pay." })
+  return ogImage({ title: "Our services", line: "Elderly care, personal care, childcare, mother and baby, special needs, daily living and hospital support." })
 }

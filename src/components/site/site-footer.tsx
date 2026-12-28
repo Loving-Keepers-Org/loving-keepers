@@ -29,8 +29,8 @@ export function SiteFooter() {
         <div className="flex flex-col gap-3">
           <Wordmark tone="white" />
           <p className="max-w-[38ch]">
-            Trusted caregivers for your family in Nigeria, booked by the day, week or month. A coordinator
-            confirms every match.
+            Care you can trust. People who truly care. We source, screen and match caregivers for families in
+            Nigeria.
           </p>
           {socials.length > 0 && (
             <ul className="flex flex-wrap gap-x-4">
@@ -46,7 +46,7 @@ export function SiteFooter() {
         </div>
 
         <Column title="Families">
-          {NAV.slice(0, 3).map((l) => (
+          {NAV.filter((l) => !["/for-caregivers", "/contact"].includes(l.href)).map((l) => (
             <li key={l.href}>
               <Link href={l.href} className={footLink}>
                 {l.label}
@@ -62,8 +62,8 @@ export function SiteFooter() {
 
         <Column title="Caregivers">
           <li>
-            <Link href={NAV[3].href} className={footLink}>
-              Working with us
+            <Link href="/for-caregivers" className={footLink}>
+              Join our caregiver network
             </Link>
           </li>
           <li>
@@ -86,6 +86,11 @@ export function SiteFooter() {
               </Link>
             </li>
           ))}
+          <li>
+            <Link href="/contact" className={footLink}>
+              Contact us
+            </Link>
+          </li>
           <li>
             <Link href="/log-in" className={footLink}>
               Log in

@@ -1,9 +1,12 @@
 // Public site navigation.
 export const NAV = [
-  { href: "/services", label: "Services and prices" },
+  { href: "/services", label: "Our services" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/custom-placement", label: "Custom caregiver placement" },
   { href: "/how-it-works", label: "How it works" },
-  { href: "/safety", label: "Safety" },
+  { href: "/safety", label: "Safety and trust" },
   { href: "/for-caregivers", label: "For caregivers" },
+  { href: "/contact", label: "Contact us" },
 ] as const
 
 export const MORE = [
@@ -19,6 +22,11 @@ export const LEGAL = [
 
 export const BOOK_CARE_HREF = "/book"
 export const BECOME_CAREGIVER_HREF = "/join"
+/** Opens booking with hospital support chosen. */
+export const HOSPITAL_SUPPORT_HREF = "/book?service=appointment_accompaniment"
+export const CUSTOM_PLACEMENT_HREF = "/custom-placement"
+export const PRICING_HREF = "/pricing"
+export const CONTACT_HREF = "/contact"
 
 // The header's dropdowns. Icons are named here and drawn by the header (client) component.
 export type MenuIcon = "older" | "child" | "home" | "steps" | "abroad" | "circle" | "questions" | "about" | "why" | "pay" | "apply" | "login" | "prices" | "estimate" | "packages"
@@ -26,22 +34,23 @@ export type MenuLink = { href: string; label: string; description?: string; meta
 export type ServiceGroupMenu = { title: string; icon: MenuIcon; links: MenuLink[] }
 
 export const SERVICES_SIDE: MenuLink[] = [
-  { href: "/services", label: "All services and prices", description: "What each service includes", icon: "prices" },
-  { href: "/services#estimate", label: "Price estimator", description: "See the full price for your days", icon: "estimate" },
-  { href: "/services#packages", label: "Daily, weekly and monthly prices", description: "Care at a set price", icon: "packages" },
+  { href: "/services", label: "All services", description: "What each service includes", icon: "prices" },
+  { href: "/services#appointment_accompaniment", label: "Hospital support", description: "Appointments and bedside company", icon: "packages" },
+  { href: "/custom-placement", label: "Custom caregiver placement", description: "Long-term, live-in or relocation", icon: "home" },
+  { href: "/pricing", label: "Pricing", description: "Daily, weekly and monthly prices", icon: "estimate" },
 ]
 
 export const HOW_IT_WORKS_MENU: MenuLink[] = [
   { href: "/how-it-works", label: "How booking works", description: "From your request to the first visit", icon: "steps" },
   { href: "/how-it-works#from-abroad", label: "Booking from abroad", description: "Arrange care for a parent in Nigeria", icon: "abroad" },
-  { href: "/how-it-works#care-circle", label: "Family care circle", description: "Let relatives follow each visit", icon: "circle" },
+  { href: "/how-it-works#care-circle", label: "Family Care Circle", description: "Extra updates for families far away", icon: "circle" },
   { href: "/faq", label: "Questions", description: "Payments, cancelling, what if plans change", icon: "questions" },
   { href: "/about", label: "About us", description: "Who we are and how we work", icon: "about" },
 ]
 
 export const CAREGIVER_MENU: MenuLink[] = [
-  { href: "/for-caregivers", label: "Work with us", description: "Choose your services, areas and hours", icon: "why" },
-  { href: "/for-caregivers#pay", label: "Pay and requirements", description: "What you keep and what you need", icon: "pay" },
+  { href: "/for-caregivers", label: "Join our caregiver network", description: "Who we look for and how we screen", icon: "why" },
+  { href: "/for-caregivers#who-can-apply", label: "Who can apply", description: "Experience, training and documents", icon: "pay" },
   { href: BECOME_CAREGIVER_HREF, label: "Join the caregiver waitlist", description: "Free, takes two minutes", icon: "apply" },
   { href: "/log-in?next=/caregiver", label: "Caregiver log in", description: "Your offers, visits and pay", icon: "login" },
 ]

@@ -1,192 +1,158 @@
+import Image from "next/image"
+import Link from "next/link"
 import { X } from "lucide-react"
-import {
-  CallToAction,
-  CancellationList,
-  CheckList,
-  H2,
-  PackagesTable,
-  PageIntro,
-  PricesUnavailable,
-  Section,
-  feeSentence,
-} from "@/components/site/blocks"
-import { PriceEstimator } from "@/components/site/price-estimator"
-import { BOOK_CARE_HREF } from "@/components/site/links"
-import { SERVICE_DETAIL, SERVICE_GROUPS } from "@/content/services"
+import { CallToAction, CheckList, MoreLink, NonClinicalNotice, PageIntro } from "@/components/site/blocks"
+import { CUSTOM_PLACEMENT_HREF, HOSPITAL_SUPPORT_HREF } from "@/components/site/links"
+import { primaryButton, secondaryButton } from "@/components/site/site-header"
+import { HOSPITAL_SERVICE, SERVICE_DETAIL, SERVICE_GROUPS } from "@/content/services"
 import { formatNaira } from "@/lib/money"
-import { getPublicRates, percent } from "@/lib/public/rates"
+import { getPublicRates, type PublicRates } from "@/lib/public/rates"
 import { pageMetadata } from "@/lib/site/metadata"
+import { servicePhoto } from "@/lib/site/service-photos"
 
 export const revalidate = 600
 
 export const metadata = pageMetadata({
-  title: "Services and prices",
+  title: "Our services",
   description:
-    "Daily, weekly and monthly prices for caregivers in Nigeria: elderly support, childcare, appointment accompaniment, postpartum help, special-needs companions and domestic help.",
+    "Elderly care and companionship, personal care, childcare, mother and baby support, special-needs support, daily living help, hospital accompaniment and custom caregiver placement in Nigeria.",
   path: "/services",
 })
 
+type Service = PublicRates["services"][number]
+
+/** "From ₦18,000 a day", from the service's own plans. */
+function fromLine(rates: PublicRates | null, code: string) {
+  if (!rates) return null
+  const plans = rates.packages.filter((p) => p.serviceCode === code || p.serviceCode === null)
+  const daily = plans.filter((p) => p.kind === "shift")
+  const pool = daily.length ? daily : plans
+  if (!pool.length) return null
+  const low = pool.reduce((a, b) => (b.priceKobo < a.priceKobo ? b : a))
+  return `From ${formatNaira(low.priceKobo)} ${low.kind === "monthly" ? "a month" : low.kind === "weekly" ? "a week" : "a day"}`
+}
+
 export default async function ServicesPage() {
   const rates = await getPublicRates()
-  const ordered = rates
-    ? [
-        ...SERVICE_GROUPS.flatMap((g) => g.codes.map((c) => rates.services.find((s) => s.code === c)).filter((s) => !!s)),
-        ...rates.services.filter((s) => !SERVICE_GROUPS.some((g) => g.codes.includes(s.code))),
-      ]
-    : []
+  const all = rates?.services ?? []
+  // The order families see on the site, then anything new the content file doesn't know yet.
+  const ordered = [
+    ...SERVICE_GROUPS.flatMap((g) => g.codes).flatMap((c) => all.filter((s) => s.code === c)),
+    ...all.filter((s) => !SERVICE_GROUPS.some((g) => g.codes.includes(s.code))),
+  ]
+  const hospital = ordered.find((s) => s.code === HOSPITAL_SERVICE)
+  const others = ordered.filter((s) => s.code !== HOSPITAL_SERVICE)
 
   return (
     <>
-      <PageIntro title="Services and prices">
+      <PageIntro title="Care services designed around your needs">
         <p>
-          Everyday, non-clinical care at home, booked by the day, week or month. Every price on this page comes from
-          our current rate card.
+          Care is not the same for everyone. Some people need company and everyday help; others need more personal support
+          or a caregiver with specific training and experience.
         </p>
-        {rates && (
-          <p className="text-muted-foreground">
-            {feeSentence(rates)}
-          </p>
-        )}
+        <p className="text-muted-foreground">We agree the exact duties and arrangements with you before a booking is confirmed.</p>
       </PageIntro>
 
-      {!rates ? (
-        <Section>
-          <PricesUnavailable />
-        </Section>
-      ) : (
-        <>
-          <Section id="estimate">
-            <H2>Estimate your total</H2>
-            <p className="mt-3 mb-8 max-w-[60ch] text-lg text-muted-foreground">
-              Choose daily, weekly or monthly care and see the full price, including the fee.
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-12 sm:py-16">
+        <NonClinicalNotice />
+
+        {hospital && (
+          <section id={hospital.code} className="scroll-mt-4 rounded-[20px] bg-foreground p-6 text-white sm:p-10 [&_:focus-visible]:outline-white">
+            <p className="font-bold text-white/80">Featured service</p>
+            <h2 className="mt-3 max-w-[24ch] text-3xl text-white sm:text-4xl">You can&apos;t always be there. We can help you be there in another way.</h2>
+            <p className="mt-2 font-bold text-white/90">{hospital.name}</p>
+            <p className="mt-4 max-w-[60ch] text-lg text-white/85">{SERVICE_DETAIL[hospital.code]?.intro ?? hospital.description}</p>
+            <div className="mt-8">
+              <ServiceDetailBody service={hospital} tone="dark" />
+            </div>
+            <p className="mt-6 text-white/85">
+              Day shift: 12 hours. Night shift: 12 hours. Round-the-clock care: two caregivers on separate 12-hour shifts.
+              {fromLine(rates, hospital.code) && ` ${fromLine(rates, hospital.code)}.`}
             </p>
-            <PriceEstimator
-              bookHref={BOOK_CARE_HREF}
-              rates={{
-                services: rates.services.map(({ code, name, transportAtCost }) => ({ code, name, transportAtCost })),
-                packages: rates.packages.map(({ code, name, kind, priceKobo, specialNeedsUplift, serviceCode }) => ({
-                  code,
-                  name,
-                  kind,
-                  priceKobo,
-                  specialNeedsUplift,
-                  serviceCode,
-                })),
-                areas: rates.areas,
-                feeBps: rates.familyFeeBps,
-                specialNeedsUpliftBps: rates.specialNeedsUpliftBps,
-                careAssessmentFeeKobo: rates.careAssessmentFeeKobo,
-              }}
-            />
-          </Section>
-
-          <Section id="packages" className="bg-surface">
-            <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] [&>*]:min-w-0">
-              <div>
-                <H2>Daily, weekly and monthly prices</H2>
-                <ul className="mt-5 flex list-disc flex-col gap-2 pl-5 text-lg text-muted-foreground">
-                  <li>A day is one 8-hour daytime shift.</li>
-                  <li>A week is five working days, 8 hours a day.</li>
-                  <li>A month is twenty working days, 8 hours a day.</li>
-                  <li>Weekly and monthly care costs less than booking the same days one at a time.</li>
-                </ul>
-                <p className="mt-5 max-w-[48ch] text-muted-foreground">
-                  Overnight, live-in, weekend, public holiday and urgent care are priced separately. So is care with extra
-                  duties or hours. Message us for a quote. Round-the-clock hospital companionship needs two caregivers on
-                  separate 12-hour shifts, and we arrange it with you.
-                </p>
-              </div>
-              <PackagesTable rates={rates} />
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link
+                href={HOSPITAL_SUPPORT_HREF}
+                className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md bg-white px-5 font-bold text-foreground transition-colors hover:bg-white/90"
+              >
+                Request hospital support
+              </Link>
+              <Link href="/pricing#packages" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+                See hospital prices
+              </Link>
             </div>
-          </Section>
+          </section>
+        )}
 
-          <Section id="services">
-            <H2>What each service includes</H2>
-            <div className="mt-10 flex flex-col gap-6">
-              {ordered.map((s) => {
-                const detail = SERVICE_DETAIL[s.code]
-                return (
-                  <article
-                    key={s.code}
-                    id={s.code}
-                    className="scroll-mt-4 grid gap-6 rounded-xl bg-surface p-6 sm:p-8 lg:grid-cols-[1fr_1.4fr]"
-                  >
-                    <div>
-                      <h3 className="text-2xl">{s.name}</h3>
-                      <p className="mt-4">{detail?.goodFor ?? s.description}</p>
-                      {s.needsReview && (
-                        <p className="mt-3 text-muted-foreground">
-                          A coordinator talks with you before matching, to understand the care needed.
-                        </p>
-                      )}
-                    </div>
-                    {detail && (
-                      <div className="grid gap-6 sm:grid-cols-2">
-                        <div>
-                          <h4 className="font-bold">What&apos;s included</h4>
-                          <CheckList className="mt-3" items={detail.includes} />
-                        </div>
-                        <div>
-                          <h4 className="font-bold">Not included</h4>
-                          <ul className="mt-3 flex flex-col gap-3">
-                            {detail.notIncluded.map((n) => (
-                              <li key={n} className="flex gap-3 text-muted-foreground">
-                                <X aria-hidden className="mt-1 size-5 shrink-0" />
-                                {n}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    )}
-                  </article>
-                )
-              })}
+        {others.map((s) => (
+          <article key={s.code} id={s.code} className="scroll-mt-4 grid gap-6 rounded-[20px] bg-surface p-6 ring-1 ring-line sm:p-8 lg:grid-cols-[1fr_1.5fr]">
+            <div>
+              <Image src={servicePhoto(s.code)} alt="" placeholder="blur" sizes="(min-width: 1024px) 400px, 100vw" className="aspect-[3/2] w-full rounded-xl object-cover" />
+              <h2 className="mt-5 text-2xl sm:text-3xl">{s.name}</h2>
+              {fromLine(rates, s.code) && <p className="mt-2 font-bold">{fromLine(rates, s.code)}</p>}
+              <p className="mt-3">{SERVICE_DETAIL[s.code]?.intro ?? s.description}</p>
+              {s.needsReview && <p className="mt-3 text-muted-foreground">A coordinator reviews the request with you before matching.</p>}
+              <Link href={`/book?service=${s.code}`} className={`${secondaryButton} mt-6`}>
+                Book this service
+              </Link>
             </div>
-          </Section>
+            <ServiceDetailBody service={s} />
+          </article>
+        ))}
 
-
-          <Section id="fees" className="bg-surface">
-            <div className="grid gap-10 lg:grid-cols-2">
-              <div>
-                <H2>Fees, in full</H2>
-                <ul className="mt-6 flex flex-col gap-4 text-lg">
-                  <li>
-                    <strong>Payment and protection fee:</strong> {percent(rates.familyFeeBps.local)} of the service price,
-                    or {percent(rates.familyFeeBps.international)} for cards issued outside Nigeria.
-                  </li>
-                  <li>
-                    <strong>Care assessment fee:</strong> {formatNaira(rates.careAssessmentFeeKobo)}, once, for bookings
-                    from abroad and for special-needs care. It is taken off your first booking.
-                  </li>
-                  <li>
-                    <strong>Transport:</strong> the caregiver covers their own journey to and from the place of work. If
-                    the care needs them to travel somewhere else, such as to an appointment, you pay that cost, agreed
-                    with you in advance.
-                  </li>
-                </ul>
-                <p className="mt-6 text-muted-foreground">
-                  The caregiver&apos;s pay comes out of the service price. There are no other charges.
-                </p>
-              </div>
-              <div>
-                <H2>If you need to cancel</H2>
-                <div className="mt-6 text-lg">
-                  <CancellationList rules={rates.familyCancellation} />
-                </div>
-                <p className="mt-6 text-muted-foreground">
-                  If the caregiver cancels or doesn&apos;t arrive, you get a replacement or a full refund.
-                </p>
-              </div>
+        <article id="custom-placement" className="scroll-mt-4 grid gap-6 rounded-[20px] bg-mist p-6 sm:p-8 lg:grid-cols-[1fr_1.5fr] lg:items-center">
+          <div>
+            <h2 className="text-2xl sm:text-3xl">Custom caregiver placement</h2>
+            <p className="mt-2 font-bold">From ₦150,000, a one-time placement fee</p>
+          </div>
+          <div>
+            <p className="text-lg">
+              For families who need a dedicated caregiver for a long-term, live-in, direct employment or relocation
+              arrangement. We source, screen and shortlist candidates and help coordinate the placement. The caregiver&apos;s
+              salary and any relocation or transport costs are separate.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link href={CUSTOM_PLACEMENT_HREF} className={primaryButton}>
+                Request a custom placement
+              </Link>
+              <MoreLink href={CUSTOM_PLACEMENT_HREF}>How placement works</MoreLink>
             </div>
-          </Section>
-        </>
-      )}
+          </div>
+        </article>
+      </div>
 
       <CallToAction
-        title="Ready to book?"
-        body="Create an account, add who the care is for and choose your days. You see the exact price before you pay."
+        title="Not sure which service fits?"
+        body="Tell us about the person who needs care and what would help. We will review it and suggest the right support."
+        secondary={{ href: "/pricing", label: "See prices" }}
       />
     </>
+  )
+}
+
+function ServiceDetailBody({ service, tone = "light" }: { service: Service; tone?: "light" | "dark" }) {
+  const detail = SERVICE_DETAIL[service.code]
+  if (!detail) return <p>{service.description}</p>
+  const muted = tone === "dark" ? "text-white/80" : "text-muted-foreground"
+  return (
+    <div>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <h3 className="font-bold">Possible support includes</h3>
+          <CheckList className="mt-3" tone={tone === "dark" ? "inherit" : "accent"} items={detail.includes} />
+        </div>
+        <div>
+          <h3 className="font-bold">Not included</h3>
+          <ul className="mt-3 flex flex-col gap-3">
+            {detail.notIncluded.map((n) => (
+              <li key={n} className={`flex gap-3 ${muted}`}>
+                <X aria-hidden className="mt-1 size-5 shrink-0" />
+                {n}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      {detail.note && <p className={`mt-6 ${muted}`}>{detail.note}</p>}
+    </div>
   )
 }

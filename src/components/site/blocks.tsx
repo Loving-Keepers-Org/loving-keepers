@@ -47,6 +47,8 @@ export function PageIntro({ title, children, aside }: { title: string; children:
   )
 }
 
+export { NON_CLINICAL_NOTICE, NonClinicalNotice } from "./non-clinical-notice"
+
 export function H2({ children, className }: { children: React.ReactNode; className?: string }) {
   return <h2 className={cn("text-3xl sm:text-4xl lg:text-5xl", className)}>{children}</h2>
 }

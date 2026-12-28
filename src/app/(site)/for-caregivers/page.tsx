@@ -1,4 +1,6 @@
+import Image from "next/image"
 import Link from "next/link"
+import team from "@/assets/photos/caregiver-team.jpg"
 import { CallToAction, CheckList, H2, PageIntro, QuestionList, Section } from "@/components/site/blocks"
 import { BECOME_CAREGIVER_HREF } from "@/components/site/links"
 import { primaryButton } from "@/components/site/site-header"
@@ -9,18 +11,46 @@ import { pageMetadata } from "@/lib/site/metadata"
 export const revalidate = 600
 
 export const metadata = pageMetadata({
-  title: "Work as a caregiver in Nigeria",
+  title: "Join our caregiver network",
   description:
-    "Find care work with families in Nigeria. Choose your services, areas and hours, see the pay before you accept, and get paid to your bank account after each visit.",
+    "Trained caregivers in Nigeria: join the Loving Keepers caregiver network for elderly care, personal care, childcare, mother and baby, special needs, daily living and hospital companionship.",
   path: "/for-caregivers",
 })
 
 const APPLY_STEPS = [
-  { title: "Apply online", body: "Tell us about yourself, choose your services and hours, upload your ID and add two references. It saves as you go." },
-  { title: "Checks", body: "We check your ID and address and call your references." },
-  { title: "Interview and practical assessment", body: "Meet a coordinator and show how you care." },
-  { title: "Approval", body: "Each service you offer is approved on its own. Then you accept the provider agreement and add your bank account." },
-  { title: "Your first offer", body: "Offers come to your phone. You see the details and pay, and accept or decline." },
+  { title: "Submit your application", body: "Tell us about yourself, your experience, your training and where you would like to work." },
+  {
+    title: "Submit supporting documents",
+    body: "Valid ID, relevant training certificates and qualifications, professional registration where applicable, evidence of experience, references and other documents relevant to the role.",
+  },
+  { title: "Verification and assessment", body: "We review your application and documents, check certificates and qualifications as appropriate, and may ask for more information." },
+  { title: "Discussion and suitability review", body: "Suitable applicants may be invited to talk about their experience, availability, preferred assignments and the care they can give." },
+  {
+    title: "Approval and matching",
+    body: "If you meet our requirements, you join the network and are considered for suitable assignments. Joining doesn't guarantee immediate or continuous bookings.",
+  },
+]
+
+const AREAS = [
+  "Elderly care",
+  "Personal care assistance",
+  "Childcare and nanny services",
+  "Mother and baby support",
+  "Special-needs support",
+  "General care and daily living assistance",
+  "Hospital companionship",
+  "Relevant healthcare support roles (engaged for non-clinical duties only)",
+]
+
+const LOOK_FOR = [
+  "Relevant caregiving experience",
+  "Appropriate training and certificates for the services you want to provide",
+  "Good communication and interpersonal skills",
+  "Patience and compassion",
+  "Reliability and professionalism",
+  "Respect for clients' privacy and dignity",
+  "Willingness to follow agreed care instructions",
+  "Understanding of personal responsibility and safeguarding",
 ]
 
 export default async function ForCaregiversPage() {
@@ -29,32 +59,66 @@ export default async function ForCaregiversPage() {
   return (
     <>
       <PageIntro
-        title="Work as a Loving Keepers caregiver"
+        title="Join the Loving Keepers caregiver network"
         aside={
-          <div className="rounded-xl bg-surface p-6 sm:p-8">
-            <h2 className="text-2xl">What you need to apply</h2>
-            <CheckList
-              className="mt-5"
-              items={[
-                "You are 18 or older",
-                "A government ID",
-                "Two people who can give you a reference",
-                "A smartphone, to check in and out of visits",
-                "A bank account in your own name",
-              ]}
-            />
-            <Link href={BECOME_CAREGIVER_HREF} className={`${primaryButton} mt-6`}>
-              Join the waitlist
-            </Link>
-          </div>
+          <Image
+            src={team}
+            alt="A female and a male caregiver in sage-green uniforms, smiling"
+            placeholder="blur"
+            priority
+            sizes="(min-width: 1024px) 480px, 100vw"
+            className="aspect-[4/3] w-full rounded-[20px] object-cover object-[50%_20%]"
+          />
         }
       >
         <p>
-          Find care work with families near you. Choose the services you offer, the areas you travel to and the hours
-          you are free. We find the families, handle payment and support you on every booking.
+          Are you a trained caregiver with the right attitude, experience and commitment to quality care? We welcome people
+          who take caregiving seriously and understand the responsibility of supporting children, older people and anyone
+          who needs extra help.
         </p>
-        <p className="text-muted-foreground">Applying and the checks are free.</p>
+        <p className="text-muted-foreground">
+          Our caregivers give non-clinical care only. We also welcome caregivers open to long-term, live-in or relocation
+          placements and hospital companionship.
+        </p>
+        <div>
+          <Link href={BECOME_CAREGIVER_HREF} className={primaryButton}>
+            Apply to become a caregiver
+          </Link>
+        </div>
       </PageIntro>
+
+      <Section id="who-can-apply">
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div>
+            <H2>Who can apply?</H2>
+            <p className="mt-4 max-w-[52ch] text-lg">We welcome applications from people with relevant experience or training in:</p>
+            <CheckList className="mt-5 text-lg" items={AREAS} />
+            <p className="mt-5 max-w-[52ch] text-muted-foreground">You must be able to provide the documents and information we need for screening.</p>
+          </div>
+          <div>
+            <H2>What we look for</H2>
+            <CheckList className="mt-6 text-lg" items={LOOK_FOR} />
+          </div>
+        </div>
+      </Section>
+
+      <Section id="process" className="bg-surface">
+        <H2>Our application and screening process</H2>
+        <ol className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-5 lg:gap-6">
+          {APPLY_STEPS.map((s, i) => (
+            <li key={s.title} className="flex flex-col gap-2">
+              <span aria-hidden className="font-heading text-4xl leading-none font-extrabold text-muted-foreground">
+                {i + 1}
+              </span>
+              <h3 className="text-xl">
+                <span className="sr-only">Step {i + 1}: </span>
+                {s.title}
+              </h3>
+              <p className="text-muted-foreground">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
 
       <Section id="pay">
         <H2>How you are paid</H2>
@@ -70,41 +134,18 @@ export default async function ForCaregiversPage() {
       </Section>
 
       <Section id="how-it-works" className="bg-surface">
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <H2>How you work with us</H2>
-            <CheckList
-              className="mt-6 text-lg"
-              items={[
-                "You are an independent provider, not an employee",
-                "You choose your services, the areas you travel to and the hours you are free",
-                "Before accepting an offer you see the area, duties, hours, your pay, transport, cancellation terms and the coordinator's contact",
-                "You check in and out of each visit in the app",
-                "A coordinator is there to help on every booking, and the emergency button alerts them at once",
-                "If a family cancels late, you receive part of the service price for keeping the time free",
-              ]}
-            />
-          </div>
-          <div>
-            <H2>From application to first booking</H2>
-            <ol className="mt-6 flex flex-col gap-6">
-              {APPLY_STEPS.map((s, i) => (
-                <li key={s.title} className="grid grid-cols-[2.5rem_1fr] gap-3">
-                  <span aria-hidden className="font-heading text-3xl leading-none font-extrabold text-muted-foreground">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-xl">
-                      <span className="sr-only">Step {i + 1}: </span>
-                      {s.title}
-                    </h3>
-                    <p className="mt-1 text-lg text-muted-foreground">{s.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
+        <H2>How you work with us</H2>
+        <CheckList
+          className="mt-6 max-w-[70ch] text-lg"
+          items={[
+            "You are an independent provider, not an employee",
+            "You choose your services, the areas you travel to and when you are free",
+            "Before accepting an offer you see the area, duties, hours, your pay, cancellation terms and the coordinator's contact",
+            "You cover your own journey to and from the place of work; travel during the care is agreed in advance",
+            "You check in and out of each visit in the app",
+            "A coordinator is there to help on every booking, and the emergency button alerts them at once",
+          ]}
+        />
       </Section>
 
       <Section id="questions">
@@ -118,7 +159,7 @@ export default async function ForCaregiversPage() {
         title="Be one of our first caregivers"
         body="Join the waitlist and we'll invite you to apply when we open in your area. It takes two minutes."
         href={BECOME_CAREGIVER_HREF}
-        label="Join the waitlist"
+        label="Apply to become a caregiver"
       />
     </>
   )
