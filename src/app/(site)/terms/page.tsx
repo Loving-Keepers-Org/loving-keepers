@@ -192,7 +192,7 @@ export default async function TermsPage() {
             We may update these terms. The date at the top shows the latest version, and a booking you have already paid for keeps the terms
             it was made under.
           </p>
-          <p>These terms are governed by the laws of the Federal Republic of Nigeria, and the courts of Lagos State deal with any dispute.</p>
+          <p>These terms are governed by the laws of the Federal Republic of Nigeria, and the courts of Nigeria deal with any dispute.</p>
         </>
       ),
     },
