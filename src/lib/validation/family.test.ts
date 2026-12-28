@@ -86,12 +86,15 @@ describe("request", () => {
     expect(requestSchema.safeParse({ ...weekly, weekdays: [1, 2, 3, 4, 5] }).success).toBe(true)
   })
   it("sends explicit nulls to the quote for an hourly booking", () => {
-    expect(quoteArgs(request)).toEqual({ p_service_code: "companionship", p_package_code: null, p_hours: 6, p_weekdays: null })
+    expect(quoteArgs(request)).toEqual({ p_service_code: "companionship", p_package_code: null, p_hours: 6, p_weekdays: null, p_start_date: "2027-01-10" })
   })
   it("sends no hours and the weekdays for a weekly package", () => {
     expect(
       quoteArgs({ ...request, mode: "package", packageCode: "weekly_5x8", packageKind: "weekly", weekdays: [1, 3] }),
-    ).toEqual({ p_service_code: "companionship", p_package_code: "weekly_5x8", p_hours: null, p_weekdays: [1, 3] })
+    ).toEqual({ p_service_code: "companionship", p_package_code: "weekly_5x8", p_hours: null, p_weekdays: [1, 3], p_start_date: "2027-01-10" })
+  })
+  it("leaves the start date out until one is chosen", () => {
+    expect(quoteArgs({ ...request, startDate: "" })).not.toHaveProperty("p_start_date")
   })
   it("sends no weekdays for a single shift", () => {
     expect(quoteArgs({ ...request, mode: "package", packageCode: "shift_12", packageKind: "shift", weekdays: [1] }).p_weekdays).toBeNull()

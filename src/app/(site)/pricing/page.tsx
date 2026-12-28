@@ -73,7 +73,14 @@ export default async function PricingPage() {
                     or a more complex arrangement.
                   </li>
                   <li>Special-needs bookings depend on an individual assessment and a suitable caregiver being available.</li>
-                  <li>Weekend, public holiday, overnight, live-in and urgent care may have separate rates.</li>
+                  {rates.weekendUpliftBps > 0 && (
+                    <li>
+                      Care days on a Saturday or Sunday cost {percent(rates.weekendUpliftBps)} more
+                      {rates.holidayUpliftBps > 0 ? `, and days on a public holiday ${percent(rates.holidayUpliftBps)} more` : ""}. The extra is
+                      added only to those days, and shows in your price before you book.
+                    </li>
+                  )}
+                  <li>Overnight, live-in and urgent care are quoted separately.</li>
                   <li>You agree the duties and schedule before the booking is confirmed.</li>
                   <li>{feeSentence(rates)}</li>
                 </ul>

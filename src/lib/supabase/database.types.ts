@@ -1738,6 +1738,27 @@ export type Database = {
         }
         Relationships: []
       }
+      public_holidays: {
+        Row: {
+          created_at: string
+          day: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          day: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       reconciliation_flags: {
         Row: {
           booking_id: string | null
@@ -2681,10 +2702,12 @@ export type Database = {
           p_international?: boolean
           p_package_code: string
           p_service_code: string
+          p_start_date?: string
           p_weekdays?: number[]
         }
         Returns: {
           assessment_fee_kobo: number
+          dated_uplift_kobo: number
           fee_bps: number
           fee_kobo: number
           hours: number

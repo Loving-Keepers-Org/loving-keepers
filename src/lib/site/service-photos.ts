@@ -11,6 +11,7 @@ import specialNeeds from "@/assets/photos/special-needs.jpg"
 const PHOTOS: Record<string, StaticImageData> = {
   domestic_help: domesticHelp,
   companionship: elderlyCompanionship,
+  dementia_care: elderlyCompanionship,
   personal_care: careAtHome,
   childcare,
   appointment_accompaniment: hospitalAccompaniment,

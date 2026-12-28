@@ -83,6 +83,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
     feeBps: rates.familyFeeBps,
     specialNeedsUpliftBps: rates.specialNeedsUpliftBps,
     careAssessmentFeeKobo: rates.careAssessmentFeeKobo,
+    dated: { weekendBps: rates.weekendUpliftBps, holidayBps: rates.holidayUpliftBps, holidays: rates.holidays.map((h) => h.day) },
   }
 
   const today = lagosToday()

@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { AdminNav } from "@/components/admin/admin-nav"
-import { AreaForm, CancellationRulesForm, PackageForm, ServiceForm, SettingForm } from "@/components/admin/settings-controls"
+import { AreaForm, CancellationRulesForm, HolidayList, PackageForm, ServiceForm, SettingForm } from "@/components/admin/settings-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { GROUP_TITLE, SETTING_DEFS, type CancellationRules, type Group } from "@/lib/admin/settings"
 import { requireArea } from "@/lib/auth/session"
@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Settings | Loving Keepers admin" }
 const SECTIONS = [
   ...(Object.keys(GROUP_TITLE) as Group[]).map((g) => ({ id: g, title: GROUP_TITLE[g] })),
   { id: "cancellation", title: "Cancellation rules" },
+  { id: "holidays", title: "Public holidays" },
   { id: "services", title: "Services" },
   { id: "packages", title: "Packages" },
   { id: "areas", title: "Service areas" },
@@ -44,11 +45,16 @@ export default async function SettingsPage() {
   }
 
   const supabase = await createClient()
-  const [{ data: settings }, { data: services }, { data: packages }, { data: areas }] = await Promise.all([
+  const [{ data: settings }, { data: services }, { data: packages }, { data: areas }, { data: holidays }] = await Promise.all([
     supabase.from("settings").select("key, value, updated_at, profiles!settings_updated_by_fkey(full_name)"),
     supabase.from("services").select("*").order("sort_order"),
     supabase.from("packages").select("*").order("sort_order"),
     supabase.from("service_areas").select("*").order("city").order("name"),
+    supabase
+      .from("public_holidays")
+      .select("id, day, name")
+      .gte("day", new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10))
+      .order("day"),
   ])
   const byKey = new Map((settings ?? []).map((s) => [s.key, s]))
   const changed = (key: string) => {
@@ -118,6 +124,17 @@ export default async function SettingsPage() {
               {rules.caregiver.strikes} reliability {rules.caregiver.strikes === 1 ? "strike" : "strikes"}.
             </p>
           )}
+        </section>
+
+        <section id="holidays" aria-labelledby="holidays-h" className="scroll-mt-6 rounded-xl bg-card p-5 sm:p-6">
+          <h2 id="holidays-h" className="text-xl">
+            Public holidays
+          </h2>
+          <p className="mt-1 mb-4 max-w-prose text-muted-foreground">
+            Care days on these dates cost the public holiday rate. Add Eid and Mawlid dates as soon as the Federal Government declares them,
+            and any extra holiday it announces.
+          </p>
+          <HolidayList holidays={holidays ?? []} />
         </section>
 
         <section id="services" aria-labelledby="services-h" className="scroll-mt-6 rounded-xl bg-card p-5 sm:p-6">

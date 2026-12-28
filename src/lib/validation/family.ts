@@ -108,7 +108,7 @@ export const requestSchema = z
 export type RequestInput = z.input<typeof requestSchema>
 
 /** The arguments the database functions take for a quote, from the form's current values. */
-export function quoteArgs(v: Pick<RequestInput, "serviceCode" | "mode" | "packageCode" | "packageKind" | "hours" | "weekdays">) {
+export function quoteArgs(v: Pick<RequestInput, "serviceCode" | "mode" | "packageCode" | "packageKind" | "hours" | "weekdays"> & { startDate?: string }) {
   const pkg = v.mode === "package" && v.packageCode ? v.packageCode : null
   // Nulls are sent explicitly: the database function has no defaults for these. The generated
   // types don't model SQL null arguments, hence the casts.
@@ -117,6 +117,8 @@ export function quoteArgs(v: Pick<RequestInput, "serviceCode" | "mode" | "packag
     p_package_code: pkg as string,
     p_hours: (pkg ? null : Number(v.hours)) as number,
     p_weekdays: (pkg && v.packageKind !== "shift" ? v.weekdays : null) as number[],
+    // Weekend and holiday rates depend on the dates; without a start date they are left out.
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(v.startDate ?? "") ? { p_start_date: v.startDate } : {}),
   }
 }
 

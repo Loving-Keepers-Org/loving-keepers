@@ -1,13 +1,13 @@
 -- The rate card matches the handover document (revised December 2026).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(28);
 
 select results_eq(
   $$ select code from public.services where active order by sort_order $$,
-  $$ values ('companionship'::text), ('personal_care'), ('childcare'), ('postpartum'), ('special_needs_companion'),
+  $$ values ('companionship'::text), ('dementia_care'), ('personal_care'), ('childcare'), ('postpartum'), ('special_needs_companion'),
             ('domestic_help'), ('appointment_accompaniment') $$,
-  'seven services in the order families see them'
+  'eight services in the order families see them'
 );
 
 select results_eq(
@@ -17,6 +17,9 @@ select results_eq(
        ('companionship'::text,     'shift'::text, 8.0::numeric, 1,  1800000::bigint, 2000),
        ('companionship',           'weekly',  8.0, 5,  8500000, 2000),
        ('companionship',           'monthly', 8.0, 5, 32000000, 1500),
+       ('dementia_care',           'shift',   8.0, 1,  2400000, 2000),
+       ('dementia_care',           'weekly',  8.0, 5, 11500000, 2000),
+       ('dementia_care',           'monthly', 8.0, 5, 44000000, 1500),
        ('personal_care',           'shift',   8.0, 1,  2000000, 2000),
        ('personal_care',           'weekly',  8.0, 5,  9500000, 2000),
        ('personal_care',           'monthly', 8.0, 5, 36000000, 1500),
@@ -46,6 +49,18 @@ select is((select count(*)::int from public.services where transport_at_cost), 0
 select ok((select needs_review from public.services where code = 'postpartum'), 'postpartum is sensitive');
 select ok((select needs_review from public.services where code = 'special_needs_companion'), 'special needs is sensitive');
 select ok((select needs_review from public.services where code = 'personal_care'), 'personal care is reviewed before matching');
+select ok((select needs_review from public.services where code = 'dementia_care'), 'dementia care is reviewed before matching');
+
+-- Weekend and public holiday rates. A test holiday on Wednesday 3 February 2027; 9 January 2027 is a Saturday.
+insert into public.public_holidays (day, name) values ('2027-02-03', 'Test holiday') on conflict (day) do nothing;
+select is(private.dated_uplift(1800000, 'shift', '2027-01-06', null), 0::bigint, 'a weekday costs the plan price');
+select is(private.dated_uplift(1800000, 'shift', '2027-01-09', null), 360000::bigint, 'a Saturday adds 20%');
+select is(private.dated_uplift(1800000, 'shift', '2027-02-03', null), 900000::bigint, 'a public holiday adds 50%');
+select is(private.dated_uplift(8500000, 'weekly', '2027-01-04', array[1,2,3,4,6]), 340000::bigint,
+  'a week with one Saturday adds 20% of one care day (the price shared over 5 days)');
+select is(private.dated_uplift(8500000, 'weekly', '2027-02-01', array[1,2,3,4,5]), 850000::bigint,
+  'a holiday inside a week adds 50% of that day, and only that day');
+select is(private.dated_uplift(1800000, 'shift', null, null), 0::bigint, 'no start date, no extra');
 select is((select count(*)::int from public.packages where active and (service_code is null or hours > 12)), 0, 'no any-service or live-in plan is on sale');
 
 select is((select value from public.settings where key = 'payment_mode'), '"split_at_payment"'::jsonb, 'launch payment mode');

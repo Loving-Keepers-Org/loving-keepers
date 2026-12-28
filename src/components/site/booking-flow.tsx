@@ -20,7 +20,7 @@ import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { GoogleButton } from "@/components/auth/google-button"
 import { sendBooking } from "@/app/(book)/book/actions"
 import { clearDraft, loadDraft, saveDraft } from "@/lib/booking-draft"
-import { estimate } from "@/lib/estimate"
+import { estimate, type DatedRates } from "@/lib/estimate"
 import { formatNaira } from "@/lib/money"
 import { PACKAGE_KINDS as KINDS, PACKAGE_KIND_LABEL as KIND_LABEL, PACKAGE_PER } from "@/lib/packages"
 import { servicePhoto } from "@/lib/site/service-photos"
@@ -65,6 +65,7 @@ export type FlowRates = {
   feeBps: { local: number; international: number }
   specialNeedsUpliftBps: number
   careAssessmentFeeKobo: number
+  dated: DatedRates
 }
 
 type FlowPackage = FlowRates["packages"][number]
@@ -248,6 +249,7 @@ export function BookingFlow({
         packagePriceKobo: pkg?.priceKobo,
         upliftBps: pkg?.specialNeedsUplift && service.code === "special_needs_companion" ? rates.specialNeedsUpliftBps : 0,
         feeBps: draft.abroad ? rates.feeBps.international : rates.feeBps.local,
+        dated: pkg && draft.startDate ? { kind: pkg.kind, startDate: draft.startDate, weekdays: draft.weekdays, rates: rates.dated } : undefined,
       })
     : null
   const per = pkg ? PACKAGE_PER[pkg.kind] : ""
@@ -258,6 +260,7 @@ export function BookingFlow({
       ? [
           [pkg ? `${KIND_LABEL[pkg.kind]} price` : "Price", price.base],
           ...(price.uplift ? ([[`Special-needs care (+${rates.specialNeedsUpliftBps / 100}%)`, price.uplift]] as [string, number][]) : []),
+          ...(price.dated ? ([["Weekend and holiday rate", price.dated]] as [string, number][]) : []),
           [`Payment fee (${feeBps / 100}%)`, price.fee],
         ]
       : []

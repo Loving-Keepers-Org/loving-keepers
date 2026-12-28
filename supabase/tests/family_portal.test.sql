@@ -1,7 +1,7 @@
 -- Family portal: consent, care circle, server-side quotes and booking requests.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(43);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000005f1', 'fam.one@example.test',     '{"role":"family","full_name":"Ada Okafor","country":"NG"}'),
@@ -50,6 +50,10 @@ select results_eq(
   $$ select service_kobo, fee_bps, fee_kobo, total_kobo from public.quote_request('companionship', null, 5) $$,
   $$ values (1000000::bigint, 300, 30000::bigint, 1030000::bigint) $$,
   '5 hours of companionship: ₦10,000 + 3% = ₦10,300');
+select results_eq(
+  $$ select service_kobo, dated_uplift_kobo from public.quote_request('companionship', 'companionship_daily', null, null, null, '2027-01-09') $$,
+  $$ values (2160000::bigint, 360000::bigint) $$,
+  'a quote for a Saturday includes the weekend rate');
 select throws_ok($$ select * from public.quote_request('companionship', null, 4) $$, 'P0001', null, 'below the 5-hour minimum is refused');
 select throws_ok($$ select * from public.quote_request('companionship', null, 5.5) $$, 'P0001', null, 'whole hours only');
 select results_eq(
@@ -100,9 +104,12 @@ select results_eq(
 insert into public.support_passports (care_recipient_id, communication) values ('00000000-0000-0000-0000-0000000005a1', 'Speaks Igbo and English');
 select lives_ok($$ select public.create_booking_request('00000000-0000-0000-0000-0000000005a1', 'special_needs_companion', 'special_needs_companion_monthly',
   (select start_day from f_ids), '08:00', null, array[1,2,3,4,5], '', '') $$, 'with a passport, special-needs care can be requested');
-select ok((select schedule_rule -> 'weekdays' = '[1,2,3,4,5]'::jsonb and quoted_service_kobo = 46000000
+reset role; -- the expected holiday extra comes from a private function
+select ok((select schedule_rule -> 'weekdays' = '[1,2,3,4,5]'::jsonb
+                   and quoted_service_kobo = 46000000 + private.dated_uplift(46000000, 'monthly', (select start_day from f_ids), array[1,2,3,4,5])
            from public.booking_requests where package_code = 'special_needs_companion_monthly'),
-  'a monthly request keeps its weekly pattern and its price');
+  'a monthly request keeps its weekly pattern and its price (plus any public holiday in its month)');
+set local role authenticated;
 
 -- Booking form fields: contact method, the help needed, and the accepted confirmation.
 select ok((select contact_method = 'phone' and care_needs = '{}' and terms_accepted_at is null

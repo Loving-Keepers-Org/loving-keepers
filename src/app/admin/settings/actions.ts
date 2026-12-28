@@ -111,6 +111,28 @@ const packageInput = z.object({
 })
 export type PackageInput = z.input<typeof packageInput>
 
+const holidayInput = z.object({
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Choose the date" }),
+  name: z.string().trim().min(2, { error: "Enter the holiday's name" }).max(80),
+})
+export type HolidayInput = z.input<typeof holidayInput>
+
+export async function addHoliday(input: HolidayInput): Promise<ActionResult> {
+  const parsed = holidayInput.safeParse(input)
+  if (!parsed.success) return fieldErrors(parsed.error)
+  const supabase = await admin()
+  const { data, error } = await supabase.from("public_holidays").insert(parsed.data).select("id")
+  if (error?.code === "23505") return { ok: false, fieldErrors: { day: "That date is already a holiday" } }
+  return result(error, data)
+}
+
+export async function removeHoliday(id: string): Promise<ActionResult> {
+  if (!z.uuid().safeParse(id).success) return FAILED
+  const supabase = await admin()
+  const { data, error } = await supabase.from("public_holidays").delete().eq("id", id).select("id")
+  return result(error, data)
+}
+
 const areaInput = z.object({
   id: z.uuid().nullable(),
   name: z.string().trim().min(3, "Enter a name").max(80),

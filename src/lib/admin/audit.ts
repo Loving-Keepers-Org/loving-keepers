@@ -5,6 +5,7 @@ export const ENTITY_LABEL: Record<string, string> = {
   services: "Service",
   packages: "Package",
   service_areas: "Service area",
+  public_holidays: "Public holiday",
   bookings: "Booking",
   booking_requests: "Care request",
   shortlists: "Shortlist",
@@ -28,7 +29,7 @@ export const ENTITY_LABEL: Record<string, string> = {
 }
 
 export const ENTITY_GROUPS: { label: string; entities: string[] }[] = [
-  { label: "Settings and rate card", entities: ["settings", "services", "packages", "service_areas"] },
+  { label: "Settings and rate card", entities: ["settings", "services", "packages", "service_areas", "public_holidays"] },
   { label: "Money", entities: ["payments", "refunds", "payouts", "reconciliation_flags", "care_circle_subscriptions"] },
   { label: "Bookings", entities: ["bookings", "booking_requests", "shortlists", "offers", "visits", "issues", "reviews"] },
   {

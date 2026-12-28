@@ -96,7 +96,7 @@ const AUDIENCES: QuizAudience[] = [
     photoAlt: "A caregiver sharing tea and conversation with an older woman at home",
     tint: "marigold",
     serviceCode: "companionship",
-    alsoCodes: ["appointment_accompaniment", "domestic_help"],
+    alsoCodes: ["dementia_care", "appointment_accompaniment", "domestic_help"],
     specialNeeds: false,
   },
   {

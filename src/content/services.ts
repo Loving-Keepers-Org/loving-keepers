@@ -32,6 +32,28 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
     notIncluded: ["Giving medicines or injections", "Wound care or any other nursing task", "Heavy or general house cleaning"],
     note: "The level of help depends on the person's needs and the caregiver's training and experience.",
   },
+  dementia_care: {
+    summary: "Patient, familiar support for people living with dementia or memory loss, from caregivers trained in dementia awareness.",
+    intro:
+      "For people living with dementia or memory loss who are safest and happiest at home. Our caregivers keep days calm and familiar, and give families time to rest.",
+    includes: [
+      "Companionship, conversation and reassurance",
+      "Keeping to familiar daily routines",
+      "Gentle reminders for meals, drinks and agreed daily activities",
+      "Prompting to take medication at the agreed times, without giving it",
+      "Watching for wandering and keeping the home safe",
+      "Help with meals, dressing and personal care, where agreed",
+      "Activities that suit them, such as music, photos and short walks",
+      "Updates to the family on how the day went",
+    ],
+    notIncluded: [
+      "Diagnosis, assessment or treatment of dementia",
+      "Giving medicines or injections",
+      "Restraining the person or locking them in",
+      "Nursing or any other clinical task",
+    ],
+    note: "Every dementia care request is reviewed first, and only caregivers trained in dementia awareness are matched. When the person cannot agree to care themselves, someone with authority to decide for them must.",
+  },
   personal_care: {
     summary: "Help with personal routines and daily activities for people who need extra support to manage everyday life.",
     intro: "For people who need extra help with personal routines and everyday activities.",
@@ -140,7 +162,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
 /** Services grouped by who the care is for, which is how families choose. */
 export const SERVICE_GROUPS: { title: string; codes: string[] }[] = [
-  { title: "For older parents and relatives", codes: ["companionship", "personal_care", "appointment_accompaniment"] },
+  { title: "For older parents and relatives", codes: ["companionship", "dementia_care", "personal_care", "appointment_accompaniment"] },
   { title: "For children and new mothers", codes: ["childcare", "postpartum", "special_needs_companion"] },
   { title: "Around the home", codes: ["domestic_help"] },
 ]

@@ -67,6 +67,20 @@ export const SETTING_DEFS: SettingDef[] = [
     parts: [{ label: "Price", kind: "naira", min: 0, max: 10_000_000 }],
   },
   {
+    key: "weekend_uplift_bps",
+    label: "Weekend rate",
+    hint: "Added to each care day on a Saturday or Sunday. A care day's price is the plan's price shared over its care days.",
+    group: "money",
+    parts: [{ label: "Extra", kind: "percent", min: 0, max: 10_000 }],
+  },
+  {
+    key: "holiday_uplift_bps",
+    label: "Public holiday rate",
+    hint: "Added to each care day on a public holiday, instead of the weekend rate. The holidays are listed under Public holidays.",
+    group: "money",
+    parts: [{ label: "Extra", kind: "percent", min: 0, max: 10_000 }],
+  },
+  {
     key: "special_needs_package_uplift_bps",
     label: "Special needs uplift on packages",
     hint: "Added to a package price when the care needs extra skill.",

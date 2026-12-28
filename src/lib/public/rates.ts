@@ -12,6 +12,11 @@ export type PublicRates = {
   commissionBps: { hourly: number; shift: number; weekly: number; monthly: number }
   careAssessmentFeeKobo: number
   specialNeedsUpliftBps: number
+  /** Extra for each care day on a weekend or a public holiday, in basis points (0 when not set). */
+  weekendUpliftBps: number
+  holidayUpliftBps: number
+  /** Public holidays from today on, as YYYY-MM-DD, with their names. */
+  holidays: { day: string; name: string }[]
   minHours: number
   minLeadTimeHours: number
   reviewWindowHours: number
@@ -39,11 +44,13 @@ async function loadRates(): Promise<PublicRates | null> {
   const supabase = createPublicClient()
   if (!supabase) return null
   try {
-    const [services, packages, settings, areas] = await Promise.all([
+    const today = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10) // Lagos is UTC+1
+    const [services, packages, settings, areas, holidays] = await Promise.all([
       supabase.from("services").select("*").eq("active", true).order("sort_order"),
       supabase.from("packages").select("*").eq("active", true).order("sort_order"),
       supabase.from("settings").select("key, value").eq("is_public", true),
       supabase.from("service_areas").select("name").eq("active", true).order("name"),
+      supabase.from("public_holidays").select("day, name").gte("day", today).order("day"),
     ])
     const failed = services.error ?? packages.error ?? settings.error ?? areas.error
     if (failed || !services.data || !packages.data || !areas.data) {
@@ -85,6 +92,10 @@ async function loadRates(): Promise<PublicRates | null> {
       commissionBps: s.commission_bps as PublicRates["commissionBps"],
       careAssessmentFeeKobo: Number(s.care_assessment_fee_kobo),
       specialNeedsUpliftBps: Number(s.special_needs_package_uplift_bps),
+      weekendUpliftBps: Number(s.weekend_uplift_bps ?? 0),
+      holidayUpliftBps: Number(s.holiday_uplift_bps ?? 0),
+      // Holidays are optional: without them, prices still show (holiday rates are then left out).
+      holidays: holidays.error ? [] : (holidays.data ?? []),
       minHours: Number(s.min_hours),
       minLeadTimeHours: Number(s.min_lead_time_hours),
       reviewWindowHours: Number(s.review_window_hours),

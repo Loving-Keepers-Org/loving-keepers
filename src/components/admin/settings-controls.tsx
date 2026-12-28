@@ -8,6 +8,8 @@ import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import {
+  addHoliday,
+  removeHoliday,
   saveArea,
   saveCancellationRules,
   savePackage,
@@ -356,5 +358,73 @@ export function AreaForm({ area }: { area: AreaRow }) {
         {blank ? "Add the area" : `Save ${area.name}`}
       </Button>
     </form>
+  )
+}
+
+export function HolidayList({ holidays }: { holidays: { id: string; day: string; name: string }[] }) {
+  const [v, setV] = useState({ day: "", name: "" })
+  const { errors, message, pending, save } = useSave()
+  const [removing, startRemove] = useTransition()
+  const [removeError, setRemoveError] = useState<string | null>(null)
+  return (
+    <div className="flex flex-col gap-6">
+      {holidays.length ? (
+        <ul className="flex flex-col divide-y divide-line rounded-lg ring-1 ring-line">
+          {holidays.map((h) => (
+            <li key={h.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
+              <span>
+                <span className="font-bold">{h.name}</span>{" "}
+                <span className="text-muted-foreground">
+                  {new Date(`${h.day}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
+                </span>
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={removing}
+                onClick={() =>
+                  startRemove(async () => {
+                    setRemoveError(null)
+                    const res = await removeHoliday(h.id)
+                    if (!res.ok) setRemoveError(res.message ?? "That did not save. Try again.")
+                  })
+                }
+              >
+                <Trash2 aria-hidden className="size-4" />
+                Remove <span className="sr-only">{h.name}</span>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-muted-foreground">No upcoming public holidays. Add them below.</p>
+      )}
+      {removeError && <FormMessage tone="error">{removeError}</FormMessage>}
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          save(async () => {
+            const res = await addHoliday(v)
+            if (res.ok) setV({ day: "", name: "" })
+            return res
+          }, "Added. Quotes for that day now include the holiday rate.")
+        }}
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="holiday-day" label="Date" error={errors.day}>
+            {(a) => <Input {...a} type="date" value={v.day} onChange={(e) => setV({ ...v, day: e.target.value })} />}
+          </Field>
+          <Field id="holiday-name" label="Name" hint="For example, Eid al-Fitr" error={errors.name}>
+            {(a) => <Input {...a} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />}
+          </Field>
+        </div>
+        {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
+        <Button type="submit" variant="outline" className="self-start" loading={pending}>
+          <Plus aria-hidden className="size-4" />
+          Add holiday
+        </Button>
+      </form>
+    </div>
   )
 }
