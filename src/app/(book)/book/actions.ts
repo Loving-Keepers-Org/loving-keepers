@@ -26,6 +26,9 @@ const RPC_FIELD: Record<string, string> = {
   area: "areaId",
   basis: "basis",
   consent_by: "consentBy",
+  contact_method: "contactMethod",
+  care_needs: "careNeeds",
+  passport: "communication",
 }
 
 /**
@@ -70,6 +73,7 @@ export async function sendBooking(input: BookingDraft): Promise<SendResult> {
         family_profile_id: profile.id,
         name: d.name,
         age_band: d.ageBand,
+        gender: d.gender || null,
         address: d.address,
         area_id: d.areaId,
         emergency_contact_name: d.emergencyContactName,
@@ -88,6 +92,22 @@ export async function sendBooking(input: BookingDraft): Promise<SendResult> {
     if (error) return rpcError(error)
   }
 
+  // Special-needs care: what they wrote about communication and routines goes into the person's
+  // Support Passport, which coordinators and the matched caregiver read. Fields already filled in
+  // (from the family portal) are kept unless something new was written.
+  if (d.serviceCode === "special_needs_companion" && (d.communication || d.routines)) {
+    const { data: passport } = await supabase.from("support_passports").select("communication, routines").eq("care_recipient_id", recipientId).maybeSingle()
+    const { error } = await supabase.from("support_passports").upsert(
+      {
+        care_recipient_id: recipientId,
+        communication: d.communication || passport?.communication || "",
+        routines: d.routines || passport?.routines || "",
+      },
+      { onConflict: "care_recipient_id" },
+    )
+    if (error) return FAILED
+  }
+
   const req = requestFromDraft(d, recipientId)
   const args = quoteArgsFromDraft(req)
   const { data: requestId, error } = await supabase.rpc("create_booking_request", {
@@ -100,6 +120,9 @@ export async function sendBooking(input: BookingDraft): Promise<SendResult> {
     p_weekdays: args.p_weekdays,
     p_duties: req.duties,
     p_notes: req.notes,
+    p_contact_method: d.contactMethod,
+    p_care_needs: d.careNeeds,
+    p_terms_accepted: d.confirm === true,
   })
   if (error || !requestId) return error ? rpcError(error) : FAILED
 

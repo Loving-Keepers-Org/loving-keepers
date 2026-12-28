@@ -1,7 +1,7 @@
 -- Family portal: consent, care circle, server-side quotes and booking requests.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(42);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000005f1', 'fam.one@example.test',     '{"role":"family","full_name":"Ada Okafor","country":"NG"}'),
@@ -103,6 +103,24 @@ select lives_ok($$ select public.create_booking_request('00000000-0000-0000-0000
 select ok((select schedule_rule -> 'weekdays' = '[1,2,3,4,5]'::jsonb and quoted_service_kobo = 46000000
            from public.booking_requests where package_code = 'special_needs_companion_monthly'),
   'a monthly request keeps its weekly pattern and its price');
+
+-- Booking form fields: contact method, the help needed, and the accepted confirmation.
+select ok((select contact_method = 'phone' and care_needs = '{}' and terms_accepted_at is null
+           from public.booking_requests where id = (select id from f_req)),
+  'without the new details a request defaults to a phone call, no needs ticked and no confirmation stamp');
+create temporary table f_req_details (id uuid) on commit drop;
+grant insert, select on f_req_details to authenticated;
+insert into f_req_details select public.create_booking_request('00000000-0000-0000-0000-0000000005a1', 'companionship', 'companionship_daily',
+  (select start_day from f_ids), '09:00', null, null, '', '', 'whatsapp', array['training', 'mobility', 'mobility'], true);
+select ok((select contact_method = 'whatsapp' and care_needs = array['mobility', 'training'] and terms_accepted_at is not null
+           from public.booking_requests where package_code = 'companionship_daily'),
+  'the contact method, the needs (sorted, once each) and the confirmation time are stored');
+select throws_ok($$ select public.create_booking_request('00000000-0000-0000-0000-0000000005a1', 'companionship', 'companionship_daily',
+  (select start_day from f_ids), '09:00', null, null, '', '', 'carrier pigeon', null, true) $$,
+  'P0001', 'Choose how we should contact you', 'an unknown contact method is refused');
+select throws_ok($$ select public.create_booking_request('00000000-0000-0000-0000-0000000005a1', 'companionship', 'companionship_daily',
+  (select start_day from f_ids), '09:00', null, null, '', '', 'email', array['nursing'], true) $$,
+  'P0001', 'Choose the help they need from the list', 'needs outside the list are refused');
 
 -- Care circle.
 select throws_ok($$ select public.invite_care_contact('00000000-0000-0000-0000-0000000005a2', 'sibling@example.test', null, false) $$,

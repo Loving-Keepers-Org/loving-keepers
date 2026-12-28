@@ -1,5 +1,6 @@
 // Messages to coordinators and admins (email only).
 import { TOPIC_LABEL, type Topic } from "@/lib/support/shared"
+import { isUrgent } from "@/lib/urgency"
 import { SITE, email, naira, when, type Payload, type Rendered } from "./format"
 
 export const staffTemplates = {
@@ -26,7 +27,7 @@ export const staffTemplates = {
   }),
 
   request_new_staff: (p: Payload): Rendered => ({
-    subject: `New care request: ${p.s("service", "Care")}, ${when(p.s("start_at"))}`,
+    subject: `${isUrgent(p.s("start_at")) ? "Urgent: " : ""}New care request: ${p.s("service", "Care")}, ${when(p.s("start_at"))}`,
     text: email(
       `A family has asked for ${p.s("service", "care")}${p.s("area") ? ` in ${p.s("area")}` : ""}, starting ${when(p.s("start_at"))}. It is waiting to be matched.`,
       `${SITE}/admin/requests/${p.s("request_id")}`,

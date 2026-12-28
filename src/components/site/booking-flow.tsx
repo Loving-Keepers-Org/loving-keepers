@@ -16,6 +16,7 @@ import { AddressField } from "@/components/ui/address-field"
 import { formatPhone } from "@/lib/dial-codes"
 import { DateStrip, TimePills, timeRange } from "@/components/site/when-pickers"
 import { Textarea } from "@/components/ui/textarea"
+import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { GoogleButton } from "@/components/auth/google-button"
 import { sendBooking } from "@/app/(book)/book/actions"
 import { clearDraft, loadDraft, saveDraft } from "@/lib/booking-draft"
@@ -25,7 +26,20 @@ import { PACKAGE_KINDS as KINDS, PACKAGE_KIND_LABEL as KIND_LABEL, PACKAGE_PER }
 import { servicePhoto } from "@/lib/site/service-photos"
 import { HOSPITAL_SERVICE } from "@/content/services"
 import { QUIZ_STORAGE_KEY, readQuizChoice } from "@/lib/quiz-choice"
-import { BOOKING_STEPS, bookingDraftSchema, stepOfField, type BookingDraft } from "@/lib/validation/booking"
+import {
+  BOOKING_STEPS,
+  CARE_NEED_LABEL,
+  CARE_NEEDS,
+  CONTACT_METHOD_LABEL,
+  CONTACT_METHODS,
+  GENDER_LABEL,
+  GENDERS,
+  bookingDraftSchema,
+  crossFieldProblems,
+  stepOfField,
+  type BookingDraft,
+  type ContactMethod,
+} from "@/lib/validation/booking"
 import { AGE_BANDS, AGE_BAND_LABEL, CONSENT_BASES, CONSENT_BASIS_LABEL, WEEKDAYS } from "@/lib/validation/family"
 
 export type FlowRates = {
@@ -99,6 +113,7 @@ const EMPTY: BookingDraft = {
   packageKind: "",
   packageDays: 0,
   abroad: false,
+  arrangement: "day",
   startDate: "",
   startTime: "09:00",
   hours: 5,
@@ -112,11 +127,16 @@ const EMPTY: BookingDraft = {
   lat: null,
   lng: null,
   relationship: "",
+  gender: "",
   basis: "" as BookingDraft["basis"],
   consentBy: "",
   confirm: false as unknown as true,
   duties: "",
   notes: "",
+  careNeeds: [],
+  communication: "",
+  routines: "",
+  contactMethod: "" as ContactMethod,
 }
 
 /**
@@ -271,6 +291,10 @@ export function BookingFlow({
         if (stepOfField(field) === of && !found[field]) found[field] = issue.message
       }
     }
+    // Checks across fields, which zod skips while other fields are still unfinished.
+    for (const [field, message] of Object.entries(crossFieldProblems(draft))) {
+      if (stepOfField(field) === of && !found[field]) found[field] = message
+    }
     return found
   }
 
@@ -278,7 +302,7 @@ export function BookingFlow({
     setErrors(found)
     const first = Object.keys(found)[0]
     if (!first) return false
-    if (first === "serviceCode" || first === "packageCode") setPicking(true)
+    if (first === "serviceCode" || first === "packageCode" || first === "arrangement") setPicking(true)
     if (first === "duties" || first === "notes") setNoteOpen(true)
     requestAnimationFrame(() => {
       const el = document.getElementById(first)
@@ -474,7 +498,37 @@ export function BookingFlow({
                             ))}
                           </div>
                         </ChoiceGroup>
-                        {service && (
+                        {service && !hospital && (
+                          <ChoiceGroup legend="Daytime, overnight or live-in?" error={errors.arrangement} id="arrangement">
+                            <Pills
+                              name="arrangement"
+                              value={draft.arrangement}
+                              options={[
+                                { value: "day", label: "Daytime" },
+                                { value: "overnight", label: "Overnight" },
+                                { value: "live_in", label: "Live-in" },
+                              ]}
+                              onChange={(v) => set("arrangement", v as BookingDraft["arrangement"])}
+                            />
+                            {draft.arrangement === "overnight" && (
+                              <p className="mt-4 rounded-xl bg-mist p-4">
+                                Overnight care isn&apos;t part of our standard prices. Tell us what you need and we will assess it and send you a quote.{" "}
+                                <Link href="/contact?reason=quote" className="font-bold underline underline-offset-4">
+                                  Ask for a quote
+                                </Link>
+                              </p>
+                            )}
+                            {draft.arrangement === "live_in" && (
+                              <p className="mt-4 rounded-xl bg-mist p-4">
+                                Live-in caregivers are arranged through our custom placement service, with a placement fee from ₦150,000.{" "}
+                                <Link href="/custom-placement" className="font-bold underline underline-offset-4">
+                                  Request a custom placement
+                                </Link>
+                              </p>
+                            )}
+                          </ChoiceGroup>
+                        )}
+                        {service && (hospital || draft.arrangement === "day") && (
                           <ChoiceGroup legend="Daily, weekly or monthly?" error={errors.packageCode} id="packageCode">
                             <div className="flex flex-col gap-5">
                               {KINDS.filter((k) => pkgChoices.some((p) => p.kind === k)).map((k) => (
@@ -694,6 +748,17 @@ export function BookingFlow({
                             />
                           )}
                         </Field>
+                        <Field id="gender" label="Gender (optional)" hint="Only if it matters for the care." error={errors.gender}>
+                          {(a) => (
+                            <Dropdown
+                              {...a}
+                              value={draft.gender}
+                              placeholder="Prefer not to say"
+                              options={[{ value: "", label: "Prefer not to say" }, ...GENDERS.map((g) => ({ value: g, label: GENDER_LABEL[g] }))]}
+                              onChange={(v) => set("gender", v as BookingDraft["gender"])}
+                            />
+                          )}
+                        </Field>
                       </div>
                     </div>
 
@@ -832,6 +897,36 @@ export function BookingFlow({
                     </Panel>
                   )}
 
+                  {!hospital && (
+                    <Panel title="What help do they need?" hint="Tick any that apply. It helps us match the right caregiver.">
+                      <fieldset id="careNeeds" tabIndex={-1} className="flex flex-col outline-none">
+                        <legend className="sr-only">What help do they need?</legend>
+                        {CARE_NEEDS.map((n) => (
+                          <CheckboxRow
+                            key={n}
+                            label={CARE_NEED_LABEL[n]}
+                            checked={draft.careNeeds.includes(n)}
+                            onChange={(e) => set("careNeeds", e.target.checked ? [...draft.careNeeds, n] : draft.careNeeds.filter((x) => x !== n))}
+                          />
+                        ))}
+                      </fieldset>
+                      {service?.code === "special_needs_companion" && (
+                        <div className="mt-6 flex flex-col gap-5 border-t border-line pt-6">
+                          <p className="text-base text-muted-foreground">
+                            Every special-needs request is reviewed individually. Tell us what helps a caregiver support {firstName || "them"} well. You don&apos;t need to share medical
+                            details.
+                          </p>
+                          <Field id="communication" label="How do they communicate?" hint="Words, signs, pictures or a device, and how they show they need something." error={errors.communication}>
+                            {(a) => <Textarea {...a} className={FIELD} rows={3} maxLength={2000} value={draft.communication} onChange={(e) => set("communication", e.target.value)} />}
+                          </Field>
+                          <Field id="routines" label="Their routines and what helps them" hint="Daily routines, what calms them, and what to avoid." error={errors.routines}>
+                            {(a) => <Textarea {...a} className={FIELD} rows={3} maxLength={2000} value={draft.routines} onChange={(e) => set("routines", e.target.value)} />}
+                          </Field>
+                        </div>
+                      )}
+                    </Panel>
+                  )}
+
                   <details
                     id="note"
                     open={noteOpen || hospital}
@@ -851,7 +946,7 @@ export function BookingFlow({
                       <Field
                         id="duties"
                         label={hospital ? "Which hospital, and where?" : "What should they help with?"}
-                        hint={hospital ? "The hospital or facility name, its location, and the ward or room if you know it." : "For example: company, meals, a walk, school pick-up."}
+                        hint={hospital ? "The hospital or facility name, its location, and the ward or room if you know it." : "For example: company, meals, a walk, school pick-up. Mention any training or experience you need."}
                         error={errors.duties}
                       >
                         {(a) => <Textarea {...a} className={FIELD} rows={3} value={draft.duties} onChange={(e) => set("duties", e.target.value)} />}
@@ -859,7 +954,7 @@ export function BookingFlow({
                       <Field
                         id="notes"
                         label={hospital ? "Who may receive updates?" : "Anything else we should know?"}
-                        hint={hospital ? "The family member authorised to receive updates, with their phone number, and anything else we should know." : undefined}
+                        hint={hospital ? "The family member authorised to receive updates, with their phone number, and anything else we should know." : "Safety or access information, such as stairs, pets or a gate, and anything else that helps us match the right caregiver."}
                         error={errors.notes}
                       >
                         {(a) => <Textarea {...a} className={FIELD} rows={3} value={draft.notes} onChange={(e) => set("notes", e.target.value)} />}
@@ -911,6 +1006,7 @@ export function BookingFlow({
                       { step: 1, label: "Where", value: draft.address, sub: area?.name },
                       { step: 1, label: "Emergency", value: draft.emergencyContactName, sub: formatPhone(draft.emergencyContactPhone) },
                       { step: 1, label: "Consent", value: draft.basis ? CONSENT_BASIS_LABEL[draft.basis as keyof typeof CONSENT_BASIS_LABEL] : "", sub: draft.consentBy ? `Given by ${draft.consentBy}` : undefined },
+                      ...(draft.careNeeds.length && !hospital ? [{ step: 1, label: "Help with", value: draft.careNeeds.map((n) => CARE_NEED_LABEL[n]).join(" · ") }] : []),
                       ...(draft.duties || draft.notes ? [{ step: 1, label: hospital ? "Hospital details" : "Note", value: [draft.duties, draft.notes].filter(Boolean).join(" · ") }] : []),
                     ]}
                     onEdit={go}
@@ -939,6 +1035,17 @@ export function BookingFlow({
 
                   <NonClinicalNotice />
 
+                  <Panel title="How should we contact you?" hint="About this request. We may also email you updates.">
+                    <ChoiceGroup legend="How should we contact you?" error={errors.contactMethod} id="contactMethod" hideLegend>
+                      <Pills
+                        name="contactMethod"
+                        value={draft.contactMethod}
+                        options={CONTACT_METHODS.map((m) => ({ value: m, label: CONTACT_METHOD_LABEL[m] }))}
+                        onChange={(v) => set("contactMethod", v as ContactMethod)}
+                      />
+                    </ChoiceGroup>
+                  </Panel>
+
                   <section className={cn(CARD, "p-5 sm:p-7")} aria-label="Send your request">
                     <label className="flex min-h-11 cursor-pointer items-start gap-3">
                       <input
@@ -947,10 +1054,26 @@ export function BookingFlow({
                         className="mt-0.5 size-6 shrink-0 accent-[var(--accent)]"
                         checked={draft.confirm === true}
                         onChange={(e) => set("confirm", e.target.checked as true)}
-                        aria-describedby={errors.confirm ? "confirm-error" : undefined}
+                        aria-describedby={errors.confirm ? "confirm-points confirm-error" : "confirm-points"}
                       />
-                      <span>These details are true, and the person who needs care (or whoever speaks for them) agrees to it.</span>
+                      <span className="font-bold">I confirm that:</span>
                     </label>
+                    <ul id="confirm-points" className="mt-2 ml-9 flex list-disc flex-col gap-1.5 pl-5 text-base">
+                      <li>the information I have given is accurate to the best of my knowledge, and the person who needs care (or whoever speaks for them) agrees to it;</li>
+                      <li>my request will be reviewed before a caregiver is assigned, and sending it does not automatically confirm a booking;</li>
+                      <li>caregivers do not provide nursing, medical, therapy or clinical services;</li>
+                      <li>
+                        I agree to the{" "}
+                        <Link href="/privacy" target="_blank" className="underline underline-offset-2">
+                          Privacy Policy
+                        </Link>{" "}
+                        and{" "}
+                        <Link href="/terms" target="_blank" className="underline underline-offset-2">
+                          Terms and Conditions
+                        </Link>
+                        .
+                      </li>
+                    </ul>
                     {errors.confirm && (
                       <p id="confirm-error" className="mt-1 text-base font-bold text-destructive">
                         {errors.confirm}
@@ -1057,6 +1180,29 @@ function TopBar({ step, onGo }: { step: number; onGo: (i: number) => void }) {
         </Link>
       </div>
     </header>
+  )
+}
+
+function Pills({ name, value, options, onChange }: { name: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((o) => {
+        const checked = value === o.value
+        return (
+          <label
+            key={o.value}
+            className={cn(
+              "relative inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full px-5 font-bold ring-1 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
+              checked ? "bg-foreground text-white ring-foreground" : "bg-surface ring-line hover:ring-foreground",
+            )}
+          >
+            <input type="radio" name={name} checked={checked} onChange={() => onChange(o.value)} className="sr-only" />
+            {checked && <Check aria-hidden className="size-4" />}
+            {o.label}
+          </label>
+        )
+      })}
+    </div>
   )
 }
 
@@ -1295,7 +1441,7 @@ function SendPanel({ account, sending, onSend }: { account: Account; sending: bo
         aria-busy={sending}
         className="mt-5 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 text-lg font-bold text-primary-foreground hover:bg-accent-hover disabled:opacity-60"
       >
-        {sending ? "Sending…" : "Send request"}
+        {sending ? "Sending…" : "Submit care request"}
         {!sending && <ArrowRight aria-hidden className="size-5" />}
       </button>
     )

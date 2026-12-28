@@ -10,6 +10,7 @@ export const CONTACT_REASONS = {
   hospital: { label: "I need hospital support", about: "hospital support", topic: "booking" },
   placement: { label: "I want a custom caregiver placement", about: "custom caregiver placement", topic: "booking" },
   pricing: { label: "I want to ask about pricing", about: "pricing", topic: "booking" },
+  quote: { label: "I need overnight care or a custom quote", about: "a custom quote", topic: "booking" },
   care_circle: { label: "I am interested in Family Care Circle", about: "Family Care Circle", topic: "other" },
   join: { label: "I want to become a caregiver", about: "becoming a caregiver", topic: "applying" },
   existing: { label: "I have a question about an existing booking", about: "an existing booking", topic: "existing_booking" },

@@ -208,6 +208,9 @@ export type Database = {
       booking_requests: {
         Row: {
           area_id: string | null
+          care_needs: string[]
+          contact_method: string
+          terms_accepted_at: string | null
           care_recipient_id: string
           created_at: string
           duties: string
@@ -234,6 +237,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           area_id?: string | null
+          care_needs?: string[]
+          contact_method?: string
+          terms_accepted_at?: string | null
           care_recipient_id: string
           created_at?: string
           duties?: string
@@ -259,6 +265,9 @@ export type Database = {
         }
         Update: {
           area_id?: string | null
+          care_needs?: string[]
+          contact_method?: string
+          terms_accepted_at?: string | null
           care_recipient_id?: string
           created_at?: string
           duties?: string
@@ -518,6 +527,7 @@ export type Database = {
           emergency_contact_name: string
           emergency_contact_phone: string
           family_profile_id: string
+          gender: string | null
           health_notes: string
           id: string
           languages: string[]
@@ -542,6 +552,7 @@ export type Database = {
           emergency_contact_name?: string
           emergency_contact_phone?: string
           family_profile_id: string
+          gender?: string | null
           health_notes?: string
           id?: string
           languages?: string[]
@@ -565,6 +576,7 @@ export type Database = {
           emergency_contact_name?: string
           emergency_contact_phone?: string
           family_profile_id?: string
+          gender?: string | null
           health_notes?: string
           id?: string
           languages?: string[]
@@ -2478,6 +2490,8 @@ export type Database = {
       }
       create_booking_request: {
         Args: {
+          p_care_needs?: string[]
+          p_contact_method?: string
           p_duties: string
           p_hours: number
           p_notes: string
@@ -2486,6 +2500,7 @@ export type Database = {
           p_service_code: string
           p_start_date: string
           p_start_time: string
+          p_terms_accepted?: boolean
           p_weekdays: number[]
         }
         Returns: string

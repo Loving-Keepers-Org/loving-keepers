@@ -7,6 +7,8 @@ import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { formatNaira } from "@/lib/money"
 import { createClient } from "@/lib/supabase/server"
+import { URGENT_HOURS, isUrgent } from "@/lib/urgency"
+import { CARE_NEED_LABEL, CONTACT_METHOD_LABEL, GENDER_LABEL, type CareNeed, type ContactMethod } from "@/lib/validation/booking"
 import { AGE_BAND_LABEL, PASSPORT_FIELDS, REQUEST_STATUS_LABEL, WEEKDAYS } from "@/lib/validation/family"
 
 export const metadata: Metadata = { title: "Match a request | Loving Keepers admin" }
@@ -83,6 +85,9 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
       <p className="mt-2 text-muted-foreground">
         {REQUEST_STATUS_LABEL[r.status]} · sent {lagosDateTime(r.created_at)}
       </p>
+      {isUrgent(r.start_at, r.created_at) && (
+        <p className="mt-3 inline-flex rounded-full bg-destructive px-3 py-1 font-bold text-white">Urgent: care starts within {URGENT_HOURS} hours of the request</p>
+      )}
 
       <div className="mt-8 flex flex-col gap-8">
         <Section title="The request">
@@ -100,6 +105,9 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
             <Row label="Care price">{formatNaira(Number(r.quoted_service_kobo))}</Row>
             <Row label="Help with">{r.duties || "Not given"}</Row>
             {r.notes && <Row label="Notes">{r.notes}</Row>}
+            {r.care_needs.length > 0 && <Row label="Help needed">{r.care_needs.map((n) => CARE_NEED_LABEL[n as CareNeed] ?? n).join(", ")}</Row>}
+            <Row label="Contact by">{CONTACT_METHOD_LABEL[r.contact_method as ContactMethod] ?? r.contact_method}</Row>
+            <Row label="Confirmation">{r.terms_accepted_at ? `Accepted ${lagosDateTime(r.terms_accepted_at)}` : "Not recorded"}</Row>
             <Row label="Family">
               {r.family?.full_name}
               {r.family?.phone && (
@@ -120,6 +128,7 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
           <Section title={`About ${rec.name}`}>
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
               <Row label="Age group">{AGE_BAND_LABEL[rec.age_band]}</Row>
+              {rec.gender && <Row label="Gender">{GENDER_LABEL[rec.gender as keyof typeof GENDER_LABEL] ?? rec.gender}</Row>}
               <Row label="Area">{rec.service_areas?.name ?? "Not set"}</Row>
               <Row label="Address">{rec.address}</Row>
               <Row label="Languages at home">{rec.languages.length ? rec.languages.join(", ") : "Not given"}</Row>

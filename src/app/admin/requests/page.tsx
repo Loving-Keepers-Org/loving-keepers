@@ -5,6 +5,7 @@ import { AdminNav } from "@/components/admin/admin-nav"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { createClient } from "@/lib/supabase/server"
+import { isUrgent } from "@/lib/urgency"
 
 export const metadata: Metadata = { title: "Requests | Loving Keepers admin" }
 
@@ -81,6 +82,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                     {r.packages?.name ? `, ${r.packages.name}` : ""} for {r.care_recipients?.name}
                   </span>
                   <span className="text-muted-foreground">
+                    {isUrgent(r.start_at, r.created_at) && <span className="mr-2 rounded-full bg-destructive px-2.5 py-0.5 text-sm font-bold text-white">Urgent</span>}
                     Starts {lagosDateTime(r.start_at)} · {r.service_areas?.name ?? "No area"}
                   </span>
                   {open && (
