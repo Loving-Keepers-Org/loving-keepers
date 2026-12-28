@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { QUIZ_CHOICE_MAX_AGE_MS, readQuizChoice } from "./quiz-choice"
 
 const now = 1_800_000_000_000
-const good = { serviceCode: "childcare", mode: "package", packageCode: "weekly_live_out", hours: 5, savedAt: now - 1000 }
+const good = { serviceCode: "childcare", mode: "package", packageCode: "childcare_weekly", hours: 5, savedAt: now - 1000 }
 
 describe("saved quiz answers", () => {
   it("reads a recent, well-formed answer", () => {

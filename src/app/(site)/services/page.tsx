@@ -81,14 +81,19 @@ export default async function ServicesPage() {
           </Section>
 
           <Section id="packages" className="bg-surface">
-            <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+            <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] [&>*]:min-w-0">
               <div>
                 <H2>Daily, weekly and monthly prices</H2>
-                <p className="mt-3 max-w-[48ch] text-lg text-muted-foreground">
-                  Book care for a day, a week or a month. The prices are the same for any of our non-clinical
-                  services, and longer bookings cost less per day.
-                  {rates.specialNeedsUpliftBps > 0 &&
-                    ` Monthly packages for special-needs care cost ${percent(rates.specialNeedsUpliftBps)} more.`}
+                <ul className="mt-5 flex list-disc flex-col gap-2 pl-5 text-lg text-muted-foreground">
+                  <li>A day is one 8-hour daytime shift.</li>
+                  <li>A week is five working days, 8 hours a day.</li>
+                  <li>A month is twenty working days, 8 hours a day.</li>
+                  <li>Weekly and monthly care costs less than booking the same days one at a time.</li>
+                </ul>
+                <p className="mt-5 max-w-[48ch] text-muted-foreground">
+                  Overnight, live-in, weekend, public holiday and urgent care are priced separately. So is care with extra
+                  duties or hours. Message us for a quote. Round-the-clock hospital companionship needs two caregivers on
+                  separate 12-hour shifts, and we arrange it with you.
                 </p>
               </div>
               <PackagesTable rates={rates} />
@@ -108,7 +113,6 @@ export default async function ServicesPage() {
                   >
                     <div>
                       <h3 className="text-2xl">{s.name}</h3>
-                      {s.transportAtCost && <p className="mt-1 text-muted-foreground">Transport to appointments is added at cost.</p>}
                       <p className="mt-4">{detail?.goodFor ?? s.description}</p>
                       {s.needsReview && (
                         <p className="mt-3 text-muted-foreground">
@@ -156,7 +160,9 @@ export default async function ServicesPage() {
                     from abroad and for special-needs care. It is taken off your first booking.
                   </li>
                   <li>
-                    <strong>Transport:</strong> charged at cost for appointment accompaniment.
+                    <strong>Transport:</strong> the caregiver covers their own journey to and from the place of work. If
+                    the care needs them to travel somewhere else, such as to an appointment, you pay that cost, agreed
+                    with you in advance.
                   </li>
                 </ul>
                 <p className="mt-6 text-muted-foreground">

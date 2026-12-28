@@ -1,37 +1,52 @@
--- The seeded rate card matches the PRD (acceptance for build step 1).
+-- The rate card matches the handover document (revised December 2026).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(21);
 
 select results_eq(
-  $$ select code, hourly_rate_kobo, min_hours from public.services order by sort_order $$,
-  $$ values
-       ('domestic_help'::text,             160000::bigint, 5),
-       ('companionship',                   200000, 5),
-       ('childcare',                       200000, 5),
-       ('appointment_accompaniment',       250000, 5),
-       ('postpartum',                      250000, 5),
-       ('special_needs_companion',         300000, 5) $$,
-  'six services at the PRD hourly rates with a 5-hour minimum'
+  $$ select code from public.services where active order by sort_order $$,
+  $$ values ('companionship'::text), ('personal_care'), ('childcare'), ('postpartum'), ('special_needs_companion'),
+            ('domestic_help'), ('appointment_accompaniment') $$,
+  'seven services in the order families see them'
 );
 
 select results_eq(
-  $$ select code, price_kobo, commission_bps from public.packages order by sort_order $$,
+  $$ select service_code, kind::text, hours, days, price_kobo, commission_bps from public.packages
+     where active and service_code <> 'appointment_accompaniment' order by sort_order $$,
   $$ values
-       ('day_shift'::text,     1800000::bigint, 2000),
-       ('overnight_shift',     2000000, 2000),
-       ('weekly_live_out',     5500000, 2000),
-       ('monthly_live_out',   20000000, 1500),
-       ('monthly_live_in',    22000000, 1500) $$,
-  'five packages at the PRD prices and commission'
+       ('companionship'::text,     'shift'::text, 8.0::numeric, 1,  1800000::bigint, 2000),
+       ('companionship',           'weekly',  8.0, 5,  8500000, 2000),
+       ('companionship',           'monthly', 8.0, 5, 32000000, 1500),
+       ('personal_care',           'shift',   8.0, 1,  2000000, 2000),
+       ('personal_care',           'weekly',  8.0, 5,  9500000, 2000),
+       ('personal_care',           'monthly', 8.0, 5, 36000000, 1500),
+       ('childcare',               'shift',   8.0, 1,  1800000, 2000),
+       ('childcare',               'weekly',  8.0, 5,  8500000, 2000),
+       ('childcare',               'monthly', 8.0, 5, 32000000, 1500),
+       ('postpartum',              'shift',   8.0, 1,  2200000, 2000),
+       ('postpartum',              'weekly',  8.0, 5, 10500000, 2000),
+       ('postpartum',              'monthly', 8.0, 5, 40000000, 1500),
+       ('special_needs_companion', 'shift',   8.0, 1,  2500000, 2000),
+       ('special_needs_companion', 'weekly',  8.0, 5, 12000000, 2000),
+       ('special_needs_companion', 'monthly', 8.0, 5, 46000000, 1500),
+       ('domestic_help',           'shift',   8.0, 1,  1800000, 2000),
+       ('domestic_help',           'weekly',  8.0, 5,  8500000, 2000),
+       ('domestic_help',           'monthly', 8.0, 5, 32000000, 1500) $$,
+  'daily, weekly and monthly prices for each home-care service (8-hour days, 5 days a week)'
+);
+
+select results_eq(
+  $$ select code, hours, price_kobo from public.packages where active and service_code = 'appointment_accompaniment' order by sort_order $$,
+  $$ values ('hospital_accompaniment'::text, 8.0::numeric, 1500000::bigint), ('hospital_day_shift', 12.0, 1800000), ('hospital_night_shift', 12.0, 2000000) $$,
+  'hospital support: accompaniment up to 8 hours, 12-hour day and night shifts'
 );
 
 select is((select count(*)::int from public.services where is_clinical), 0, 'no clinical service is offered');
-select ok((select transport_at_cost from public.services where code = 'appointment_accompaniment'), 'accompaniment bills transport at cost');
+select is((select count(*)::int from public.services where transport_at_cost), 0, 'caregivers cover their own journey: no service bills transport');
 select ok((select needs_review from public.services where code = 'postpartum'), 'postpartum is sensitive');
 select ok((select needs_review from public.services where code = 'special_needs_companion'), 'special needs is sensitive');
-select ok((select needs_review from public.packages where code = 'overnight_shift'), 'overnight is sensitive');
-select ok((select needs_review from public.packages where code = 'monthly_live_in'), 'live-in is sensitive');
+select ok((select needs_review from public.services where code = 'personal_care'), 'personal care is reviewed before matching');
+select is((select count(*)::int from public.packages where active and (service_code is null or hours > 12)), 0, 'no any-service or live-in plan is on sale');
 
 select is((select value from public.settings where key = 'payment_mode'), '"split_at_payment"'::jsonb, 'launch payment mode');
 select is((select value from public.settings where key = 'commission_bps'),

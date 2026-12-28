@@ -17,18 +17,18 @@ import { CareQuiz, type QuizAudience, type QuizRates } from "@/components/site/c
 import { BECOME_CAREGIVER_HREF, BOOK_CARE_HREF } from "@/components/site/links"
 import { primaryButton, secondaryButton } from "@/components/site/site-header"
 import { faqGroups } from "@/content/faq"
-import { applyBps, formatNaira } from "@/lib/money"
-import { getPublicRates, lowestByKind, percent, type PublicRates } from "@/lib/public/rates"
+import { formatNaira } from "@/lib/money"
+import { getPublicRates, lowestByKind, type PublicRates } from "@/lib/public/rates"
 import { PACKAGE_KINDS, PACKAGE_KIND_LABEL, PACKAGE_PER } from "@/lib/packages"
-// Stock photos (Pexels licence), used to illustrate. See src/assets/photos/CREDITS.md.
-import heroPhoto from "@/assets/photos/hero-baby-play.jpg"
-import caregiverPortrait from "@/assets/photos/caregiver-portrait.jpg"
-import childPhoto from "@/assets/photos/child.jpg"
-import extraNeeds from "@/assets/photos/extra-needs.jpg"
+// Illustrative photos (AI-generated, not our caregivers or clients). See src/assets/photos/CREDITS.md.
+import heroPhoto from "@/assets/photos/family-care.jpg"
+import caregiverTeam from "@/assets/photos/caregiver-team.jpg"
+import childPhoto from "@/assets/photos/childcare.jpg"
+import extraNeeds from "@/assets/photos/special-needs.jpg"
 import { COMPANY } from "@/content/company"
-import newMother from "@/assets/photos/new-mother.jpg"
-import olderParents from "@/assets/photos/older-parents.jpg"
-import olderWoman from "@/assets/photos/older-woman.jpg"
+import newMother from "@/assets/photos/mother-and-baby.jpg"
+import olderParents from "@/assets/photos/elderly-companionship.jpg"
+import careCoordination from "@/assets/photos/care-coordination.jpg"
 
 // Rebuilt in the background at most every 10 minutes, so rate card changes in admin reach the site.
 export const revalidate = 600
@@ -68,7 +68,7 @@ export default async function Home() {
       <Services rates={rates} />
       <Safety />
       <FromAbroad />
-      <ForCaregivers rates={rates} />
+      <ForCaregivers />
       <Questions rates={rates} />
       <CallToAction
         title="Tell us who needs care"
@@ -85,7 +85,7 @@ const AUDIENCES: QuizAudience[] = [
     label: "An older parent",
     intro: "Company, help at home and someone to go with them to appointments.",
     photo: olderParents,
-    photoAlt: "Two older women in head wraps, smiling together at home",
+    photoAlt: "A caregiver sharing tea and conversation with an older woman at home",
     tint: "marigold",
     serviceCode: "companionship",
     alsoCodes: ["appointment_accompaniment", "domestic_help"],
@@ -96,7 +96,7 @@ const AUDIENCES: QuizAudience[] = [
     label: "A child",
     intro: "Care at home for babies and children, including school runs.",
     photo: childPhoto,
-    photoAlt: "A baby in a purple head wrap laughing while an adult plays with her on the floor",
+    photoAlt: "A caregiver reading a picture book with two young children at home",
     tint: "lilac",
     serviceCode: "childcare",
     alsoCodes: ["special_needs_companion"],
@@ -107,7 +107,7 @@ const AUDIENCES: QuizAudience[] = [
     label: "A new mother",
     intro: "Rest, meals, baby care and help around the house after the birth.",
     photo: newMother,
-    photoAlt: "A smiling mother in a blue head wrap holding her newborn",
+    photoAlt: "A caregiver holding a newborn while the mother rests on the sofa",
     tint: "sky",
     serviceCode: "postpartum",
     alsoCodes: ["childcare", "domestic_help"],
@@ -118,7 +118,7 @@ const AUDIENCES: QuizAudience[] = [
     label: "Someone with extra needs",
     intro: "A trained companion who follows their Special Needs Support Passport.",
     photo: extraNeeds,
-    photoAlt: "A young woman and a girl smiling at each other while they put things away at home",
+    photoAlt: "A companion doing a jigsaw puzzle with a girl who uses a wheelchair",
     tint: "coral",
     serviceCode: "special_needs_companion",
     alsoCodes: ["companionship", "appointment_accompaniment"],
@@ -136,7 +136,7 @@ function quizRates(rates: PublicRates): QuizRates {
         .filter((p) => p.kind === "shift" || p.kind === "weekly" || p.kind === "monthly")
         .map((p) => {
           const kind = p.kind as "shift" | "weekly" | "monthly"
-          return [p.code, { name: p.name, kind, priceKobo: p.priceKobo, specialNeedsUplift: p.specialNeedsUplift }]
+          return [p.code, { name: p.name, kind, serviceCode: p.serviceCode, priceKobo: p.priceKobo, specialNeedsUplift: p.specialNeedsUplift }]
         }),
     ),
     feeBps: rates.familyFeeBps,
@@ -148,23 +148,23 @@ function quizRates(rates: PublicRates): QuizRates {
 
 function Hero() {
   // The photo fills the whole first screen. A charcoal shade (from the left on large screens, from
-  // the bottom on phones) keeps the white text readable; the child stays clear on the right.
+  // the bottom on phones) keeps the white text readable; the people stay clear on the right.
   return (
     <section className="relative isolate overflow-hidden bg-foreground text-white [&_:focus-visible]:outline-white">
-      <div className="absolute inset-x-0 top-0 -z-20 h-[62%] lg:inset-y-0 lg:left-[15%] lg:h-auto">
+      <div className="absolute inset-x-0 top-0 -z-20 h-[62%] lg:inset-y-0 lg:left-[26%] lg:h-auto">
         <Image
           src={heroPhoto}
-          alt="A baby in a purple head wrap laughing while a woman plays with her on the floor"
+          alt="A caregiver sitting with an older woman at home, showing her something on a phone"
           priority
           placeholder="blur"
           fill
           sizes="(min-width: 1024px) 85vw, 100vw"
-          className="object-cover object-[62%_35%] lg:object-[50%_45%]"
+          className="object-cover object-[45%_35%] lg:object-[40%_40%]"
         />
       </div>
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-linear-to-t from-foreground from-40% via-foreground/60 via-55% to-foreground/0 to-70% lg:bg-linear-to-r lg:from-foreground lg:from-15% lg:via-foreground/60 lg:via-40% lg:to-foreground/0 lg:to-60%"
+        className="absolute inset-0 -z-10 bg-linear-to-t from-foreground from-40% via-foreground/60 via-55% to-foreground/0 to-70% lg:bg-linear-to-r lg:from-foreground lg:from-26% lg:via-foreground/50 lg:via-38% lg:to-foreground/0 lg:to-50%"
       />
       <div className="mx-auto flex min-h-[760px] max-w-6xl items-end px-5 pt-72 pb-12 sm:min-h-[820px] sm:pb-16 lg:min-h-[min(100svh,900px)] lg:items-center lg:pt-32 lg:pb-24">
         <div className="max-w-lg">
@@ -328,8 +328,8 @@ function FromAbroad() {
     <Section className="bg-bg">
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
         <Image
-          src={olderWoman}
-          alt="An older woman in a head wrap, smiling, in black and white"
+          src={careCoordination}
+          alt="A care coordinator on the phone with a family, at a desk with a laptop"
           placeholder="blur"
           sizes="(min-width: 1024px) 480px, 100vw"
           className="aspect-[4/3] w-full rounded-[20px] object-cover object-[50%_30%] lg:aspect-[4/5]"
@@ -356,10 +356,7 @@ function FromAbroad() {
 }
 
 
-function ForCaregivers({ rates }: { rates: PublicRates | null }) {
-  // Pay example: a full day of care, the most common first booking.
-  const example = rates ? lowestByKind(rates).shift : undefined
-
+function ForCaregivers() {
   return (
     <Section id="for-caregivers" className="bg-surface">
       <div className="grid gap-10 lg:grid-cols-2">
@@ -369,25 +366,18 @@ function ForCaregivers({ rates }: { rates: PublicRates | null }) {
             Choose the services you offer, the areas you travel to and the hours you are free. We find the families,
             handle payment and support you on every booking.
           </p>
-          {rates && example && (
-            <p className="mt-4 max-w-[52ch] text-lg">
-              You keep most of the price of every booking: {percent(10000 - rates.commissionBps.shift)} on daily and weekly
-              care, and {percent(10000 - rates.commissionBps.monthly)} on monthly care. For a{" "}
-              {example.name.toLowerCase().replace(/\s*\(.*\)$/, "")} at {formatNaira(example.priceKobo)}, you are paid{" "}
-              <strong>{formatNaira(example.priceKobo - applyBps(example.priceKobo, example.commissionBps))}</strong>.
-            </p>
-          )}
+          <p className="mt-4 max-w-[52ch] text-lg">You see your pay for each booking before you accept it.</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href={BECOME_CAREGIVER_HREF} className={secondaryButton}>
               Join the caregiver waitlist
             </Link>
-            <MoreLink href="/for-caregivers">Pay, requirements and how it works</MoreLink>
+            <MoreLink href="/for-caregivers">Requirements and how it works</MoreLink>
           </div>
         </div>
         <div className="flex flex-col gap-6">
           <Image
-            src={caregiverPortrait}
-            alt="A smiling woman in a patterned head wrap and dress"
+            src={caregiverTeam}
+            alt="A female and a male caregiver in sage-green uniforms, smiling"
             placeholder="blur"
             sizes="(min-width: 1024px) 520px, 100vw"
             className="aspect-[4/3] w-full rounded-[20px] object-cover object-[50%_20%]"

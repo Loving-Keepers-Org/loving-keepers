@@ -112,12 +112,39 @@ export function disputeSentence(rates: PublicRates | null): string {
     : "A coordinator looks into it, talks to you and the caregiver, and records a decision. If part of the price should come back to you, we refund it."
 }
 
-/** The lowest daily, weekly and monthly price on the rate card, for "from ₦…" lines. */
+type PublicPackage = PublicRates["packages"][number]
+
+/**
+ * Splits the rate card for display. Standard services have at most one daily, weekly and monthly
+ * plan each, shown as a price grid. Services with several plans of one kind (hospital support's
+ * accompaniment and bedside shifts) are listed plan by plan instead.
+ */
+export function rateCardLayout(rates: PublicRates) {
+  const grid: { service: PublicRates["services"][number]; plans: Partial<Record<PackageKind, PublicPackage>> }[] = []
+  const listed: { service: PublicRates["services"][number]; plans: PublicPackage[] }[] = []
+  for (const service of rates.services) {
+    const plans = rates.packages.filter((p) => p.serviceCode === service.code || p.serviceCode === null)
+    if (!plans.length) continue
+    const byKind: Partial<Record<PackageKind, PublicPackage>> = {}
+    let single = true
+    for (const p of plans) {
+      if (byKind[p.kind]) single = false
+      else byKind[p.kind] = p
+    }
+    if (single) grid.push({ service, plans: byKind })
+    else listed.push({ service, plans })
+  }
+  return { grid, listed }
+}
+
+/** The lowest daily, weekly and monthly price across the standard services, for "from ₦…" lines. */
 export function lowestByKind(rates: PublicRates) {
-  const out: Partial<Record<PackageKind, PublicRates["packages"][number]>> = {}
-  for (const p of rates.packages) {
-    const cur = out[p.kind]
-    if (!cur || p.priceKobo < cur.priceKobo) out[p.kind] = p
+  const out: Partial<Record<PackageKind, PublicPackage>> = {}
+  for (const { plans } of rateCardLayout(rates).grid) {
+    for (const p of Object.values(plans)) {
+      const cur = out[p.kind]
+      if (!cur || p.priceKobo < cur.priceKobo) out[p.kind] = p
+    }
   }
   return out
 }

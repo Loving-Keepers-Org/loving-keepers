@@ -3,9 +3,7 @@ import { CallToAction, CheckList, H2, PageIntro, QuestionList, Section } from "@
 import { BECOME_CAREGIVER_HREF } from "@/components/site/links"
 import { primaryButton } from "@/components/site/site-header"
 import { caregiverQuestions } from "@/content/faq"
-import { applyBps, formatNaira } from "@/lib/money"
-import { getPublicRates, percent } from "@/lib/public/rates"
-import { PACKAGE_KINDS, PACKAGE_KIND_LABEL, PACKAGE_PER } from "@/lib/packages"
+import { getPublicRates } from "@/lib/public/rates"
 import { pageMetadata } from "@/lib/site/metadata"
 
 export const revalidate = 600
@@ -27,7 +25,6 @@ const APPLY_STEPS = [
 
 export default async function ForCaregiversPage() {
   const rates = await getPublicRates()
-  const keep = (bps: number) => 10000 - bps
 
   return (
     <>
@@ -59,54 +56,18 @@ export default async function ForCaregiversPage() {
         <p className="text-muted-foreground">Applying and the checks are free.</p>
       </PageIntro>
 
-      {rates && (
-        <Section id="pay">
-          <H2>What you earn</H2>
-          <p className="mt-4 max-w-[60ch] text-lg">
-            Families book care by the day, week or month. You keep {percent(keep(rates.commissionBps.shift))} of the
-            price on daily and weekly care, and {percent(keep(rates.commissionBps.monthly))} on monthly care. You are
-            paid to your own bank account {rates.payoutDelayHours} hours after you check out, as long as the family
-            hasn&apos;t reported a problem.
-          </p>
-          <table className="mt-10 w-full max-w-2xl text-left">
-            <caption className="sr-only">What you earn for daily, weekly and monthly care</caption>
-            <thead>
-              <tr className="border-b border-border">
-                <th scope="col" className="py-3 pr-4">Booking</th>
-                <th scope="col" className="py-3 text-right">You earn</th>
-              </tr>
-            </thead>
-            {PACKAGE_KINDS.map((k) => {
-              const items = rates.packages.filter((p) => p.kind === k)
-              if (!items.length) return null
-              return (
-                <tbody key={k}>
-                  <tr>
-                    <th scope="colgroup" colSpan={2} className="pt-6 pb-2 font-heading text-lg font-extrabold">
-                      {PACKAGE_KIND_LABEL[k]}
-                    </th>
-                  </tr>
-                  {items.map((p) => (
-                    <tr key={p.code} className="border-b border-border">
-                      <th scope="row" className="py-3 pr-4 align-top font-normal">
-                        {p.name}
-                      </th>
-                      <td className="py-3 text-right align-top whitespace-nowrap">
-                        <span className="font-bold tabular-nums">{formatNaira(p.priceKobo - applyBps(p.priceKobo, p.commissionBps))}</span>
-                        <span className="block text-base text-muted-foreground">{PACKAGE_PER[k]}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              )
-            })}
-          </table>
-          <p className="mt-6 max-w-[65ch] text-muted-foreground">
-            The family pays a separate fee on top, which doesn&apos;t come out of your pay. Each offer tells you how
-            transport works for that booking.
-          </p>
-        </Section>
-      )}
+      <Section id="pay">
+        <H2>How you are paid</H2>
+        <p className="mt-4 max-w-[60ch] text-lg">
+          Every offer shows what you will be paid for that booking, so you decide with the amount in front of you. You
+          are paid to your own bank account
+          {rates ? ` ${rates.payoutDelayHours} hours` : ""} after you check out, as long as the family hasn&apos;t
+          reported a problem.
+        </p>
+        <p className="mt-4 max-w-[65ch] text-muted-foreground">
+          The family pays a separate fee on top, which doesn&apos;t come out of your pay.
+        </p>
+      </Section>
 
       <Section id="how-it-works" className="bg-surface">
         <div className="grid gap-10 lg:grid-cols-2">

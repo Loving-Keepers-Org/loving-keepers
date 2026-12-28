@@ -57,7 +57,7 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
       q: "How much does it cost?",
       a: (
         <>
-          Care is priced by the day, week or month, and the prices are the same for any of our services.{" "}
+          Each service has a daily, weekly and monthly price. A day is one 8-hour daytime shift.{" "}
           <Link href="/services">See every price and estimate your total</Link>.
         </>
       ),
@@ -66,7 +66,7 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
       ? [
           {
             q: "Are there any other fees?",
-            a: `A payment and protection fee of ${percent(rates.familyFeeBps.local)} is added to the service price (${percent(rates.familyFeeBps.international)} for cards issued outside Nigeria). Transport to and from appointments is charged at cost. For bookings from abroad and special-needs care there is a one-time care assessment fee of ${formatNaira(rates.careAssessmentFeeKobo)}, taken off your first booking. You see every amount before you pay.`,
+            a: `A payment and protection fee of ${percent(rates.familyFeeBps.local)} is added to the service price (${percent(rates.familyFeeBps.international)} for cards issued outside Nigeria). The caregiver covers their own journey to and from the place of work; travel somewhere else during the care is agreed with you in advance and paid by you. For bookings from abroad and special-needs care there is a one-time care assessment fee of ${formatNaira(rates.careAssessmentFeeKobo)}, taken off your first booking. You see every amount before you pay.`,
           },
         ]
       : []),

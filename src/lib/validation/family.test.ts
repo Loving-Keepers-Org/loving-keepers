@@ -77,7 +77,7 @@ describe("request", () => {
   })
   it("needs a daily, weekly or monthly package", () => {
     expect(requestSchema.safeParse({ ...request, mode: "package" }).success).toBe(false)
-    const daily = { ...request, mode: "package" as const, packageCode: "day_shift", packageKind: "shift" as const, packageDays: 1 }
+    const daily = { ...request, mode: "package" as const, packageCode: "childcare_daily", packageKind: "shift" as const, packageDays: 1 }
     expect(requestSchema.safeParse(daily).success).toBe(true)
   })
   it("needs the package's number of weekdays", () => {

@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react"
 import Link from "next/link"
+import { cn } from "cn"
 import { Select } from "@/components/ui/select"
 import { applyBps, formatNaira } from "@/lib/money"
 import { PACKAGE_KINDS, PACKAGE_KIND_LABEL, PACKAGE_PER, type PackageKind } from "@/lib/packages"
@@ -23,10 +24,13 @@ const pct = (bps: number) => `${bps / 100}%`
  */
 export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; bookHref: string }) {
   const uid = useId()
-  const kinds = PACKAGE_KINDS.filter((k) => rates.packages.some((p) => p.kind === k))
-  const [kind, setKind] = useState<PackageKind>(kinds[0] ?? "shift")
   const [serviceCode, setServiceCode] = useState(rates.services[0]?.code ?? "")
-  const offered = rates.packages.filter((p) => p.kind === kind && (!p.serviceCode || p.serviceCode === serviceCode))
+  const forService = rates.packages.filter((p) => !p.serviceCode || p.serviceCode === serviceCode)
+  // Only the kinds this service offers; if the chosen kind isn't one of them, the first is used.
+  const kinds = PACKAGE_KINDS.filter((k) => forService.some((p) => p.kind === k))
+  const [chosenKind, setKind] = useState<PackageKind>(kinds[0] ?? "shift")
+  const kind = kinds.includes(chosenKind) ? chosenKind : (kinds[0] ?? "shift")
+  const offered = forService.filter((p) => p.kind === kind)
   const [packageCode, setPackageCode] = useState(offered[0]?.code ?? "")
   const [card, setCard] = useState<"local" | "international">("local")
   const [specialNeeds, setSpecialNeeds] = useState(false)
@@ -51,9 +55,22 @@ export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; boo
   return (
     <div className="grid gap-8 rounded-xl bg-surface p-5 sm:p-8 lg:grid-cols-[1fr_1fr]">
       <form className="flex flex-col gap-5" onSubmit={(e) => e.preventDefault()} aria-describedby={`${uid}-note`}>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${uid}-service`} className="font-bold">
+            Service
+          </label>
+          <Select id={`${uid}-service`} value={serviceCode} onChange={(e) => setServiceCode(e.target.value)}>
+            {rates.services.map((s) => (
+              <option key={s.code} value={s.code}>
+                {s.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+
         <fieldset className="flex flex-col gap-2">
           <legend className="font-bold">Daily, weekly or monthly?</legend>
-          <div className="grid grid-cols-3 gap-2">
+          <div className={cn("grid gap-2", kinds.length === 1 ? "grid-cols-1" : kinds.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
             {kinds.map((value) => (
               <label
                 key={value}
@@ -72,19 +89,6 @@ export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; boo
             ))}
           </div>
         </fieldset>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${uid}-service`} className="font-bold">
-            Service
-          </label>
-          <Select id={`${uid}-service`} value={serviceCode} onChange={(e) => setServiceCode(e.target.value)}>
-            {rates.services.map((s) => (
-              <option key={s.code} value={s.code}>
-                {s.name}
-              </option>
-            ))}
-          </Select>
-        </div>
 
         {offered.length > 1 && (
           <div className="flex flex-col gap-1.5">

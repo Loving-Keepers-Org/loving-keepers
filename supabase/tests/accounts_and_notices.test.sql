@@ -117,7 +117,9 @@ select is((select count(*)::int from public.notifications where template = 'docu
 
 -- Payment flags reach coordinators.
 insert into public.reconciliation_flags (kind, paystack_reference) values ('amount_mismatch', 'LK-ACC-TEST');
-select is((select count(*)::int from public.notifications where template = 'payment_flag_staff' and payload ->> 'reference' = 'LK-ACC-TEST'), 1,
+-- Counted for this test's coordinator only: every real staff member gets one too.
+select is((select count(*)::int from public.notifications where template = 'payment_flag_staff' and payload ->> 'reference' = 'LK-ACC-TEST'
+             and profile_id = (select id from public.profiles where user_id = '00000000-0000-0000-0000-0000000008f0')), 1,
   'a payment flag emails the coordinator');
 
 -- The outbox claims exactly as many as asked (it used to take more).

@@ -28,7 +28,7 @@ export default async function HowItWorksPage() {
     },
     {
       title: "A coordinator sends you 1 to 3 caregivers",
-      body: "We shortlist checked caregivers who are approved for that service, live nearby and are free for all your times. We ring them to confirm, then send you their profiles. For postpartum, special-needs, overnight and live-in care, the coordinator talks with you first.",
+      body: "We shortlist checked caregivers who are approved for that service, live nearby and are free for all your times. We ring them to confirm, then send you their profiles. For personal care, mother and baby support and special-needs care, the coordinator talks with you first.",
     },
     {
       title: "Choose your caregiver and pay",

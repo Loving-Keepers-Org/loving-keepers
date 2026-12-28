@@ -2,6 +2,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(41);
+-- These fixtures use hourly requests, which are switched off on the live site.
+update public.settings set value = 'true' where key = 'hourly_bookings';
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000006f1', 'm.family@example.test',   '{"role":"family","full_name":"Kemi Adebayo","country":"NG"}'),
@@ -147,7 +149,7 @@ select is(public.send_shortlist((select id from m_req where name = 'baby'), arra
 -- ---------------------------------------------------------------- the family
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000006f1","role":"authenticated","aal":"aal1"}', true);
 select results_eq($$ select first_name, services, years_experience from public.request_shortlist((select id from m_req where name = 'one')) $$,
-  $$ values ('Amaka'::text, array['Companionship, home and elderly support']::text[], 8) $$,
+  $$ values ('Amaka'::text, array['Elderly care and companionship']::text[], 8) $$,
   'the family sees the sent profile: first name, services and experience only');
 -- The unsent profile stays hidden.
 select is((select count(*)::int from public.request_shortlist((select id from m_req where name = 'one'))), 1, 'profiles not sent stay hidden');

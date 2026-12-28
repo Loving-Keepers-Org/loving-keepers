@@ -2,6 +2,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(30);
+-- These fixtures use hourly requests, which are switched off on the live site.
+update public.settings set value = 'true' where key = 'hourly_bookings';
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000aaf1', 'n.family@example.test',  '{"role":"family","full_name":"Ngozi Eze","country":"NG"}'),

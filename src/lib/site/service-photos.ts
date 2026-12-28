@@ -1,19 +1,21 @@
 import type { StaticImageData } from "next/image"
-import careAtHome from "@/assets/photos/care-at-home.jpg"
-import child from "@/assets/photos/child.jpg"
-import extraNeeds from "@/assets/photos/extra-needs.jpg"
-import newMother from "@/assets/photos/new-mother.jpg"
-import olderParents from "@/assets/photos/older-parents.jpg"
-import olderWoman from "@/assets/photos/older-woman.jpg"
+import careAtHome from "@/assets/photos/family-care.jpg"
+import childcare from "@/assets/photos/childcare.jpg"
+import domesticHelp from "@/assets/photos/domestic-help.jpg"
+import elderlyCompanionship from "@/assets/photos/elderly-companionship.jpg"
+import hospitalAccompaniment from "@/assets/photos/hospital-accompaniment.jpg"
+import motherAndBaby from "@/assets/photos/mother-and-baby.jpg"
+import specialNeeds from "@/assets/photos/special-needs.jpg"
 
 // One photo per service, for booking summaries. Anything new falls back to care at home.
 const PHOTOS: Record<string, StaticImageData> = {
-  domestic_help: careAtHome,
-  companionship: olderParents,
-  childcare: child,
-  appointment_accompaniment: olderWoman,
-  postpartum: newMother,
-  special_needs_companion: extraNeeds,
+  domestic_help: domesticHelp,
+  companionship: elderlyCompanionship,
+  personal_care: careAtHome,
+  childcare,
+  appointment_accompaniment: hospitalAccompaniment,
+  postpartum: motherAndBaby,
+  special_needs_companion: specialNeeds,
 }
 
 export function servicePhoto(code: string | undefined): StaticImageData {

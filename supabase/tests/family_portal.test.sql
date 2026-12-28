@@ -1,7 +1,7 @@
 -- Family portal: consent, care circle, server-side quotes and booking requests.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(35);
+select plan(38);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000005f1', 'fam.one@example.test',     '{"role":"family","full_name":"Ada Okafor","country":"NG"}'),
@@ -53,15 +53,26 @@ select results_eq(
 select throws_ok($$ select * from public.quote_request('companionship', null, 4) $$, 'P0001', null, 'below the 5-hour minimum is refused');
 select throws_ok($$ select * from public.quote_request('companionship', null, 5.5) $$, 'P0001', null, 'whole hours only');
 select results_eq(
-  $$ select service_kobo, fee_kobo, assessment_fee_kobo from public.quote_request('special_needs_companion', 'monthly_live_out', null, array[1,2,3,4,5], true) $$,
-  $$ values (24000000::bigint, 1200000::bigint, 1000000::bigint) $$,
-  'monthly special-needs: 20% uplift, 5% international fee and the assessment fee');
-select throws_ok($$ select * from public.quote_request('childcare', 'weekly_live_out', null, array[1,2,3]) $$,
+  $$ select service_kobo, fee_kobo, assessment_fee_kobo from public.quote_request('special_needs_companion', 'special_needs_companion_monthly', null, array[1,2,3,4,5], true) $$,
+  $$ values (46000000::bigint, 2300000::bigint, 1000000::bigint) $$,
+  'monthly special-needs: ₦460,000, 5% international fee and the assessment fee');
+select throws_ok($$ select * from public.quote_request('childcare', 'companionship_daily', null) $$,
+  'P0001', 'Choose a package', 'a plan for another service is refused');
+select throws_ok($$ select * from public.quote_request('companionship', 'day_shift', null) $$,
+  'P0001', 'Choose a package', 'the old any-service plans are switched off');
+select throws_ok($$ select * from public.quote_request('childcare', 'childcare_weekly', null, array[1,2,3]) $$,
   'P0001', null, 'a weekly package needs the right number of days');
-select throws_ok($$ select * from public.quote_request('childcare', 'weekly_live_out', null, array[1,1,2,3,4]) $$,
+select throws_ok($$ select * from public.quote_request('childcare', 'childcare_weekly', null, array[1,1,2,3,4]) $$,
   'P0001', null, 'days cannot repeat');
 
--- Booking requests.
+-- Booking requests. Care is booked by the day, week or month, so hourly requests are refused.
+select throws_ok($$ select public.create_booking_request('00000000-0000-0000-0000-0000000005a1', 'companionship', null,
+  (select start_day from f_ids), '09:00', 6, null, '', '') $$,
+  'P0001', 'Choose daily, weekly or monthly care', 'an hourly request is refused while hourly bookings are off');
+-- The rest of these tests build on hourly requests, so switch the setting back on.
+reset role;
+update public.settings set value = 'true' where key = 'hourly_bookings';
+set local role authenticated;
 select throws_ok($$ insert into public.booking_requests (family_profile_id, care_recipient_id, service_code, start_at, end_at, hours, quoted_service_kobo)
   select fam, '00000000-0000-0000-0000-0000000005a1', 'companionship', now() + interval '2 days', now() + interval '2 days 5 hours', 5, 1 from f_ids $$,
   '42501', null, 'a family cannot write a request (or its price) directly');
@@ -87,11 +98,11 @@ select results_eq(
   'the request stores the server price, the area and Lagos time');
 
 insert into public.support_passports (care_recipient_id, communication) values ('00000000-0000-0000-0000-0000000005a1', 'Speaks Igbo and English');
-select lives_ok($$ select public.create_booking_request('00000000-0000-0000-0000-0000000005a1', 'special_needs_companion', 'monthly_live_out',
+select lives_ok($$ select public.create_booking_request('00000000-0000-0000-0000-0000000005a1', 'special_needs_companion', 'special_needs_companion_monthly',
   (select start_day from f_ids), '08:00', null, array[1,2,3,4,5], '', '') $$, 'with a passport, special-needs care can be requested');
-select ok((select schedule_rule -> 'weekdays' = '[1,2,3,4,5]'::jsonb and quoted_service_kobo = 24000000
-           from public.booking_requests where package_code = 'monthly_live_out'),
-  'a monthly request keeps its weekly pattern and uplifted price');
+select ok((select schedule_rule -> 'weekdays' = '[1,2,3,4,5]'::jsonb and quoted_service_kobo = 46000000
+           from public.booking_requests where package_code = 'special_needs_companion_monthly'),
+  'a monthly request keeps its weekly pattern and its price');
 
 -- Care circle.
 select throws_ok($$ select public.invite_care_contact('00000000-0000-0000-0000-0000000005a2', 'sibling@example.test', null, false) $$,

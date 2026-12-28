@@ -24,14 +24,21 @@ export type QuizAudience = {
 
 export type QuizRates = {
   services: Record<string, { name: string; hourlyKobo: number; minHours: number; transportAtCost: boolean }>
-  packages: Record<string, { name: string; kind: "shift" | "weekly" | "monthly"; priceKobo: number; specialNeedsUplift: boolean }>
+  /** Keyed by package code, in rate card order. */
+  packages: Record<string, { name: string; kind: "shift" | "weekly" | "monthly"; serviceCode: string | null; priceKobo: number; specialNeedsUplift: boolean }>
   feeBps: { local: number; international: number }
   specialNeedsUpliftBps: number
   careAssessmentFeeKobo: number
   minHours: number
 }
 
-type Often = "day_shift" | "weekly_live_out" | "monthly_live_out"
+type Often = "shift" | "weekly" | "monthly"
+
+/** The first plan of that kind offered for the service, with its code. */
+function planFor(rates: QuizRates, serviceCode: string, kind: Often) {
+  const hit = Object.entries(rates.packages).find(([, p]) => p.kind === kind && (p.serviceCode === null || p.serviceCode === serviceCode))
+  return hit ? { code: hit[0], ...hit[1] } : undefined
+}
 
 const TINT: Record<QuizAudience["tint"], string> = {
   marigold: "bg-tint-marigold",
@@ -41,9 +48,9 @@ const TINT: Record<QuizAudience["tint"], string> = {
 }
 
 const OFTEN: { key: Often; label: string; hint: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { key: "day_shift", label: "Daily", hint: "A full day of care, 10 hours", icon: Sun },
-  { key: "weekly_live_out", label: "Weekly", hint: "Monday to Friday, 8 hours a day", icon: CalendarDays },
-  { key: "monthly_live_out", label: "Monthly", hint: "Every weekday, month by month", icon: CalendarRange },
+  { key: "shift", label: "Daily", hint: "One 8-hour day of care", icon: Sun },
+  { key: "weekly", label: "Weekly", hint: "Five days, 8 hours a day", icon: CalendarDays },
+  { key: "monthly", label: "Monthly", hint: "Twenty days a month, 8 hours a day", icon: CalendarRange },
 ]
 
 const STEPS = ["Who needs care?", "How often do you need care?", "Where are you paying from?"]
@@ -77,7 +84,7 @@ export function CareQuiz({
     moved.current = true
   }, [step])
 
-  const oftenChoices = OFTEN.filter((o) => rates.packages[o.key])
+  const oftenChoices = OFTEN.filter((o) => Object.values(rates.packages).some((p) => p.kind === o.key))
   const done = step === STEPS.length
 
   function restart() {
@@ -266,7 +273,7 @@ function Result({
   onRestart: () => void
 }) {
   const service = rates.services[who.serviceCode]
-  const pkg = rates.packages[often]
+  const pkg = planFor(rates, who.serviceCode, often)
   if (!service || !pkg) return null
 
   // The same sums as the price estimator: base price, special-needs uplift on monthly packages,
@@ -285,11 +292,12 @@ function Result({
     { label: abroad ? "Paying from abroad" : "Paying from Nigeria", step: 2 },
   ]
 
+  const packageCode = pkg.code
   function keepChoice() {
     const choice: QuizChoice = {
       serviceCode: who.serviceCode,
       mode: "package",
-      packageCode: often,
+      packageCode,
       hours: Math.max(service.minHours, rates.minHours),
       abroad,
       savedAt: Date.now(),

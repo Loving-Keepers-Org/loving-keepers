@@ -23,7 +23,22 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
       "Waiting with them and helping them find their way",
       "Passing on what they were told to the family, if your relative agrees",
     ],
-    notIncluded: ["Making medical decisions", "Paying bills on their behalf", "Transport costs, which you pay at cost"],
+    notIncluded: [
+      "Giving medicines or treatment, or any task for hospital staff",
+      "Making medical decisions",
+      "Travel during the care, which is agreed with you in advance and paid by you",
+    ],
+  },
+  personal_care: {
+    goodFor: "Someone who needs help with personal routines and everyday activities to manage daily life.",
+    includes: [
+      "Help with bathing, personal hygiene, dressing and grooming",
+      "Toileting support, where the caregiver is trained and it suits the arrangement",
+      "Help with meals and everyday routines",
+      "Help moving around, within the caregiver's training",
+      "Company and keeping their personal space clean and comfortable",
+    ],
+    notIncluded: ["Medical or clinical procedures", "Giving medicines or injections", "Wound care or any other nursing task"],
   },
   childcare: {
     goodFor: "Babies and children at home, for a few hours, a day or regular weekdays.",
@@ -58,7 +73,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
 /** Services grouped by who the care is for, which is how families choose. */
 export const SERVICE_GROUPS: { title: string; codes: string[] }[] = [
-  { title: "For older parents and relatives", codes: ["companionship", "appointment_accompaniment"] },
+  { title: "For older parents and relatives", codes: ["companionship", "personal_care", "appointment_accompaniment"] },
   { title: "For children and new mothers", codes: ["childcare", "postpartum", "special_needs_companion"] },
   { title: "Around the home", codes: ["domestic_help"] },
 ]

@@ -86,7 +86,7 @@ export default async function SafetyPage() {
               them, checks they are right for your family and confirms before you see their profiles.
             </p>
             <p className="mt-4 max-w-[52ch] text-lg text-muted-foreground">
-              Postpartum, special-needs, overnight and live-in care always get a conversation with a coordinator first.
+              Personal care, mother and baby support and special-needs care always get a conversation with a coordinator first.
             </p>
           </div>
           <div>

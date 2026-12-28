@@ -240,7 +240,7 @@ reset role;
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
-select is((select count(*)::int from public.services), 6, 'public site reads the services');
+select is((select count(*)::int from public.services), 7, 'public site reads the services');
 select is((select count(*)::int from public.settings where not is_public), 0, 'public site cannot read internal settings');
 select throws_ok($$ select * from public.profiles $$, '42501', null, 'anonymous visitors cannot read profiles');
 reset role;

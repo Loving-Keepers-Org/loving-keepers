@@ -2,8 +2,8 @@ import Link from "next/link"
 import { Check } from "lucide-react"
 import { cn } from "cn"
 import { formatNaira } from "@/lib/money"
-import { PACKAGE_KINDS, PACKAGE_KIND_LABEL, PACKAGE_PER } from "@/lib/packages"
-import { percent, type CancellationRule, type PublicRates } from "@/lib/public/rates"
+import { PACKAGE_KINDS, PACKAGE_KIND_LABEL } from "@/lib/packages"
+import { percent, rateCardLayout, type CancellationRule, type PublicRates } from "@/lib/public/rates"
 import { SERVICE_GROUPS } from "@/content/services"
 import { ChildIcon, HomeHelpIcon, OlderParentIcon } from "@/components/brand/care-icons"
 import { primaryButton, secondaryButton } from "./site-header"
@@ -161,44 +161,84 @@ function GroupIcon({ title }: { title: string }) {
   )
 }
 
-/** Daily, weekly and monthly prices, grouped by kind. */
+/**
+ * The rate card: a daily, weekly and monthly price for each standard service, then the services
+ * with their own shifts (hospital support), plan by plan.
+ */
 export function PackagesTable({ rates }: { rates: PublicRates }) {
-  const groups = PACKAGE_KINDS.map((k) => ({ kind: k, items: rates.packages.filter((p) => p.kind === k) })).filter((g) => g.items.length)
+  const { grid, listed } = rateCardLayout(rates)
+  const kinds = PACKAGE_KINDS.filter((k) => grid.some((g) => g.plans[k]))
   return (
-    <table className="w-full text-left">
-      <caption className="sr-only">Daily, weekly and monthly prices</caption>
-      <thead>
-        <tr className="border-b border-border">
-          <th scope="col" className="py-3 pr-4 font-bold">
-            Plan
-          </th>
-          <th scope="col" className="py-3 text-right font-bold">
-            Price
-          </th>
-        </tr>
-      </thead>
-      {groups.map((g) => (
-        <tbody key={g.kind}>
-          <tr>
-            <th scope="colgroup" colSpan={2} className="pt-6 pb-2 font-heading text-lg font-extrabold">
-              {PACKAGE_KIND_LABEL[g.kind]}
-            </th>
-          </tr>
-          {g.items.map((p) => (
-            <tr key={p.code} className="border-b border-border">
-              <th scope="row" className="py-3 pr-4 font-normal">
-                {p.name}
-                {p.needsReview && <span className="block text-base text-muted-foreground">Agreed with a coordinator first</span>}
-              </th>
-              <td className="py-3 text-right align-top whitespace-nowrap">
-                <span className="font-bold tabular-nums">{formatNaira(p.priceKobo)}</span>
-                <span className="block text-base text-muted-foreground">{PACKAGE_PER[g.kind]}</span>
-              </td>
-            </tr>
+    <div className="flex flex-col gap-12">
+      {grid.length > 0 && (
+        <ul className="flex flex-col sm:hidden">
+          {grid.map(({ service, plans }) => (
+            <li key={service.code} className="border-b border-border py-4 first:border-t-2 first:border-t-foreground">
+              <p className="font-bold">{service.name}</p>
+              {service.needsReview && <p className="text-base text-muted-foreground">Reviewed with you before matching</p>}
+              <dl className="mt-3 grid grid-cols-3 gap-2">
+                {kinds.map((k) => (
+                  <div key={k}>
+                    <dt className="text-base text-muted-foreground">{PACKAGE_KIND_LABEL[k]}</dt>
+                    <dd className="font-bold tabular-nums">{plans[k] ? formatNaira(plans[k].priceKobo) : "Ask us"}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
           ))}
-        </tbody>
+        </ul>
+      )}
+      {grid.length > 0 && (
+        <div className="hidden sm:block">
+          <table className="w-full text-left">
+            <caption className="sr-only">Daily, weekly and monthly prices for each service</caption>
+            <thead>
+              <tr className="border-b-2 border-foreground">
+                <th scope="col" className="py-3 pr-3 font-bold">
+                  Service
+                </th>
+                {kinds.map((k) => (
+                  <th key={k} scope="col" className="py-3 pl-3 text-right font-bold">
+                    {PACKAGE_KIND_LABEL[k]}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {grid.map(({ service, plans }) => (
+                <tr key={service.code} className="border-b border-border">
+                  <th scope="row" className="py-4 pr-3 align-top font-normal">
+                    {service.name}
+                    {service.needsReview && <span className="block text-base text-muted-foreground">Reviewed with you before matching</span>}
+                  </th>
+                  {kinds.map((k) => (
+                    <td key={k} className="py-4 pl-3 text-right align-top font-bold whitespace-nowrap tabular-nums">
+                      {plans[k] ? formatNaira(plans[k].priceKobo) : <span className="font-normal text-muted-foreground">Ask us</span>}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {listed.map(({ service, plans }) => (
+        <table key={service.code} className="w-full text-left">
+          <caption className="mb-2 text-left font-heading text-xl font-extrabold">{service.name}</caption>
+          <tbody>
+            {plans.map((p) => (
+              <tr key={p.code} className="border-b border-border">
+                <th scope="row" className="py-3 pr-4 font-normal">
+                  {p.name}
+                  {p.needsReview && <span className="block text-base text-muted-foreground">Agreed with a coordinator first</span>}
+                </th>
+                <td className="py-3 text-right align-top font-bold whitespace-nowrap tabular-nums">{formatNaira(p.priceKobo)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       ))}
-    </table>
+    </div>
   )
 }
 

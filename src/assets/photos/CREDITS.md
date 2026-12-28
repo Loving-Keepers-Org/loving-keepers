@@ -1,19 +1,22 @@
 # Photo credits
 
-Stock photos from Pexels, used under the Pexels licence (free for commercial use, no attribution
-required; the people shown must not be presented as endorsing us, and nothing may suggest they are
-our caregivers or clients). They illustrate the kinds of care we offer. Replace them with our own
-photos, taken with written consent, when we have them.
+AI-generated illustrative photographs from the Loving Keepers "Refined Natural Images" pack
+(December 2026). They show the kinds of care we offer; they are not photographs of our caregivers
+or clients, and must never be presented as such. Replace them with our own photos, taken with
+written consent, when we have them. Further photos should match the soft sage-green uniform
+(plain V-neck tunic and trousers, no logos) shown in caregiver-team.jpg.
 
-| File | Source |
-| --- | --- |
-| care-at-home.jpg | https://www.pexels.com/photo/12788416/ |
-| older-parents.jpg | https://www.pexels.com/photo/31869127/ |
-| child.jpg | https://www.pexels.com/photo/6393141/ |
-| hero-baby-play.jpg | https://www.pexels.com/photo/6393141/ (larger copy, for the full-width hero) |
-| new-mother.jpg | https://www.pexels.com/photo/33853773/ |
-| extra-needs.jpg | https://www.pexels.com/photo/7352868/ |
-| caregiver-portrait.jpg | https://www.pexels.com/photo/33762212/ |
-| older-woman.jpg | https://www.pexels.com/photo/11106825/ |
+| File | Pack image | Used for |
+| --- | --- | --- |
+| family-care.jpg | 01 Homepage hero, family care | Home hero; personal care |
+| elderly-companionship.jpg | 02 Elderly woman companionship | Older parents; companionship |
+| hospital-accompaniment.jpg | 03 Older man, hospital accompaniment | Hospital accompaniment |
+| childcare.jpg | 04 Childcare | Children; childcare |
+| mother-and-baby.jpg | 05 Mother and baby | New mothers; postpartum |
+| special-needs.jpg | 06 Special-needs companion | Extra needs; special-needs care |
+| domestic-help.jpg | 07 Domestic and daily living | Domestic help |
+| care-coordination.jpg | 08 Care coordination and family contact | Booking from abroad |
+| caregiver-profile.jpg | 09 Female caregiver profile | Caregiver waitlist (/join) |
+| caregiver-team.jpg | 11 Uniform reference, team | Work as a caregiver |
 
-Cropped and compressed for the site; the originals are on Pexels.
+Re-encoded at JPEG quality 82; the originals are in the image pack.
