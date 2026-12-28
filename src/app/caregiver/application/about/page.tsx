@@ -11,7 +11,8 @@ export default async function AboutStep() {
   const { session, caregiver, supabase } = await getMyCaregiver()
   const [missing, { data: areas }, photoUrl] = await Promise.all([
     getMissing(),
-    supabase.from("service_areas").select("id, name").eq("active", true).order("name"),
+    // Open areas, and areas recruiting caregivers before they open to families.
+    supabase.from("service_areas").select("id, name, active").or("active.eq.true,recruiting.eq.true").order("name"),
     signedUrl("caregiver-photos", caregiver.photo_path),
   ])
   return (
@@ -21,7 +22,7 @@ export default async function AboutStep() {
       </Panel>
       <Panel>
         <AboutForm
-          areas={areas ?? []}
+          areas={(areas ?? []).map((a) => ({ id: a.id, name: a.active ? a.name : `${a.name} (opening soon)` }))}
           next={stepHref("services")}
           defaults={{
             fullName: session.profile.full_name,

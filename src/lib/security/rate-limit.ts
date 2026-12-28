@@ -31,6 +31,8 @@ export const LIMITS = {
   supportStartIp: { limit: 6, windowSeconds: HOUR },
   // Caregiver waitlist sign-ups (/join): a shared phone or office network may send a few.
   waitlistIp: { limit: 10, windowSeconds: HOUR },
+  // Families asking to hear when we cover their area (from /book).
+  careWaitlistIp: { limit: 10, windowSeconds: HOUR },
 } satisfies Record<string, Rule>
 
 export type LimitName = keyof typeof LIMITS

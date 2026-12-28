@@ -64,7 +64,7 @@ export async function saveAbout(input: AboutInput): Promise<ActionResult> {
     .from("service_areas")
     .select("id, centre_lat, centre_lng")
     .eq("id", v.homeAreaId)
-    .eq("active", true)
+    .or("active.eq.true,recruiting.eq.true")
     .maybeSingle()
   if (!area) return { ok: false, fieldErrors: { homeAreaId: "Choose one of the areas listed" } }
 

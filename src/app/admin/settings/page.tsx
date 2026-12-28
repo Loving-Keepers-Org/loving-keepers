@@ -205,7 +205,7 @@ export default async function SettingsPage() {
           </p>
           <div className="flex flex-col gap-3">
             {(areas ?? []).map((a) => (
-              <Item key={a.id} title={a.name} sub={`${a.city}, ${a.radius_km} km${a.active ? "" : ", not offered"}`}>
+              <Item key={a.id} title={a.name} sub={`${a.city}${a.state && a.state !== a.city ? `, ${a.state}` : ""}, ${a.radius_km} km${a.active ? "" : a.recruiting ? ", recruiting caregivers" : ", not offered"}`}>
                 <AreaForm
                   area={{
                     id: a.id,
@@ -214,13 +214,15 @@ export default async function SettingsPage() {
                     lat: a.centre_lat,
                     lng: a.centre_lng,
                     radiusKm: a.radius_km,
+                    state: a.state,
                     active: a.active,
+                    recruiting: a.recruiting,
                   }}
                 />
               </Item>
             ))}
             <Item title="Add an area" sub="">
-              <AreaForm area={{ id: null, name: "", city: "", lat: null, lng: null, radiusKm: 5, active: true }} />
+              <AreaForm area={{ id: null, name: "", city: "", lat: null, lng: null, radiusKm: 5, state: null, active: false, recruiting: true }} />
             </Item>
           </div>
         </section>

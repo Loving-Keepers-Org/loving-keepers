@@ -32,6 +32,27 @@ export const sharedTemplates = {
     ),
     sms: "Loving Keepers: we have your message and will reply by email.",
   }),
+  care_waitlist_joined: (p: Payload): Rendered => ({
+    subject: "We will let you know when we cover your area",
+    text: email(
+      p.hello,
+      `Thank you for your interest in Loving Keepers. We don't arrange care in ${p.s("area", "your area")} yet.`,
+      "We open new areas once we have enough checked caregivers living there. We will email you as soon as we can arrange care in your area.",
+      signOff,
+    ),
+    sms: "Loving Keepers: we will tell you when we can arrange care in your area.",
+  }),
+  area_opened: (p: Payload): Rendered => ({
+    subject: `Loving Keepers now arranges care in ${p.s("area", "your area")}`,
+    text: email(
+      p.hello,
+      `You asked us to tell you when we could arrange care near you. We now work in ${p.s("area", "your area")}.`,
+      `Send a care request and a coordinator will match you with checked caregivers nearby: ${SITE}/book`,
+      "You are receiving this because you joined our waitlist. You will not get any more emails about it.",
+      signOff,
+    ),
+    sms: `Loving Keepers now arranges care in ${p.s("area", "your area")}. ${SITE}/book`,
+  }),
   placement_enquiry_received: (p: Payload): Rendered => ({
     subject: "We have your custom placement enquiry",
     text: email(

@@ -7,6 +7,8 @@ import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { Dropdown } from "@/components/ui/pickers"
+import { NIGERIAN_STATES } from "@/lib/nigeria"
 import {
   addHoliday,
   removeHoliday,
@@ -303,7 +305,9 @@ export type AreaRow = {
   lat: number | null
   lng: number | null
   radiusKm: number | null
+  state: string | null
   active: boolean
+  recruiting: boolean
 }
 
 export function AreaForm({ area }: { area: AreaRow }) {
@@ -315,7 +319,9 @@ export function AreaForm({ area }: { area: AreaRow }) {
     lat: area.lat === null ? "" : String(area.lat),
     lng: area.lng === null ? "" : String(area.lng),
     radius: area.radiusKm === null ? "" : String(area.radiusKm),
+    state: (area.state ?? "") as AreaInput["state"],
     active: area.active,
+    recruiting: area.recruiting,
   })
   const [v, setV] = useState<AreaInput>(start)
   const { errors, message, pending, save } = useSave()
@@ -342,6 +348,17 @@ export function AreaForm({ area }: { area: AreaRow }) {
         <Field id={`${p}-city`} label="City" error={errors.city}>
           {(a) => <Input {...a} value={v.city} onChange={(e) => setV({ ...v, city: e.target.value })} />}
         </Field>
+        <Field id={`${p}-state`} label="State" error={errors.state}>
+          {(a) => (
+            <Dropdown
+              {...a}
+              value={v.state}
+              onChange={(s) => setV({ ...v, state: s as AreaInput["state"] })}
+              placeholder="Choose"
+              options={NIGERIAN_STATES.map((s) => ({ value: s, label: s }))}
+            />
+          )}
+        </Field>
         <Field id={`${p}-lat`} label="Centre latitude" hint="From a map, for example 6.4474" error={errors.lat}>
           {(a) => <Input {...a} inputMode="decimal" value={v.lat} onChange={(e) => setV({ ...v, lat: e.target.value })} />}
         </Field>
@@ -352,7 +369,15 @@ export function AreaForm({ area }: { area: AreaRow }) {
           {(a) => <Input {...a} inputMode="decimal" value={v.radius} onChange={(e) => setV({ ...v, radius: e.target.value })} />}
         </Field>
       </div>
-      <CheckboxRow label="Families can book in this area" checked={v.active} onChange={(e) => setV({ ...v, active: e.target.checked })} />
+      <div className="flex flex-col">
+        <CheckboxRow
+          label="Recruiting: caregivers can apply for this area"
+          description="Use this before the area opens, so caregivers living there can be checked and approved first."
+          checked={v.recruiting}
+          onChange={(e) => setV({ ...v, recruiting: e.target.checked })}
+        />
+        <CheckboxRow label="Families can book in this area" checked={v.active} onChange={(e) => setV({ ...v, active: e.target.checked })} />
+      </div>
       {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
       <Button type="submit" variant="outline" className="self-start" loading={pending}>
         {blank ? "Add the area" : `Save ${area.name}`}

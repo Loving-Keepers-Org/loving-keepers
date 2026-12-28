@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Dropdown, formatTime } from "@/components/ui/pickers"
 import { PhoneField } from "@/components/ui/phone-field"
 import { AddressField } from "@/components/ui/address-field"
+import { AreaWaitlist } from "@/components/site/area-waitlist"
 import { formatPhone } from "@/lib/dial-codes"
 import { DateStrip, TimePills, timeRange } from "@/components/site/when-pickers"
 import { Textarea } from "@/components/ui/textarea"
@@ -168,6 +169,7 @@ export function BookingFlow({
   const [noteOpen, setNoteOpen] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
   const [consentOpen, setConsentOpen] = useState(false)
+  const [waitlistOpen, setWaitlistOpen] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [message, setMessage] = useState<{
     tone: "error" | "info"
@@ -802,7 +804,7 @@ export function BookingFlow({
                           id="areaId"
                           label="Service area"
                           hint={picked && !draft.areaId
-                            ? "We couldn’t match this address. Check the list of areas we currently serve."
+                            ? "We couldn’t match this address to an area we serve. Check the list, or tell us where you need care below."
                             : "Choose the area that covers the home address."}
                           error={errors.areaId}
                         >
@@ -817,6 +819,17 @@ export function BookingFlow({
                           )}
                         </Field>
                       </div>
+                      {waitlistOpen ? (
+                        <AreaWaitlist serviceCode={draft.serviceCode} lat={draft.lat} lng={draft.lng} onClose={() => setWaitlistOpen(false)} />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setWaitlistOpen(true)}
+                          className="inline-flex min-h-11 items-center self-start font-bold underline underline-offset-4"
+                        >
+                          Is your area not listed? Tell us where you need care
+                        </button>
+                      )}
                     </div>
                   </section>
 

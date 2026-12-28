@@ -87,6 +87,8 @@ describe("every template", () => {
         "care_circle_invite",
         "contact_received",
         "placement_enquiry_received",
+        "care_waitlist_joined",
+        "area_opened",
         "checked_in",
         "checked_out",
         "issue_decided",

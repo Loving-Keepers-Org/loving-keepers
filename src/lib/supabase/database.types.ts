@@ -513,6 +513,63 @@ export type Database = {
           },
         ]
       }
+      care_waitlist: {
+        Row: {
+          area: string
+          consented_at: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          lat: number | null
+          lng: number | null
+          notified_area_id: string | null
+          notified_at: string | null
+          phone: string | null
+          service_code: string | null
+          staff_note: string | null
+          state: string
+          status: Database["public"]["Enums"]["care_waitlist_status"]
+          updated_at: string
+        }
+        Insert: {
+          area: string
+          consented_at?: string
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          notified_area_id?: string | null
+          notified_at?: string | null
+          phone?: string | null
+          service_code?: string | null
+          staff_note?: string | null
+          state: string
+          status?: Database["public"]["Enums"]["care_waitlist_status"]
+          updated_at?: string
+        }
+        Update: {
+          area?: string
+          consented_at?: string
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          notified_area_id?: string | null
+          notified_at?: string | null
+          phone?: string | null
+          service_code?: string | null
+          staff_note?: string | null
+          state?: string
+          status?: Database["public"]["Enums"]["care_waitlist_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       care_recipients: {
         Row: {
           address: string
@@ -1948,6 +2005,8 @@ export type Database = {
           id: string
           name: string
           radius_km: number
+          recruiting: boolean
+          state: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -1960,6 +2019,8 @@ export type Database = {
           id?: string
           name: string
           radius_km: number
+          recruiting?: boolean
+          state?: string | null
           updated_at?: string
         }
         Update: {
@@ -1971,6 +2032,8 @@ export type Database = {
           id?: string
           name?: string
           radius_km?: number
+          recruiting?: boolean
+          state?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -3005,6 +3068,7 @@ export type Database = {
         | "other"
       user_role: "family" | "caregiver" | "coordinator" | "admin"
       waitlist_status: "new" | "contacted" | "invited" | "not_suitable"
+      care_waitlist_status: "waiting" | "notified" | "closed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3215,6 +3279,7 @@ export const Constants = {
       ],
       user_role: ["family", "caregiver", "coordinator", "admin"],
       waitlist_status: ["new", "contacted", "invited", "not_suitable"],
+      care_waitlist_status: ["waiting", "notified", "closed"],
     },
   },
 } as const
