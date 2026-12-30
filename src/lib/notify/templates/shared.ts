@@ -1,5 +1,5 @@
 // Messages that go to both sides, worded for each.
-import { SITE, email, naira, signOff, when, type Payload, type Rendered } from "./format"
+import { SITE, email, naira, onDay, signOff, when, type Payload, type Rendered } from "./format"
 
 function reminder(p: Payload, lead: string): Rendered {
   const cg = p.s("side") === "caregiver"
@@ -52,6 +52,20 @@ export const sharedTemplates = {
       signOff,
     ),
     sms: `Loving Keepers now arranges care in ${p.s("area", "your area")}. ${SITE}/book`,
+  }),
+  // A coordinator priced care by hand. The family may not have an account yet, so the email says
+  // which address to sign in with.
+  quote_sent: (p: Payload): Rendered => ({
+    subject: `Your care quote from Loving Keepers: ${p.s("title", p.s("service", "care"))}`,
+    text: email(
+      p.hello,
+      `We have prepared a quote for ${p.s("title", p.s("service", "the care you asked about"))}. The care price is ${naira(p.n("price_kobo"))}, starting ${onDay(p.s("start_date"))}.`,
+      `See the full quote and accept or decline it here: ${SITE}/family/quotes/${p.s("quote_id")}`,
+      "Sign in, or create an account, with this email address to open it. Once you accept, a coordinator matches you with a checked caregiver and you pay when you choose one.",
+      `This quote is open until the end of ${onDay(p.s("expires_on"))}.`,
+      signOff,
+    ),
+    sms: `Loving Keepers: your care quote is ready. ${SITE}/family/quotes/${p.s("quote_id")}`,
   }),
   placement_enquiry_received: (p: Payload): Rendered => ({
     subject: "We have your custom placement enquiry",

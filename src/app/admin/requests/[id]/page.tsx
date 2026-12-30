@@ -41,7 +41,7 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
   const { data: r } = await supabase
     .from("booking_requests")
     .select(
-      "*, services(name), packages:package_code(name), family:profiles!booking_requests_family_profile_id_fkey(full_name, phone, email, country), reviewer:profiles!booking_requests_reviewed_by_fkey(full_name), care_recipients(*, service_areas(name), support_passports(*))",
+      "*, services(name), packages:package_code(name), quotes!booking_requests_quote_id_fkey(commission_bps), family:profiles!booking_requests_family_profile_id_fkey(full_name, phone, email, country), reviewer:profiles!booking_requests_reviewed_by_fkey(full_name), care_recipients(*, service_areas(name), support_passports(*))",
     )
     .eq("id", id)
     .maybeSingle()
@@ -93,6 +93,14 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
         <Section title="The request">
           <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
             {r.packages?.name && <Row label="Package">{r.packages.name}</Row>}
+            {r.quote_id && (
+              <Row label="Custom quote">
+                <Link href={`/admin/quotes/${r.quote_id}`} className="underline underline-offset-4">
+                  Accepted quote
+                </Link>
+                {r.quotes ? `, ${r.quotes.commission_bps / 100}% commission` : ""}
+              </Row>
+            )}
             <Row label="Starts">{lagosDateTime(r.start_at)}</Row>
             <Row label="Ends">{lagosDateTime(r.end_at)}</Row>
             {days.length > 0 ? (

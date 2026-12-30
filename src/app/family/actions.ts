@@ -390,3 +390,34 @@ export async function submitReview(bookingId: string, rating: number, comment: s
   refresh()
   return { ok: true }
 }
+
+// ---------------------------------------------------------------------------
+// Custom quotes
+// ---------------------------------------------------------------------------
+export async function acceptQuote(quoteId: string, recipientId: string, termsAccepted: boolean): Promise<ActionResult> {
+  if (!uuid.safeParse(quoteId).success) return SAVE_FAILED
+  if (!uuid.safeParse(recipientId).success) return { ok: false, fieldErrors: { recipientId: "Choose who the care is for" } }
+  if (!termsAccepted) return { ok: false, fieldErrors: { terms: "Tick the box to agree to the terms" } }
+  const { supabase } = await getFamily()
+  const { data, error } = await supabase.rpc("accept_quote", { p_quote_id: quoteId, p_recipient_id: recipientId, p_terms_accepted: true })
+  if (error || !data) {
+    if (error?.code === "P0001") {
+      const field = error.hint === "terms" ? "terms" : error.hint && ["consent", "area", "recipient", "passport"].includes(error.hint) ? "recipientId" : undefined
+      return field ? { ok: false, fieldErrors: { [field]: error.message } } : { ok: false, message: error.message }
+    }
+    if (error?.code === "42501") return { ok: false, fieldErrors: { recipientId: "Choose who the care is for" } }
+    if (error?.code === "P0002") return { ok: false, message: "We could not find this quote. Check you signed in with the email it was sent to." }
+    return SAVE_FAILED
+  }
+  refresh()
+  redirect(`/family/requests/${data}?sent=1`)
+}
+
+export async function declineQuote(quoteId: string, reason: string): Promise<ActionResult> {
+  if (!uuid.safeParse(quoteId).success) return SAVE_FAILED
+  const { supabase } = await getFamily()
+  const { error } = await supabase.rpc("decline_quote", { p_quote_id: quoteId, p_reason: reason.slice(0, 500) })
+  if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
+  refresh()
+  return { ok: true, message: "Thank you. We have told the team. Contact us if you would like a different quote." }
+}

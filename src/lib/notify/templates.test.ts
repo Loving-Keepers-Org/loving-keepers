@@ -63,6 +63,10 @@ const sample: Record<string, unknown> = {
   inviter: "Ada Okafor",
   invite_email: "ngozi@example.test",
   expires_on: "2027-01-20",
+  start_date: "2027-01-25",
+  quote_id: "q1",
+  title: "Overnight care for two weeks",
+  price_kobo: 25000000,
   doc_type: "police_certificate",
   member: "Tunde Okafor",
   recipient_id: "p1",
@@ -89,6 +93,8 @@ describe("every template", () => {
         "placement_enquiry_received",
         "care_waitlist_joined",
         "area_opened",
+        "quote_sent",
+        "quote_declined_staff",
         "checked_in",
         "checked_out",
         "issue_decided",
@@ -153,6 +159,14 @@ describe("every template", () => {
     const m = render("booking_confirmed_family", sample)!
     expect(m.text).toContain("LK-ABC")
     expect(m.text).toMatch(/12,360/)
+  })
+
+  it("sends the family a quote link and the address to sign in with", () => {
+    const m = render("quote_sent", { ...sample, to_address: "ngozi@example.test" })!
+    expect(m.subject).toContain("Overnight care for two weeks")
+    expect(m.text).toContain("/family/quotes/q1")
+    expect(m.text).toMatch(/250,000/)
+    expect(m.text).toContain("20 January 2027")
   })
 
   it("never shows the caregiver a surname or address in a new offer", () => {

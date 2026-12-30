@@ -35,6 +35,16 @@ export const staffTemplates = {
     sms: `Loving Keepers: new care request for ${when(p.s("start_at"))}. ${SITE}/admin/requests/${p.s("request_id")}`,
   }),
 
+  quote_declined_staff: (p: Payload): Rendered => ({
+    subject: `Quote declined: ${p.s("title", "a custom quote")}`,
+    text: email(
+      `${p.s("name") || "The family"} declined the quote "${p.s("title")}".`,
+      p.s("reason") ? `Their reason: ${p.s("reason")}` : "They did not give a reason.",
+      `${SITE}/admin/quotes/${p.s("quote_id")}`,
+    ),
+    sms: `Loving Keepers: a quote was declined. ${SITE}/admin/quotes/${p.s("quote_id")}`,
+  }),
+
   support_message_staff: (p: Payload): Rendered => ({
     subject: `Help chat: ${p.s("name", "A visitor")} (${TOPIC_LABEL[p.s("topic") as Topic] ?? "Other"})`,
     text: email(

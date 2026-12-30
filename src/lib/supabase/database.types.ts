@@ -223,6 +223,7 @@ export type Database = {
           no_match_reason: string | null
           notes: string
           package_code: string | null
+          quote_id: string | null
           quoted_service_kobo: number
           review_note: string
           reviewed_at: string | null
@@ -252,6 +253,7 @@ export type Database = {
           no_match_reason?: string | null
           notes?: string
           package_code?: string | null
+          quote_id?: string | null
           quoted_service_kobo: number
           review_note?: string
           reviewed_at?: string | null
@@ -280,6 +282,7 @@ export type Database = {
           no_match_reason?: string | null
           notes?: string
           package_code?: string | null
+          quote_id?: string | null
           quoted_service_kobo?: number
           review_note?: string
           reviewed_at?: string | null
@@ -311,6 +314,13 @@ export type Database = {
             columns: ["family_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_requests_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
             referencedColumns: ["id"]
           },
           {
@@ -1816,6 +1826,126 @@ export type Database = {
         }
         Relationships: []
       }
+      quotes: {
+        Row: {
+          commission_bps: number
+          conversation_id: string | null
+          created_at: string
+          created_by: string | null
+          decline_reason: string | null
+          description: string
+          email: string
+          end_date: string
+          expires_on: string
+          family_profile_id: string | null
+          full_name: string
+          hours_per_day: number
+          id: string
+          price_kobo: number
+          request_id: string | null
+          responded_at: string | null
+          sent_at: string | null
+          service_code: string
+          staff_note: string
+          start_date: string
+          start_time: string
+          status: Database["public"]["Enums"]["quote_status"]
+          title: string
+          updated_at: string
+          weekdays: number[]
+        }
+        Insert: {
+          commission_bps?: number
+          conversation_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          decline_reason?: string | null
+          description?: string
+          email: string
+          end_date: string
+          expires_on: string
+          family_profile_id?: string | null
+          full_name?: string
+          hours_per_day: number
+          id?: string
+          price_kobo: number
+          request_id?: string | null
+          responded_at?: string | null
+          sent_at?: string | null
+          service_code: string
+          staff_note?: string
+          start_date: string
+          start_time: string
+          status?: Database["public"]["Enums"]["quote_status"]
+          title: string
+          updated_at?: string
+          weekdays?: number[]
+        }
+        Update: {
+          commission_bps?: number
+          conversation_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          decline_reason?: string | null
+          description?: string
+          email?: string
+          end_date?: string
+          expires_on?: string
+          family_profile_id?: string | null
+          full_name?: string
+          hours_per_day?: number
+          id?: string
+          price_kobo?: number
+          request_id?: string | null
+          responded_at?: string | null
+          sent_at?: string | null
+          service_code?: string
+          staff_note?: string
+          start_date?: string
+          start_time?: string
+          status?: Database["public"]["Enums"]["quote_status"]
+          title?: string
+          updated_at?: string
+          weekdays?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotes_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "support_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotes_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotes_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "booking_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotes_service_code_fkey"
+            columns: ["service_code"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       reconciliation_flags: {
         Row: {
           booking_id: string | null
@@ -2961,6 +3091,13 @@ export type Database = {
         Returns: undefined
       }
       scheduler_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      send_quote: { Args: { p_quote_id: string }; Returns: undefined }
+      withdraw_quote: { Args: { p_quote_id: string }; Returns: undefined }
+      accept_quote: {
+        Args: { p_quote_id: string; p_recipient_id: string; p_terms_accepted?: boolean }
+        Returns: string
+      }
+      decline_quote: { Args: { p_quote_id: string; p_reason?: string }; Returns: undefined }
       send_shortlist: {
         Args: { p_request_id: string; p_shortlist_ids: string[] }
         Returns: number
@@ -3069,6 +3206,7 @@ export type Database = {
       user_role: "family" | "caregiver" | "coordinator" | "admin"
       waitlist_status: "new" | "contacted" | "invited" | "not_suitable"
       care_waitlist_status: "waiting" | "notified" | "closed"
+      quote_status: "draft" | "sent" | "accepted" | "declined" | "withdrawn"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3280,6 +3418,7 @@ export const Constants = {
       user_role: ["family", "caregiver", "coordinator", "admin"],
       waitlist_status: ["new", "contacted", "invited", "not_suitable"],
       care_waitlist_status: ["waiting", "notified", "closed"],
+      quote_status: ["draft", "sent", "accepted", "declined", "withdrawn"],
     },
   },
 } as const

@@ -4,7 +4,9 @@ import { Panel } from "@/components/caregiver/wizard-shell"
 import { SharedCircles } from "@/components/family/care-circle"
 import { buttonVariants } from "@/components/ui/button"
 import { getFamily, getRecipients } from "@/lib/family/data"
-import { lagosDateTime } from "@/lib/dates"
+import { lagosDate, lagosDateTime } from "@/lib/dates"
+import { formatNaira } from "@/lib/money"
+import { lagosToday } from "@/lib/validation/quote"
 import { BOOKING_STATUS_LABEL } from "@/lib/family/booking"
 import { AGE_BAND_LABEL, REQUEST_STATUS_LABEL } from "@/lib/validation/family"
 
@@ -23,6 +25,14 @@ export default async function FamilyHome() {
       .limit(20),
     supabase.rpc("my_care_circles"),
   ])
+  // Quotes sent to this email that are still open (row level security limits them to this person).
+  const { data: quoteRows } = await supabase
+    .from("quotes")
+    .select("id, title, price_kobo, expires_on, status")
+    .eq("status", "sent")
+    .gte("expires_on", lagosToday())
+    .order("expires_on")
+  const quotes = quoteRows ?? []
   const firstName = profile.full_name.split(" ")[0]
   const shared = circles.data ?? []
   // Care circle members can't read the recipient's record, so their names come from the circle.
@@ -49,6 +59,25 @@ export default async function FamilyHome() {
       </div>
 
       <div className="mt-10 flex flex-col gap-8">
+        {quotes.length > 0 && (
+          <Panel title="Quotes waiting for your answer">
+            <ul className="flex flex-col gap-2">
+              {quotes.map((q) => (
+                <li key={q.id}>
+                  <Link
+                    href={`/family/quotes/${q.id}`}
+                    className="flex min-h-11 flex-col rounded-md bg-mist px-3 py-2.5 hover:bg-line focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <span className="font-bold">{q.title}</span>
+                    <span className="text-base text-muted-foreground">
+                      {formatNaira(q.price_kobo)} for the care · open until {lagosDate(`${q.expires_on}T12:00:00+01:00`)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
         <Panel title="Your requests">
           {(requests.data ?? []).length === 0 ? (
             <p className="text-muted-foreground">
