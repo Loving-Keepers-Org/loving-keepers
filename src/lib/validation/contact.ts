@@ -11,6 +11,7 @@ export const CONTACT_REASONS = {
   placement: { label: "I want a custom caregiver placement", about: "custom caregiver placement", topic: "booking" },
   pricing: { label: "I want to ask about pricing", about: "pricing", topic: "booking" },
   quote: { label: "I need overnight care or a custom quote", about: "a custom quote", topic: "booking" },
+  dementia_night: { label: "I need night-time supervision for someone with dementia", about: "night-time dementia supervision", topic: "booking" },
   care_circle: { label: "I am interested in Family Care Circle", about: "Family Care Circle", topic: "other" },
   join: { label: "I want to become a caregiver", about: "becoming a caregiver", topic: "applying" },
   existing: { label: "I have a question about an existing booking", about: "an existing booking", topic: "existing_booking" },

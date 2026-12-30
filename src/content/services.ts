@@ -45,6 +45,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
       "Help with meals, dressing and personal care, where agreed",
       "Activities that suit them, such as music, photos and short walks",
       "Updates to the family on how the day went",
+      "Night-time supervision: a caregiver awake through the night to settle and reassure them, help them to the toilet safely and keep them from wandering",
     ],
     notIncluded: [
       "Diagnosis, assessment or treatment of dementia",
@@ -52,7 +53,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
       "Restraining the person or locking them in",
       "Nursing or any other clinical task",
     ],
-    note: "Every dementia care request is reviewed first, and only caregivers trained in dementia awareness are matched. When the person cannot agree to care themselves, someone with authority to decide for them must.",
+    note: "Every dementia care request is reviewed first, and only caregivers trained in dementia awareness are matched. When the person cannot agree to care themselves, someone with authority to decide for them must. Night-time supervision is arranged separately, with a caregiver who works only the night and stays awake: tell us what you need and we will send you a quote.",
   },
   personal_care: {
     summary: "Help with personal routines and daily activities for people who need extra support to manage everyday life.",

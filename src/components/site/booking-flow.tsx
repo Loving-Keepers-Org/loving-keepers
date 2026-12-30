@@ -515,14 +515,24 @@ export function BookingFlow({
                               ]}
                               onChange={(v) => set("arrangement", v as BookingDraft["arrangement"])}
                             />
-                            {draft.arrangement === "overnight" && (
-                              <p className="mt-4 rounded-xl bg-mist p-4">
-                                Overnight care isn&apos;t part of our standard prices. Tell us what you need and we will assess it and send you a quote.{" "}
-                                <Link href="/contact?reason=quote" className="font-bold underline underline-offset-4">
-                                  Ask for a quote
-                                </Link>
-                              </p>
-                            )}
+                            {draft.arrangement === "overnight" &&
+                              (service.code === "dementia_care" ? (
+                                <p className="mt-4 rounded-xl bg-mist p-4">
+                                  We arrange night-time supervision for people living with dementia: a caregiver trained in dementia awareness who stays awake
+                                  through the night to settle them, help them to the toilet safely and keep them from wandering. It is quoted separately.
+                                  Tell us which nights you need and we will send you a quote.{" "}
+                                  <Link href="/contact?reason=dementia_night" className="font-bold underline underline-offset-4">
+                                    Ask for a night-time quote
+                                  </Link>
+                                </p>
+                              ) : (
+                                <p className="mt-4 rounded-xl bg-mist p-4">
+                                  Overnight care isn&apos;t part of our standard prices. Tell us what you need and we will assess it and send you a quote.{" "}
+                                  <Link href="/contact?reason=quote" className="font-bold underline underline-offset-4">
+                                    Ask for a quote
+                                  </Link>
+                                </p>
+                              ))}
                             {draft.arrangement === "live_in" && (
                               <p className="mt-4 rounded-xl bg-mist p-4">
                                 Live-in caregivers are arranged through our custom placement service, with a placement fee from ₦150,000.{" "}
