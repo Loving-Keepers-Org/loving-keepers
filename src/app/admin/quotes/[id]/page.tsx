@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { AdminNav } from "@/components/admin/admin-nav"
+import { AdminsOnly } from "@/components/admin/quote-admins-only"
 import { QuoteActions, QuoteForm } from "@/components/admin/quote-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { formatTime } from "@/components/ui/pickers"
@@ -19,6 +20,7 @@ const day = (d: string) => lagosDate(`${d}T12:00:00+01:00`)
 export default async function QuotePage({ params }: { params: Promise<{ id: string }> }) {
   const access = await requireArea("admin")
   if (!access.allowed) return null
+  if (access.session.profile.role !== "admin") return <AdminsOnly />
   const { id } = await params
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound()
 

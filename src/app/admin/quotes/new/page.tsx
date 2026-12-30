@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { AdminNav } from "@/components/admin/admin-nav"
+import { AdminsOnly } from "@/components/admin/quote-admins-only"
 import { QuoteForm } from "@/components/admin/quote-controls"
 import { requireArea } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: "Write a quote | Loving Keepers admin
 export default async function NewQuotePage({ searchParams }: { searchParams: Promise<{ conversation?: string }> }) {
   const access = await requireArea("admin")
   if (!access.allowed) return null
+  if (access.session.profile.role !== "admin") return <AdminsOnly />
   const { conversation } = await searchParams
   const supabase = await createClient()
 

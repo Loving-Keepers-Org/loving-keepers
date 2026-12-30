@@ -218,7 +218,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
               <ChatStatusButton id={c.id} closed={closed} />
             </div>
           </div>
-          {(person?.email || c.guest_email) && (person?.role ?? "family") === "family" && (
+          {isAdmin && (person?.email || c.guest_email) && (person?.role ?? "family") === "family" && (
             <p className="mt-4">
               Care that the plans don&apos;t fit?{" "}
               <Link href={`/admin/quotes/new?conversation=${c.id}`} className="font-bold underline underline-offset-4">

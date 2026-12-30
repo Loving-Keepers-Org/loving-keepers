@@ -95,9 +95,13 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
             {r.packages?.name && <Row label="Package">{r.packages.name}</Row>}
             {r.quote_id && (
               <Row label="Custom quote">
-                <Link href={`/admin/quotes/${r.quote_id}`} className="underline underline-offset-4">
-                  Accepted quote
-                </Link>
+                {access.session.profile.role === "admin" ? (
+                  <Link href={`/admin/quotes/${r.quote_id}`} className="underline underline-offset-4">
+                    Accepted quote
+                  </Link>
+                ) : (
+                  "From a custom quote an admin wrote"
+                )}
                 {r.quotes ? `, ${r.quotes.commission_bps / 100}% commission` : ""}
               </Row>
             )}

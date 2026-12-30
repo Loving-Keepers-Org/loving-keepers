@@ -8,12 +8,12 @@ import { createClient } from "@/lib/supabase/server"
 import type { ActionResult } from "@/lib/validation/auth"
 import { quoteProblems, quoteRow, quoteSchema, type QuoteInput } from "@/lib/validation/quote"
 
-// Coordinators and admins (two-step sign-in). Row level security lets staff write drafts only;
+// Admins only (two-step sign-in). Row level security lets admins write drafts only;
 // sending and withdrawing go through database functions that check the quote again, and the
 // audit log records every change.
-async function staff() {
+async function admin() {
   const access = await requireArea("admin")
-  if (!access.allowed) throw new Error("Staff only")
+  if (!access.allowed || access.session.profile.role !== "admin") throw new Error("Admins only")
   return { supabase: await createClient(), profileId: access.session.profile.id }
 }
 
@@ -34,7 +34,7 @@ export async function saveQuote(id: string | null, input: QuoteInput): Promise<A
   const parsed = quoteSchema.safeParse(input)
   if (!parsed.success) return { ok: false, message: "Check the fields marked below.", fieldErrors: quoteProblems(input) }
   const row = quoteRow(parsed.data)
-  const { supabase, profileId } = await staff()
+  const { supabase, profileId } = await admin()
   if (id === null) {
     const { data, error } = await supabase.from("quotes").insert({ ...row, created_by: profileId }).select("id").single()
     if (error || !data) return FAILED
@@ -50,7 +50,7 @@ export async function saveQuote(id: string | null, input: QuoteInput): Promise<A
 
 export async function sendQuote(id: string): Promise<ActionResult> {
   if (!uuid.safeParse(id).success) return FAILED
-  const { supabase } = await staff()
+  const { supabase } = await admin()
   const { error } = await supabase.rpc("send_quote", { p_quote_id: id })
   if (error) {
     if (error.code !== "P0001") return FAILED
@@ -64,7 +64,7 @@ export async function sendQuote(id: string): Promise<ActionResult> {
 
 export async function withdrawQuote(id: string): Promise<ActionResult> {
   if (!uuid.safeParse(id).success) return FAILED
-  const { supabase } = await staff()
+  const { supabase } = await admin()
   const { error } = await supabase.rpc("withdraw_quote", { p_quote_id: id })
   if (error) return error.code === "P0001" ? { ok: false, message: error.message } : FAILED
   refresh(id)
@@ -73,7 +73,7 @@ export async function withdrawQuote(id: string): Promise<ActionResult> {
 
 export async function deleteDraft(id: string): Promise<ActionResult> {
   if (!uuid.safeParse(id).success) return FAILED
-  const { supabase } = await staff()
+  const { supabase } = await admin()
   const { data, error } = await supabase.from("quotes").delete().eq("id", id).select("id")
   if (error) return FAILED
   if (!data?.length) return { ok: false, message: "Only a draft can be deleted." }

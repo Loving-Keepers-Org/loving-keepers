@@ -1,14 +1,16 @@
 -- Custom quotes: staff price care that does not fit the plans; the family accepts or declines.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(28);
+select plan(32);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000df1', 'q.family@example.test',   '{"role":"family","full_name":"Ada Quote","country":"NG"}'),
   ('00000000-0000-0000-0000-000000000df2', 'q.stranger@example.test', '{"role":"family","full_name":"Stranger Quote","country":"NG"}'),
-  ('00000000-0000-0000-0000-000000000de1', 'q.coord@example.test',    '{"role":"family","full_name":"Quote Coordinator"}'),
+  ('00000000-0000-0000-0000-000000000de1', 'q.admin@example.test',    '{"role":"family","full_name":"Quote Admin"}'),
+  ('00000000-0000-0000-0000-000000000de2', 'q.coord@example.test',    '{"role":"family","full_name":"Quote Coordinator"}'),
   ('00000000-0000-0000-0000-000000000dc1', 'q.cg1@example.test',      '{"role":"caregiver","full_name":"Ngozi Quote"}');
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-000000000de1';
+update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-000000000de1';
+update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-000000000de2';
 
 create temporary table q_ids on commit drop as
 select
@@ -34,7 +36,7 @@ select lives_ok($$
   insert into public.quotes (id, email, full_name, service_code, title, description, start_date, end_date, start_time, hours_per_day, price_kobo, commission_bps, expires_on)
   select '00000000-0000-0000-0000-00000000d001', 'Q.Family@example.test', 'Ada Quote', 'companionship', 'A week of day care after a hospital stay',
          'Ten hours a day for seven days.', day, day + 6, '09:00', 10, 15000000, 2500, day - 1 from q_ids
-$$, 'a coordinator writes a draft quote');
+$$, 'an admin writes a draft quote');
 insert into public.quotes (id, email, full_name, service_code, title, start_date, end_date, start_time, hours_per_day, price_kobo, expires_on)
 select '00000000-0000-0000-0000-00000000d002', 'q.family@example.test', 'Ada Quote', 'companionship', 'Two Saturdays', day, day + 13, '10:00', 6, 4000000, day from q_ids;
 insert into public.quotes (id, email, full_name, service_code, title, start_date, end_date, start_time, hours_per_day, price_kobo, expires_on)
@@ -53,7 +55,7 @@ select throws_ok($$ select public.send_quote('00000000-0000-0000-0000-00000000d0
   'P0001', null, 'a schedule with no care days cannot be sent');
 update public.quotes set end_date = start_date, weekdays = '{0,1,2,3,4,5,6}' where id = '00000000-0000-0000-0000-00000000d003';
 
-select lives_ok($$ select public.send_quote('00000000-0000-0000-0000-00000000d001') $$, 'the coordinator sends the quote');
+select lives_ok($$ select public.send_quote('00000000-0000-0000-0000-00000000d001') $$, 'the admin sends the quote');
 select public.send_quote('00000000-0000-0000-0000-00000000d002');
 select public.send_quote('00000000-0000-0000-0000-00000000d003');
 select is((select status::text from public.quotes where id = '00000000-0000-0000-0000-00000000d001'), 'sent', 'it is marked sent');
@@ -65,6 +67,17 @@ select results_eq(
      where dedupe_key like 'quote_sent:00000000-0000-0000-0000-00000000d001:%' $$,
   $$ values ('quote_sent'::text, 'q.family@example.test'::text, 15000000::bigint) $$,
   'the family is emailed the quote');
+
+-- ---------------------------------------------------------------- coordinators
+-- Quotes are for admins only.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000de2","role":"authenticated","aal":"aal2"}', true);
+set local role authenticated;
+select is_empty($$ select id from public.quotes $$, 'coordinators cannot see quotes');
+select throws_ok($$ insert into public.quotes (email, service_code, title, start_date, end_date, start_time, hours_per_day, price_kobo, expires_on)
+  select 'x@example.test', 'companionship', 'Coordinator quote', day, day, '09:00', 5, 100, day from q_ids $$,
+  '42501', null, 'or write them');
+select throws_ok($$ select public.send_quote('00000000-0000-0000-0000-00000000d001') $$, '42501', null, 'or send them');
+reset role;
 
 -- ---------------------------------------------------------------- who can see it
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000df2","role":"authenticated","aal":"aal1"}', true);
@@ -137,7 +150,9 @@ reset role;
 select results_eq($$ select status::text, decline_reason from public.quotes where id = '00000000-0000-0000-0000-00000000d002' $$,
   $$ values ('declined'::text, 'We found care nearer home'::text) $$, 'the decline and reason are kept');
 select ok(exists (select 1 from public.notifications where template = 'quote_declined_staff' and dedupe_key like 'quote_declined:00000000-0000-0000-0000-00000000d002:%'),
-  'coordinators are told');
+  'admins are told');
+select is_empty($$ select n.id from public.notifications n join public.profiles p on p.id = n.profile_id
+  where n.template = 'quote_declined_staff' and p.role <> 'admin' $$, 'coordinators are not');
 
 -- An expired quote cannot be accepted.
 insert into public.quotes (id, email, service_code, title, start_date, end_date, start_time, hours_per_day, price_kobo, expires_on, status, sent_at)
@@ -149,7 +164,7 @@ select throws_ok($$ select public.accept_quote('00000000-0000-0000-0000-00000000
   'P0001', 'This quote has expired. Contact us for a new one', 'an expired quote cannot be accepted');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000de1","role":"authenticated","aal":"aal2"}', true);
-select lives_ok($$ select public.withdraw_quote('00000000-0000-0000-0000-00000000d004') $$, 'a coordinator withdraws an unanswered quote');
+select lives_ok($$ select public.withdraw_quote('00000000-0000-0000-0000-00000000d004') $$, 'an admin withdraws an unanswered quote');
 select throws_ok($$ select public.withdraw_quote('00000000-0000-0000-0000-00000000d002') $$, 'P0001', null, 'but not one the family answered');
 reset role;
 

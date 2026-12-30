@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { cn } from "cn"
 import { AdminNav } from "@/components/admin/admin-nav"
+import { AdminsOnly } from "@/components/admin/quote-admins-only"
 import { buttonVariants } from "@/components/ui/button"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDate } from "@/lib/dates"
@@ -21,6 +22,7 @@ type Filter = (typeof FILTERS)[number]
 export default async function QuotesPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   const access = await requireArea("admin")
   if (!access.allowed) return null
+  if (access.session.profile.role !== "admin") return <AdminsOnly />
   const { show } = await searchParams
   const filter: Filter = FILTERS.find((f) => f.key === show) ?? FILTERS[0]
   const today = lagosToday()
