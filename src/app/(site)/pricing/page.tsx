@@ -80,7 +80,7 @@ export default async function PricingPage() {
                       added only to those days, and shows in your price before you book.
                     </li>
                   )}
-                  <li>Overnight, live-in and urgent care are quoted separately, including night-time supervision for people living with dementia.</li>
+                  <li>Overnight, live-in and urgent care are quoted separately.</li>
                   <li>You agree the duties and schedule before the booking is confirmed.</li>
                   <li>{feeSentence(rates)}</li>
                 </ul>

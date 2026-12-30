@@ -521,7 +521,7 @@ export function BookingFlow({
                                   We arrange night-time supervision for people living with dementia: a caregiver trained in dementia awareness who stays awake
                                   through the night to settle them, help them to the toilet safely and keep them from wandering. It is quoted separately.
                                   Tell us which nights you need and we will send you a quote.{" "}
-                                  <Link href="/contact?reason=dementia_night" className="font-bold underline underline-offset-4">
+                                  <Link href="/contact?reason=quote" className="font-bold underline underline-offset-4">
                                     Ask for a night-time quote
                                   </Link>
                                 </p>

@@ -5,9 +5,9 @@ select plan(28);
 
 select results_eq(
   $$ select code from public.services where active order by sort_order $$,
-  $$ values ('companionship'::text), ('dementia_care'), ('personal_care'), ('childcare'), ('postpartum'), ('special_needs_companion'),
+  $$ values ('companionship'::text), ('personal_care'), ('childcare'), ('postpartum'), ('special_needs_companion'),
             ('domestic_help'), ('appointment_accompaniment') $$,
-  'eight services in the order families see them'
+  'seven services in the order families see them (dementia care is paused)'
 );
 
 select results_eq(
@@ -17,9 +17,6 @@ select results_eq(
        ('companionship'::text,     'shift'::text, 8.0::numeric, 1,  1800000::bigint, 2000),
        ('companionship',           'weekly',  8.0, 5,  8500000, 2000),
        ('companionship',           'monthly', 8.0, 5, 32000000, 1500),
-       ('dementia_care',           'shift',   8.0, 1,  2400000, 2000),
-       ('dementia_care',           'weekly',  8.0, 5, 11500000, 2000),
-       ('dementia_care',           'monthly', 8.0, 5, 44000000, 1500),
        ('personal_care',           'shift',   8.0, 1,  2000000, 2000),
        ('personal_care',           'weekly',  8.0, 5,  9500000, 2000),
        ('personal_care',           'monthly', 8.0, 5, 36000000, 1500),

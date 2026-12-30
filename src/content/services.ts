@@ -32,6 +32,8 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
     notIncluded: ["Giving medicines or injections", "Wound care or any other nursing task", "Heavy or general house cleaning"],
     note: "The level of help depends on the person's needs and the caregiver's training and experience.",
   },
+  // Paused in December 2026 (the service is switched off in the database). Kept so it can be offered
+  // again from admin settings; it only shows while the service is active.
   dementia_care: {
     summary: "Patient, familiar support for people living with dementia or memory loss, from caregivers trained in dementia awareness.",
     intro:
