@@ -27,11 +27,11 @@ select results_eq(
        ('postpartum',              'weekly',  8.0, 5,  8500000, 2000),
        ('postpartum',              'monthly', 8.0, 5, 30000000, 1500),
        ('special_needs_companion', 'shift',   8.0, 1,  2500000, 2000),
-       ('special_needs_companion', 'weekly',  8.0, 5, 12000000, 2000),
-       ('special_needs_companion', 'monthly', 8.0, 5, 46000000, 1500),
-       ('domestic_help',           'shift',   8.0, 1,  1800000, 2000),
-       ('domestic_help',           'weekly',  8.0, 5,  8500000, 2000),
-       ('domestic_help',           'monthly', 8.0, 5, 32000000, 1500) $$,
+       ('special_needs_companion', 'weekly',  8.0, 5, 10000000, 2000),
+       ('special_needs_companion', 'monthly', 8.0, 5, 35000000, 1500),
+       ('domestic_help',           'shift',   8.0, 1,  1500000, 2000),
+       ('domestic_help',           'weekly',  8.0, 5,  6000000, 2000),
+       ('domestic_help',           'monthly', 8.0, 5, 20000000, 1500) $$,
   'daily, weekly and monthly prices for each home-care service (8-hour days, 5 days a week)'
 );
 

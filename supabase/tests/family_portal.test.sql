@@ -58,8 +58,8 @@ select throws_ok($$ select * from public.quote_request('companionship', null, 4)
 select throws_ok($$ select * from public.quote_request('companionship', null, 5.5) $$, 'P0001', null, 'whole hours only');
 select results_eq(
   $$ select service_kobo, fee_kobo, assessment_fee_kobo from public.quote_request('special_needs_companion', 'special_needs_companion_monthly', null, array[1,2,3,4,5], true) $$,
-  $$ values (46000000::bigint, 2300000::bigint, 1000000::bigint) $$,
-  'monthly special-needs: ₦460,000, 5% international fee and the assessment fee');
+  $$ values (35000000::bigint, 1750000::bigint, 1000000::bigint) $$,
+  'monthly special-needs: ₦350,000, 5% international fee and the assessment fee');
 select throws_ok($$ select * from public.quote_request('childcare', 'companionship_daily', null) $$,
   'P0001', 'Choose a package', 'a plan for another service is refused');
 select throws_ok($$ select * from public.quote_request('companionship', 'day_shift', null) $$,
@@ -106,7 +106,7 @@ select lives_ok($$ select public.create_booking_request('00000000-0000-0000-0000
   (select start_day from f_ids), '08:00', null, array[1,2,3,4,5], '', '') $$, 'with a passport, special-needs care can be requested');
 reset role; -- the expected holiday extra comes from a private function
 select ok((select schedule_rule -> 'weekdays' = '[1,2,3,4,5]'::jsonb
-                   and quoted_service_kobo = 46000000 + private.dated_uplift(46000000, 'monthly', (select start_day from f_ids), array[1,2,3,4,5])
+                   and quoted_service_kobo = 35000000 + private.dated_uplift(35000000, 'monthly', (select start_day from f_ids), array[1,2,3,4,5])
            from public.booking_requests where package_code = 'special_needs_companion_monthly'),
   'a monthly request keeps its weekly pattern and its price (plus any public holiday in its month)');
 set local role authenticated;
