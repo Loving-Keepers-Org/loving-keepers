@@ -83,3 +83,37 @@ export async function markNoMatch(requestId: string, input: { reason: string }):
   refresh(requestId)
   return { ok: true }
 }
+
+export async function startReview(requestId: string): Promise<ActionResult> {
+  if (!uuid.safeParse(requestId).success) return FAILED
+  const supabase = await staff()
+  const { error } = await supabase.rpc("start_request_review", { p_request_id: requestId })
+  if (error) return fail(error)
+  refresh(requestId)
+  return { ok: true, message: "Marked as under review. The family can see this." }
+}
+
+export async function askFamily(requestId: string, question: string): Promise<ActionResult> {
+  if (!uuid.safeParse(requestId).success) return FAILED
+  const text = question.trim()
+  if (text.length < 5) return { ok: false, fieldErrors: { question: "Write the question for the family" } }
+  if (text.length > 1000) return { ok: false, fieldErrors: { question: "Keep the question under 1,000 characters" } }
+  const supabase = await staff()
+  const { error } = await supabase.rpc("ask_request_question", { p_request_id: requestId, p_question: text })
+  if (error) return fail(error, error.hint === "question" ? "question" : undefined)
+  refresh(requestId)
+  return { ok: true, message: "Sent. The family has been emailed and texted." }
+}
+
+/** Records an answer the family gave another way, such as by phone. */
+export async function recordAnswer(requestId: string, questionId: string, answer: string): Promise<ActionResult> {
+  if (!uuid.safeParse(requestId).success || !uuid.safeParse(questionId).success) return FAILED
+  const text = answer.trim()
+  if (text.length < 2) return { ok: false, fieldErrors: { answer: "Write what the family told you" } }
+  if (text.length > 2000) return { ok: false, fieldErrors: { answer: "Keep it under 2,000 characters" } }
+  const supabase = await staff()
+  const { error } = await supabase.rpc("answer_request_question", { p_question_id: questionId, p_answer: text })
+  if (error) return fail(error)
+  refresh(requestId)
+  return { ok: true, message: "Answer recorded." }
+}

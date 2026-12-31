@@ -421,3 +421,18 @@ export async function declineQuote(quoteId: string, reason: string): Promise<Act
   refresh()
   return { ok: true, message: "Thank you. We have told the team. Contact us if you would like a different quote." }
 }
+
+// ---------------------------------------------------------------------------
+// Questions from a coordinator about a request
+// ---------------------------------------------------------------------------
+export async function answerQuestion(questionId: string, answer: string): Promise<ActionResult> {
+  if (!uuid.safeParse(questionId).success) return SAVE_FAILED
+  const text = answer.trim()
+  if (text.length < 2) return { ok: false, fieldErrors: { answer: "Write your answer" } }
+  if (text.length > 2000) return { ok: false, fieldErrors: { answer: "Keep your answer under 2,000 characters" } }
+  const { supabase } = await getFamily()
+  const { error } = await supabase.rpc("answer_request_question", { p_question_id: questionId, p_answer: text })
+  if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
+  refresh()
+  return { ok: true, message: "Thank you. The coordinator has your answer." }
+}

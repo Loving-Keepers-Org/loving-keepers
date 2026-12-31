@@ -67,6 +67,7 @@ const sample: Record<string, unknown> = {
   quote_id: "q1",
   title: "Overnight care for two weeks",
   price_kobo: 25000000,
+  question: "Can she climb stairs on her own?",
   doc_type: "police_certificate",
   member: "Tunde Okafor",
   recipient_id: "p1",
@@ -95,6 +96,8 @@ describe("every template", () => {
         "area_opened",
         "quote_sent",
         "quote_declined_staff",
+        "request_info_needed",
+        "request_info_reply_staff",
         "checked_in",
         "checked_out",
         "issue_decided",
@@ -167,6 +170,12 @@ describe("every template", () => {
     expect(m.text).toContain("/family/quotes/q1")
     expect(m.text).toMatch(/250,000/)
     expect(m.text).toContain("20 January 2027")
+  })
+
+  it("keeps the coordinator's question out of the text message", () => {
+    const m = render("request_info_needed", sample)!
+    expect(m.text).toContain("Can she climb stairs")
+    expect(m.sms).not.toContain("stairs")
   })
 
   it("never shows the caregiver a surname or address in a new offer", () => {

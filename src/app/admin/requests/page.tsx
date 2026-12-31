@@ -6,6 +6,7 @@ import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { createClient } from "@/lib/supabase/server"
 import { isUrgent } from "@/lib/urgency"
+import { STAGE_LABEL, requestStage } from "@/lib/family/stage"
 
 export const metadata: Metadata = { title: "Requests | Loving Keepers admin" }
 
@@ -29,13 +30,19 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   const [{ data: rows, error }, ...counts] = await Promise.all([
     supabase
       .from("booking_requests")
-      .select("id, start_at, hours, needs_review, reviewed_at, created_at, care_recipients(name, age_band), services(name), packages:package_code(name), service_areas:area_id(name), shortlists(id, sent_to_family_at)")
+      .select("id, status, start_at, hours, needs_review, reviewed_at, review_started_at, created_at, care_recipients(name, age_band), services(name), packages:package_code(name), service_areas:area_id(name), shortlists(id, sent_to_family_at)")
       .eq("status", status)
       // Open requests: the soonest start first. Closed ones: the newest first.
       .order("start_at", { ascending: open })
       .limit(100),
     ...FILTERS.map((f) => supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", f.key)),
   ])
+
+  // Requests with a question still waiting for the family.
+  const { data: waiting } = rows?.length
+    ? await supabase.from("request_questions").select("request_id").is("answered_at", null).in("request_id", rows.map((r) => r.id))
+    : { data: [] as { request_id: string }[] }
+  const asked = new Set((waiting ?? []).map((w) => w.request_id))
 
   return (
     <>
@@ -85,6 +92,13 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                     {isUrgent(r.start_at, r.created_at) && <span className="mr-2 rounded-full bg-destructive px-2.5 py-0.5 text-sm font-bold text-white">Urgent</span>}
                     Starts {lagosDateTime(r.start_at)} · {r.service_areas?.name ?? "No area"}
                   </span>
+                  {open && (
+                    <span className="font-bold">
+                      {STAGE_LABEL[
+                        requestStage({ status: r.status, reviewStartedAt: r.review_started_at, openQuestion: asked.has(r.id) })
+                      ].replace("Choose your caregiver", "Waiting for the family to choose")}
+                    </span>
+                  )}
                   {open && (
                     <span className={r.needs_review && !r.reviewed_at ? "font-bold" : "text-muted-foreground"}>
                       {r.needs_review ? (r.reviewed_at ? "Sensitive, reviewed" : "Sensitive: needs your review") : "Standard"}

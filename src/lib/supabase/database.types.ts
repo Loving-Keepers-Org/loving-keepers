@@ -226,6 +226,8 @@ export type Database = {
           quote_id: string | null
           quoted_service_kobo: number
           review_note: string
+          review_started_at: string | null
+          review_started_by: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           schedule_rule: Json | null
@@ -256,6 +258,8 @@ export type Database = {
           quote_id?: string | null
           quoted_service_kobo: number
           review_note?: string
+          review_started_at?: string | null
+          review_started_by?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           schedule_rule?: Json | null
@@ -285,6 +289,8 @@ export type Database = {
           quote_id?: string | null
           quoted_service_kobo?: number
           review_note?: string
+          review_started_at?: string | null
+          review_started_by?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           schedule_rule?: Json | null
@@ -329,6 +335,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "packages"
             referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "booking_requests_review_started_by_fkey"
+            columns: ["review_started_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "booking_requests_reviewed_by_fkey"
@@ -1946,6 +1959,61 @@ export type Database = {
           },
         ]
       }
+      request_questions: {
+        Row: {
+          answer: string | null
+          answered_at: string | null
+          answered_by: string | null
+          asked_at: string
+          asked_by: string | null
+          id: string
+          question: string
+          request_id: string
+        }
+        Insert: {
+          answer?: string | null
+          answered_at?: string | null
+          answered_by?: string | null
+          asked_at?: string
+          asked_by?: string | null
+          id?: string
+          question: string
+          request_id: string
+        }
+        Update: {
+          answer?: string | null
+          answered_at?: string | null
+          answered_by?: string | null
+          asked_at?: string
+          asked_by?: string | null
+          id?: string
+          question?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "request_questions_answered_by_fkey"
+            columns: ["answered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "request_questions_asked_by_fkey"
+            columns: ["asked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "request_questions_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "booking_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reconciliation_flags: {
         Row: {
           booking_id: string | null
@@ -3091,6 +3159,9 @@ export type Database = {
         Returns: undefined
       }
       scheduler_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      start_request_review: { Args: { p_request_id: string }; Returns: undefined }
+      ask_request_question: { Args: { p_question: string; p_request_id: string }; Returns: string }
+      answer_request_question: { Args: { p_answer: string; p_question_id: string }; Returns: undefined }
       send_quote: { Args: { p_quote_id: string }; Returns: undefined }
       withdraw_quote: { Args: { p_quote_id: string }; Returns: undefined }
       accept_quote: {

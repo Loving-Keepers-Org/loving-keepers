@@ -4,6 +4,19 @@ import { SITE, at, email, naira, signOff, when, type Payload, type Rendered } fr
 const booking = (p: Payload) => `${SITE}/family/bookings/${p.s("booking_id")}`
 
 export const familyTemplates = {
+  // A coordinator needs more information. The email carries the question; the text does not.
+  request_info_needed: (p: Payload): Rendered => ({
+    subject: `A question about your care request for ${p.s("recipient", "your relative")}`,
+    text: email(
+      p.hello,
+      `Before we can match a caregiver for ${p.s("recipient", "your relative")}, a coordinator needs a little more information:`,
+      p.s("question"),
+      `Answer here: ${SITE}/family/requests/${p.s("request_id")}`,
+      signOff,
+    ),
+    sms: `Loving Keepers: we need a little more information about your care request. ${SITE}/family/requests/${p.s("request_id")}`,
+  }),
+
   shortlist_ready: (p: Payload): Rendered => {
     const n = p.n("profiles")
     return {

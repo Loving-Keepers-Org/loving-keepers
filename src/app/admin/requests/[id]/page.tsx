@@ -3,6 +3,8 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { AdminNav } from "@/components/admin/admin-nav"
 import { CandidateList, NoMatchForm, ReviewForm, ShortlistTable, type Candidate } from "@/components/admin/matching-controls"
+import { AskFamilyForm, RecordAnswerForm, StartReviewButton } from "@/components/admin/request-question-controls"
+import { STAGE_LABEL, requestStage } from "@/lib/family/stage"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { formatNaira } from "@/lib/money"
@@ -48,7 +50,7 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
   if (!r) notFound()
   const open = r.status === "requested" || r.status === "shortlisted"
 
-  const [candidates, shortlist, maxSend] = await Promise.all([
+  const [candidates, shortlist, maxSend, questions, bookings] = await Promise.all([
     open ? supabase.rpc("match_candidates", { p_request_id: r.id }) : Promise.resolve({ data: [] }),
     supabase
       .from("shortlists")
@@ -56,7 +58,28 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
       .eq("request_id", r.id)
       .order("score", { ascending: false }),
     supabase.from("settings").select("value").eq("key", "shortlist_max_send").maybeSingle(),
+    supabase
+      .from("request_questions")
+      .select("id, question, asked_at, asked_by, answer, answered_at, answered_by")
+      .eq("request_id", r.id)
+      .order("asked_at"),
+    supabase.from("bookings").select("status, created_at").eq("request_id", r.id).order("created_at", { ascending: false }),
   ])
+  const qs = questions.data ?? []
+  // Names of the staff and family members involved, in one lookup.
+  const peopleIds = [...new Set([r.review_started_by, ...qs.flatMap((q) => [q.asked_by, q.answered_by])].filter((x): x is string => !!x))]
+  const { data: people } = peopleIds.length
+    ? await supabase.from("profiles").select("id, full_name, role").in("id", peopleIds)
+    : { data: [] as { id: string; full_name: string; role: string }[] }
+  const person = new Map((people ?? []).map((p) => [p.id, p]))
+  const openQuestion = qs.find((q) => !q.answered_at) ?? null
+  const liveBooking = (bookings.data ?? []).find((b) => b.status !== "cancelled") ?? bookings.data?.[0]
+  const stage = requestStage({
+    status: r.status,
+    reviewStartedAt: r.review_started_at,
+    openQuestion: open && !!openQuestion,
+    bookingStatus: liveBooking?.status ?? null,
+  })
 
   const rec = r.care_recipients
   const passport = rec?.support_passports
@@ -83,7 +106,8 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
         {r.services?.name} for {rec?.name}
       </h1>
       <p className="mt-2 text-muted-foreground">
-        {REQUEST_STATUS_LABEL[r.status]} · sent {lagosDateTime(r.created_at)}
+        <span className={stage === "info_needed" ? "font-bold text-foreground" : undefined}>{STAGE_LABEL[stage]}</span> · {REQUEST_STATUS_LABEL[r.status]} · sent{" "}
+        {lagosDateTime(r.created_at)}
       </p>
       {isUrgent(r.start_at, r.created_at) && (
         <p className="mt-3 inline-flex rounded-full bg-destructive px-3 py-1 font-bold text-white">Urgent: care starts within {URGENT_HOURS} hours of the request</p>
@@ -185,6 +209,49 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
             )}
           </Section>
         )}
+
+        <Section title="Progress and questions">
+          <p className="mb-4">
+            The family sees: <span className="font-bold">{STAGE_LABEL[stage]}</span>.
+            {r.review_started_at &&
+              ` Work started ${lagosDateTime(r.review_started_at)}${r.review_started_by && person.get(r.review_started_by) ? ` by ${person.get(r.review_started_by)!.full_name}` : ""}.`}
+          </p>
+          {qs.length > 0 && (
+            <ol className="mb-5 flex flex-col gap-4">
+              {qs.map((q) => (
+                <li key={q.id} className="rounded-xl bg-mist p-4">
+                  <p className="text-base text-muted-foreground">
+                    {(q.asked_by && person.get(q.asked_by)?.full_name) || "A coordinator"} asked, {lagosDateTime(q.asked_at)}
+                  </p>
+                  <p className="font-bold whitespace-pre-line">{q.question}</p>
+                  {q.answered_at ? (
+                    <>
+                      <p className="mt-2 whitespace-pre-line">{q.answer}</p>
+                      <p className="text-base text-muted-foreground">
+                        {(() => {
+                          const who = q.answered_by ? person.get(q.answered_by) : undefined
+                          return who && (who.role === "coordinator" || who.role === "admin") ? `Recorded by ${who.full_name}` : "Answered by the family"
+                        })()}
+                        , {lagosDateTime(q.answered_at)}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="mt-2 font-bold">Waiting for the family&apos;s answer.</p>
+                      {open && <RecordAnswerForm requestId={r.id} questionId={q.id} />}
+                    </>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+          {open && (
+            <div className="flex flex-wrap gap-3">
+              {!r.review_started_at && <StartReviewButton requestId={r.id} />}
+              {!openQuestion && <AskFamilyForm requestId={r.id} />}
+            </div>
+          )}
+        </Section>
 
         <Section title="Shortlist">
           <ShortlistTable

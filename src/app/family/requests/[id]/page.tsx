@@ -11,19 +11,11 @@ import { FormMessage } from "@/components/ui/field"
 import { getFamily } from "@/lib/family/data"
 import { lagosDateTime } from "@/lib/dates"
 import { formatNaira } from "@/lib/money"
-import { REQUEST_STATUS_LABEL, WEEKDAYS } from "@/lib/validation/family"
+import { STAGE_LABEL, STAGE_NEXT, STAGE_STEPS, requestStage, stageStep } from "@/lib/family/stage"
+import { AnswerQuestionForm } from "@/components/family/request-question"
+import { WEEKDAYS } from "@/lib/validation/family"
 
 export const metadata: Metadata = { title: "Your care request | Loving Keepers" }
-
-const NEXT_STEP: Record<keyof typeof REQUEST_STATUS_LABEL, string> = {
-  requested:
-    "A coordinator reads your request, checks which caregivers are free and suitable, and phones them to confirm. You then get 1 to 3 caregiver profiles to choose from.",
-  shortlisted:
-    "A coordinator rang each of these caregivers and they are free for your times. Choose the one you would like. Their surname and phone number are shared once the booking is paid.",
-  booked: "You chose your caregiver. Next, you pay to confirm the booking.",
-  no_match: "We could not find a suitable caregiver for this request.",
-  cancelled: "This request was cancelled. Nothing was charged.",
-}
 
 export default async function RequestPage({
   params,
@@ -51,10 +43,19 @@ export default async function RequestPage({
   const rule = r.schedule_rule as { weekdays?: number[]; hours_per_day?: number } | null
   const days = rule?.weekdays ? WEEKDAYS.filter((d) => rule.weekdays!.includes(d.value)).map((d) => d.label) : []
   const open = r.status === "requested" || r.status === "shortlisted"
-  const { data: booking } =
-    r.status === "booked"
-      ? await supabase.from("bookings").select("id, status").eq("request_id", r.id).neq("status", "cancelled").maybeSingle()
-      : { data: null }
+  const bookingsQuery = supabase.from("bookings").select("id, status, created_at").eq("request_id", r.id).order("created_at", { ascending: false })
+  const questionsQuery = supabase.from("request_questions").select("id, question, asked_at, answer, answered_at").eq("request_id", r.id).order("asked_at")
+  const [{ data: bookings }, { data: questions }] = await Promise.all([bookingsQuery, questionsQuery])
+  // The live booking if there is one, otherwise the latest (cancelled) one.
+  const booking = bookings?.find((b) => b.status !== "cancelled") ?? null
+  const openQuestion = (questions ?? []).find((q) => !q.answered_at) ?? null
+  const stage = requestStage({
+    status: r.status,
+    reviewStartedAt: r.review_started_at,
+    openQuestion: open && !!openQuestion,
+    bookingStatus: booking?.status ?? bookings?.[0]?.status ?? null,
+  })
+  const step = stageStep(stage)
 
   let profiles: ShortlistProfile[] = []
   if (r.status === "shortlisted" || r.status === "booked") {
@@ -96,8 +97,27 @@ export default async function RequestPage({
       )}
 
       <div className="mt-8 flex flex-col gap-8">
-        <Panel title={REQUEST_STATUS_LABEL[r.status]}>
-          <p>{r.status === "no_match" && r.no_match_reason ? `${NEXT_STEP.no_match} ${r.no_match_reason}` : NEXT_STEP[r.status]}</p>
+        <Panel title={STAGE_LABEL[stage]}>
+          {step >= 0 && (
+            <ol aria-label="Progress" className="mb-5 flex flex-wrap gap-x-2 gap-y-2">
+              {STAGE_STEPS.map((s, i) => (
+                <li
+                  key={s.stage}
+                  aria-current={i === step ? "step" : undefined}
+                  className={cn(
+                    "rounded-full px-3 py-1 text-base",
+                    i < step && "bg-mist text-muted-foreground",
+                    i === step && "bg-primary font-bold text-primary-foreground",
+                    i > step && "ring-1 ring-line text-muted-foreground",
+                  )}
+                >
+                  {i < step && <span className="sr-only">Done: </span>}
+                  {i === step && stage === "info_needed" ? "More information needed" : s.label}
+                </li>
+              ))}
+            </ol>
+          )}
+          <p>{stage === "no_match" && r.no_match_reason ? `${STAGE_NEXT.no_match} ${r.no_match_reason}` : STAGE_NEXT[stage]}</p>
           {booking && (
             <Link
               href={`/family/bookings/${booking.id}`}
@@ -107,6 +127,13 @@ export default async function RequestPage({
             </Link>
           )}
         </Panel>
+
+        {open && openQuestion && (
+          <Panel title="A question from your coordinator">
+            <p className="mb-4 rounded-xl bg-mist p-4 whitespace-pre-line">{openQuestion.question}</p>
+            <AnswerQuestionForm questionId={openQuestion.id} />
+          </Panel>
+        )}
 
         {profiles.length > 0 && (
           <section aria-labelledby="shortlist-heading">
@@ -159,6 +186,22 @@ export default async function RequestPage({
             )}
           </dl>
         </Panel>
+
+        {(questions ?? []).some((q) => q.answered_at) && (
+          <Panel title="Questions and answers">
+            <dl className="flex flex-col gap-4">
+              {questions!
+                .filter((q) => q.answered_at)
+                .map((q) => (
+                  <div key={q.id}>
+                    <dt className="font-bold whitespace-pre-line">{q.question}</dt>
+                    <dd className="mt-1 whitespace-pre-line">{q.answer}</dd>
+                    <dd className="text-base text-muted-foreground">Answered {lagosDateTime(q.answered_at!)}</dd>
+                  </div>
+                ))}
+            </dl>
+          </Panel>
+        )}
 
         {open && <CancelRequest id={r.id} />}
       </div>

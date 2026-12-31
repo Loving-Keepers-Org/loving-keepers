@@ -7,8 +7,8 @@ import { getFamily, getRecipients } from "@/lib/family/data"
 import { lagosDate, lagosDateTime } from "@/lib/dates"
 import { formatNaira } from "@/lib/money"
 import { lagosToday } from "@/lib/validation/quote"
-import { BOOKING_STATUS_LABEL } from "@/lib/family/booking"
-import { AGE_BAND_LABEL, REQUEST_STATUS_LABEL } from "@/lib/validation/family"
+import { STAGE_LABEL, requestStage } from "@/lib/family/stage"
+import { AGE_BAND_LABEL } from "@/lib/validation/family"
 
 export const metadata: Metadata = {
   title: "Your family dashboard | Loving Keepers",
@@ -20,7 +20,7 @@ export default async function FamilyHome() {
     getRecipients(),
     supabase
       .from("booking_requests")
-      .select("id, status, start_at, hours, service_code, care_recipient_id, care_recipients(name), services(name), bookings(id, status)")
+      .select("id, status, start_at, hours, service_code, care_recipient_id, review_started_at, care_recipients(name), services(name), bookings(id, status, created_at)")
       .order("start_at", { ascending: false })
       .limit(20),
     supabase.rpc("my_care_circles"),
@@ -33,6 +33,11 @@ export default async function FamilyHome() {
     .gte("expires_on", lagosToday())
     .order("expires_on")
   const quotes = quoteRows ?? []
+  const requestIds = (requests.data ?? []).map((r) => r.id)
+  const { data: waiting } = requestIds.length
+    ? await supabase.from("request_questions").select("request_id").is("answered_at", null).in("request_id", requestIds)
+    : { data: [] as { request_id: string }[] }
+  const asked = new Set((waiting ?? []).map((w) => w.request_id))
   const firstName = profile.full_name.split(" ")[0]
   const shared = circles.data ?? []
   // Care circle members can't read the recipient's record, so their names come from the circle.
@@ -87,6 +92,13 @@ export default async function FamilyHome() {
             <ul className="flex flex-col gap-2">
               {requests.data!.map((r) => {
                 const live = r.bookings.find((b) => b.status !== "cancelled")
+                const latest = [...r.bookings].sort((a, b) => b.created_at.localeCompare(a.created_at))[0]
+                const stage = requestStage({
+                  status: r.status,
+                  reviewStartedAt: r.review_started_at,
+                  openQuestion: asked.has(r.id),
+                  bookingStatus: live?.status ?? latest?.status ?? null,
+                })
                 return (
                   <li key={r.id}>
                     <Link
@@ -98,7 +110,10 @@ export default async function FamilyHome() {
                         {r.care_recipients?.name ?? circleName.get(r.care_recipient_id) ?? "your relative"}
                       </span>
                       <span className="text-base text-muted-foreground">
-                        {lagosDateTime(r.start_at)} · {live ? BOOKING_STATUS_LABEL[live.status] : REQUEST_STATUS_LABEL[r.status]}
+                        {lagosDateTime(r.start_at)} ·{" "}
+                        <span className={stage === "info_needed" || stage === "choose" || stage === "awaiting_payment" ? "font-bold text-foreground" : undefined}>
+                          {STAGE_LABEL[stage]}
+                        </span>
                       </span>
                     </Link>
                   </li>

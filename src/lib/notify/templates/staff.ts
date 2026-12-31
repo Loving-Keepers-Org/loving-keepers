@@ -35,6 +35,15 @@ export const staffTemplates = {
     sms: `Loving Keepers: new care request for ${when(p.s("start_at"))}. ${SITE}/admin/requests/${p.s("request_id")}`,
   }),
 
+  request_info_reply_staff: (p: Payload): Rendered => ({
+    subject: `Family answered: ${p.s("service", "care request")}`,
+    text: email(
+      `The family answered your question about their ${p.s("service", "care").toLowerCase()} request.`,
+      `${SITE}/admin/requests/${p.s("request_id")}`,
+    ),
+    sms: `Loving Keepers: a family answered your question. ${SITE}/admin/requests/${p.s("request_id")}`,
+  }),
+
   quote_declined_staff: (p: Payload): Rendered => ({
     subject: `Quote declined: ${p.s("title", "a custom quote")}`,
     text: email(
