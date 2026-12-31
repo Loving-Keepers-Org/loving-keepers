@@ -1,7 +1,11 @@
+import { Fragment } from "react"
 import Image from "next/image"
 import coordination from "@/assets/photos/care-coordination.jpg"
 import { CheckList, H2, NonClinicalNotice, PageIntro, Section } from "@/components/site/blocks"
 import { PlacementForm } from "@/components/site/placement-form"
+import { formatNaira } from "@/lib/money"
+import { PLACEMENT_FEE_KINDS, PLACEMENT_FEE_KIND_LABEL, placementTerms } from "@/lib/placement-fee"
+import { getPlacementTerms } from "@/lib/public/placement"
 import { pageMetadata } from "@/lib/site/metadata"
 
 export const metadata = pageMetadata({
@@ -24,16 +28,8 @@ const INCLUDES = [
   "Defined post-placement follow-up, with its scope and duration stated in the placement agreement.",
 ]
 
-const SEPARATE_QUOTES = [
-  "Live-in placements.",
-  "Long-distance relocation.",
-  "Special-needs placements.",
-  "Urgent requests.",
-  "Specific training or experience requirements.",
-  "Requests for multiple caregivers.",
-]
-
-export default function CustomPlacementPage() {
+export default async function CustomPlacementPage() {
+  const { fees, guaranteeDays } = await getPlacementTerms()
   return (
     <>
       <PageIntro
@@ -59,13 +55,20 @@ export default function CustomPlacementPage() {
           <div className="flex flex-col gap-10">
             <div>
               <H2>Placement fee</H2>
-              <p className="mt-4 text-3xl font-bold">From ₦150,000</p>
-              <p className="mt-3 text-lg">
-                A one-time Loving Keepers recruitment and placement fee. It is not a fixed price for every type of placement.
-                It is separate from the caregiver&apos;s salary and any actual relocation or transportation expenses.
-              </p>
-              <h3 className="mt-6 text-xl">Separate quotations may apply to</h3>
-              <CheckList className="mt-3" items={SEPARATE_QUOTES} />
+              <p className="mt-3 text-lg">A one-time Loving Keepers recruitment and placement fee, per caregiver placed.</p>
+              <dl className="mt-5 grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-lg">
+                {PLACEMENT_FEE_KINDS.map((k) => (
+                  <Fragment key={k}>
+                    <dt>{PLACEMENT_FEE_KIND_LABEL[k]}</dt>
+                    <dd className="text-right font-bold">{formatNaira(fees[k])}</dd>
+                  </Fragment>
+                ))}
+                <dt>Urgent start (within 7 days), added</dt>
+                <dd className="text-right font-bold">{formatNaira(fees.urgent)}</dd>
+              </dl>
+              <h3 className="mt-6 text-xl">How it works</h3>
+              <CheckList className="mt-3" items={placementTerms(guaranteeDays)} />
+              <p className="mt-4 text-lg">The fee does not include the caregiver&apos;s salary or any actual relocation or transport costs.</p>
             </div>
             <div>
               <h3 className="text-xl">Family responsibilities</h3>

@@ -2,13 +2,16 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { savePlacementDetails, setPlacementStatus } from "@/app/admin/placements/actions"
+import { requestPlacementPayment, savePlacementDetails, setPlacementStatus } from "@/app/admin/placements/actions"
 import { Button } from "@/components/ui/button"
+import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { DatePicker, Dropdown } from "@/components/ui/pickers"
 import { PLACEMENT_STATUSES, PLACEMENT_STATUS_HINT, PLACEMENT_STATUS_LABEL, type PlacementStatus } from "@/lib/admin/placements"
+import { formatNaira } from "@/lib/money"
+import { PLACEMENT_FEE_KINDS, PLACEMENT_FEE_KIND_LABEL, isPlacementFeeKind, placementFee, type PlacementFeeKind, type PlacementFees } from "@/lib/placement-fee"
 import type { ActionResult } from "@/lib/validation/auth"
 
 function useSave() {
@@ -75,7 +78,7 @@ export function PlacementDetailsForm({
   today,
 }: {
   id: string
-  initial: { ownerId: string; fee: string; startOn: string; followUpUntil: string; staffNote: string }
+  initial: { ownerId: string; startOn: string; followUpUntil: string; staffNote: string }
   staff: { id: string; name: string }[]
   today: string
 }) {
@@ -104,9 +107,6 @@ export function PlacementDetailsForm({
             />
           )}
         </Field>
-        <Field id="pl-fee" label="Placement fee quoted (₦)" hint="Leave empty until a fee is agreed." error={errors.fee}>
-          {(a) => <Input {...a} inputMode="decimal" value={v.fee} onChange={(e) => set("fee", e.target.value)} />}
-        </Field>
         <Field id="pl-start" label="Caregiver starts" error={errors.startOn}>
           {(a) => <DatePicker {...a} value={v.startOn} min={later(today, -1)} max={later(today, 2)} onChange={(x) => set("startOn", x)} placeholder="Not agreed yet" />}
         </Field>
@@ -122,6 +122,72 @@ export function PlacementDetailsForm({
       {result?.message && <FormMessage tone={result.ok ? "info" : "error"}>{result.message}</FormMessage>}
       <Button type="submit" variant="outline" className="self-start" loading={pending}>
         Save details
+      </Button>
+    </form>
+  )
+}
+
+/** Ask the family to pay the placement fee: the fixed fee for the kind, plus urgent, per caregiver. */
+export function PlacementPaymentForm({
+  id,
+  fees,
+  initial,
+  today,
+  resend,
+}: {
+  id: string
+  fees: PlacementFees
+  initial: { kind: PlacementFeeKind | ""; urgent: boolean; caregivers: number; startOn: string }
+  today: string
+  resend: boolean
+}) {
+  const [kind, setKind] = useState<string>(initial.kind)
+  const [urgent, setUrgent] = useState(initial.urgent)
+  const [caregivers, setCaregivers] = useState(String(initial.caregivers))
+  const [startOn, setStartOn] = useState(initial.startOn)
+  const { result, pending, save, errors } = useSave()
+  const n = Number(caregivers)
+  const fee = isPlacementFeeKind(kind) && Number.isInteger(n) && n >= 1 ? placementFee(fees, kind, urgent, n) : null
+  const later = (d: string, years: number) => `${Number(d.slice(0, 4)) + years}${d.slice(4)}`
+  return (
+    <form
+      className="flex flex-col gap-4"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault()
+        save(() => requestPlacementPayment(id, { kind, urgent, caregivers: n, startOn }))
+      }}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="pf-kind" label="Kind of placement" error={errors.kind}>
+          {(a) => (
+            <Dropdown
+              {...a}
+              value={kind}
+              onChange={setKind}
+              options={PLACEMENT_FEE_KINDS.map((k) => ({ value: k, label: `${PLACEMENT_FEE_KIND_LABEL[k]}: ${formatNaira(fees[k])}` }))}
+              placeholder="Choose"
+            />
+          )}
+        </Field>
+        <Field id="pf-n" label="Caregivers placed" error={errors.caregivers}>
+          {(a) => <Input {...a} inputMode="numeric" value={caregivers} onChange={(e) => setCaregivers(e.target.value.replace(/\D/g, "").slice(0, 2))} />}
+        </Field>
+        <Field id="pf-start" label="Caregiver starts" hint="The replacement guarantee runs from this date." error={errors.startOn}>
+          {(a) => <DatePicker {...a} value={startOn} min={today} max={later(today, 1)} onChange={setStartOn} placeholder="Choose the start date" />}
+        </Field>
+      </div>
+      <CheckboxRow
+        label={`Urgent: starts within 7 days (+${formatNaira(fees.urgent)} per caregiver)`}
+        checked={urgent}
+        onChange={(e) => setUrgent(e.target.checked)}
+      />
+      <p className="text-lg">
+        Fee: <span className="font-bold">{fee === null ? "choose the kind of placement" : formatNaira(fee)}</span>
+      </p>
+      {result?.message && <FormMessage tone={result.ok ? "info" : "error"}>{result.message}</FormMessage>}
+      <Button type="submit" className="self-start" loading={pending}>
+        {resend ? "Send a new payment link" : "Email the family a payment link"}
       </Button>
     </form>
   )

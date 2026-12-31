@@ -75,6 +75,21 @@ describe("Paystack webhook", () => {
     expect(rpc).toHaveBeenCalledWith("record_paystack_charge", expect.objectContaining({ p_reference: "LK-1", p_amount_kobo: 1236000 }))
   })
 
+  it("sends a placement fee (LKP-) to the placement record, not the booking one", async () => {
+    verifyTransaction.mockResolvedValue({ status: "success", reference: "LKP-ABC", amountKobo: 15000000, currency: "NGN", channel: "card", cardCountry: "NG", paidAt: null, raw: {} })
+    const res = await post({ event: "charge.success", data: { id: 8, reference: "LKP-ABC" } })
+    expect(res.status).toBe(200)
+    expect(rpc).toHaveBeenCalledWith("record_placement_charge", expect.objectContaining({ p_reference: "LKP-ABC", p_amount_kobo: 15000000 }))
+    expect(rpc).not.toHaveBeenCalledWith("record_paystack_charge", expect.anything())
+  })
+
+  it("marks an abandoned placement fee as failed", async () => {
+    verifyTransaction.mockResolvedValue({ status: "abandoned", reference: "LKP-DEF", amountKobo: 0, currency: "NGN", channel: null, cardCountry: null, paidAt: null, raw: {} })
+    await post({ event: "charge.success", data: { id: 9, reference: "LKP-DEF" } })
+    expect(rpc).toHaveBeenCalledWith("record_placement_charge_failed", expect.anything())
+    expect(rpc).not.toHaveBeenCalledWith("record_paystack_charge_failed", expect.anything())
+  })
+
   it("skips an event it has already processed", async () => {
     seen = { processed_at: "2026-12-20T10:00:00Z" }
     const res = await post({ event: "charge.success", data: { id: 5, reference: "LK-1" } })

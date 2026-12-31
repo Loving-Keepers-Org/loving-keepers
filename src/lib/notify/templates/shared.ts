@@ -1,4 +1,5 @@
 // Messages that go to both sides, worded for each.
+import { PLACEMENT_FEE_KIND_LABEL, isPlacementFeeKind, type PlacementFeeKind } from "@/lib/placement-fee"
 import { SITE, email, naira, onDay, signOff, when, type Payload, type Rendered } from "./format"
 
 function reminder(p: Payload, lead: string): Rendered {
@@ -76,6 +77,38 @@ export const sharedTemplates = {
       signOff,
     ),
     sms: "Loving Keepers: we have your placement enquiry. It does not confirm a placement; we will contact you about next steps.",
+  }),
+
+  // The family chose a caregiver from the candidates shared: the placement fee, with a link to pay.
+  placement_payment_requested: (p: Payload): Rendered => {
+    const kind = isPlacementFeeKind(p.s("fee_kind")) ? PLACEMENT_FEE_KIND_LABEL[p.s("fee_kind") as PlacementFeeKind].toLowerCase() : "placement"
+    const n = p.n("caregivers") || 1
+    const link = `${SITE}/placement/pay/${p.s("token")}`
+    return {
+      subject: "Your caregiver placement: the placement fee",
+      text: email(
+        p.hello,
+        `Thank you for choosing your caregiver${n > 1 ? "s" : ""}. To confirm the placement, please pay the placement fee of ${naira(p.n("fee_kobo"))} (${kind}${n > 1 ? `, ${n} caregivers` : ""}${p.b("urgent") ? ", urgent start" : ""}). The start date is ${onDay(p.s("start_date"))}.`,
+        `If the caregiver leaves or is not suitable within ${p.n("guarantee_days") || 60} days of starting, we find a replacement at no extra charge. The fee is not refunded in cash once someone is placed. You employ the caregiver directly and pay their salary yourself.`,
+        `Pay securely here: ${link}`,
+        signOff,
+      ),
+      sms: `Loving Keepers: your placement fee is ready to pay. ${link}`,
+    }
+  },
+
+  placement_paid: (p: Payload): Rendered => ({
+    subject: "Placement fee received: thank you",
+    text: email(
+      p.hello,
+      `We have received your placement fee of ${naira(p.n("fee_kobo"))} (reference ${p.s("reference")}). Your placement is confirmed${p.s("start_date") ? `, with the caregiver starting on ${onDay(p.s("start_date"))}` : ""}.`,
+      p.s("guarantee_until")
+        ? `If the caregiver leaves or is not suitable before ${onDay(p.s("guarantee_until"))}, tell us and we will find a replacement at no extra charge.`
+        : null,
+      "Your coordinator will be in touch to follow up after the start.",
+      signOff,
+    ),
+    sms: `Loving Keepers: placement fee received, ref ${p.s("reference")}. Thank you.`,
   }),
 
   // A coordinator answered in the help chat. Guests have no account, so they go back to the chat on

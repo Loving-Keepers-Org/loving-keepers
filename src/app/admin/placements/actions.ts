@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { PLACEMENT_STATUSES } from "@/lib/admin/placements"
 import { requireArea } from "@/lib/auth/session"
-import { nairaToKobo } from "@/lib/money"
+import { isPlacementFeeKind } from "@/lib/placement-fee"
+import { kickOutbox } from "@/lib/notify/outbox"
 import { createClient } from "@/lib/supabase/server"
 import type { ActionResult } from "@/lib/validation/auth"
 
@@ -50,13 +51,11 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/
 
 export async function savePlacementDetails(
   id: string,
-  input: { ownerId: string; fee: string; startOn: string; followUpUntil: string; staffNote: string },
+  input: { ownerId: string; startOn: string; followUpUntil: string; staffNote: string },
 ): Promise<ActionResult> {
   if (!uuid.safeParse(id).success) return FAILED
   const errors: Record<string, string> = {}
   if (input.ownerId && !uuid.safeParse(input.ownerId).success) errors.ownerId = "Choose a team member"
-  const fee = input.fee.trim() ? nairaToKobo(input.fee) : null
-  if (input.fee.trim() && fee === null) errors.fee = "Enter the fee in naira"
   if (input.startOn && !DATE.test(input.startOn)) errors.startOn = "Choose a date"
   if (input.followUpUntil && !DATE.test(input.followUpUntil)) errors.followUpUntil = "Choose a date"
   if (input.startOn && input.followUpUntil && input.followUpUntil < input.startOn) errors.followUpUntil = "Follow-up ends after the start date"
@@ -67,7 +66,6 @@ export async function savePlacementDetails(
     .from("placement_enquiries")
     .update({
       owner_id: input.ownerId || null,
-      fee_kobo: fee,
       start_on: input.startOn || null,
       follow_up_until: input.followUpUntil || null,
       staff_note: input.staffNote.trim(),
@@ -77,4 +75,36 @@ export async function savePlacementDetails(
   if (error || !data?.length) return FAILED
   refresh(id)
   return { ok: true, message: "Saved." }
+}
+
+/**
+ * Once the family has chosen a caregiver: sets the fee from the fixed amounts (the database works it
+ * out) and emails the family a link to pay. Asking again sends a new link; the old one stops working.
+ */
+export async function requestPlacementPayment(
+  id: string,
+  input: { kind: string; urgent: boolean; caregivers: number; startOn: string },
+): Promise<ActionResult> {
+  if (!uuid.safeParse(id).success) return FAILED
+  const errors: Record<string, string> = {}
+  if (!isPlacementFeeKind(input.kind)) errors.kind = "Choose the kind of placement"
+  if (!Number.isInteger(input.caregivers) || input.caregivers < 1 || input.caregivers > 50) errors.caregivers = "Between 1 and 50"
+  if (!DATE.test(input.startOn)) errors.startOn = "Choose the start date"
+  if (Object.keys(errors).length) return { ok: false, fieldErrors: errors }
+  const supabase = await staff()
+  const { error } = await supabase.rpc("request_placement_payment", {
+    p_enquiry_id: id,
+    p_fee_kind: input.kind,
+    p_urgent: input.urgent,
+    p_caregivers: input.caregivers,
+    p_start_on: input.startOn,
+  })
+  if (error) {
+    if (error.code !== "P0001") return FAILED
+    const field = { start_on: "startOn", caregivers: "caregivers", fee_kind: "kind" }[error.hint ?? ""]
+    return field ? { ok: false, fieldErrors: { [field]: error.message } } : { ok: false, message: error.message }
+  }
+  kickOutbox()
+  refresh(id)
+  return { ok: true, message: "Payment link sent to the family by email." }
 }

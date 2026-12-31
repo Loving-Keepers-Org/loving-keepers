@@ -48,7 +48,21 @@ export async function POST(request: Request) {
   try {
     if (type === "charge.success" && event.data?.reference) {
       const tx = await verifyTransaction(event.data.reference)
-      if (tx.status === "success") {
+      // Placement fees (LKP-...) are not booking payments: they mark a placement enquiry paid.
+      const placement = tx.reference.startsWith("LKP-")
+      if (tx.status === "success" && placement) {
+        const { error } = await db.rpc("record_placement_charge", {
+          p_reference: tx.reference,
+          p_amount_kobo: tx.amountKobo,
+          p_currency: tx.currency,
+          p_channel: tx.channel ?? "",
+          p_paid_at: tx.paidAt ?? new Date().toISOString(),
+          p_raw: tx.raw as Json,
+        })
+        if (error) throw new Error(error.message)
+      } else if (placement && (tx.status === "failed" || tx.status === "abandoned")) {
+        await db.rpc("record_placement_charge_failed", { p_reference: tx.reference, p_raw: tx.raw as Json })
+      } else if (tx.status === "success") {
         const { error } = await db.rpc("record_paystack_charge", {
           p_reference: tx.reference,
           p_amount_kobo: tx.amountKobo,

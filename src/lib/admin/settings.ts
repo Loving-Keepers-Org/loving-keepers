@@ -88,6 +88,25 @@ export const SETTING_DEFS: SettingDef[] = [
     parts: [{ label: "Uplift", kind: "percent", min: 0, max: 10_000 }],
   },
   {
+    key: "placement_fees_kobo",
+    label: "Custom placement fees",
+    hint: "Per caregiver placed, paid once the family has chosen a caregiver. The urgent supplement is added when the caregiver starts within 7 days.",
+    group: "money",
+    parts: [
+      { sub: "live_out", label: "Live-out", kind: "naira", min: 0, max: 500_000_000 },
+      { sub: "live_in", label: "Live-in", kind: "naira", min: 0, max: 500_000_000 },
+      { sub: "special_needs", label: "Special needs", kind: "naira", min: 0, max: 500_000_000 },
+      { sub: "urgent", label: "Urgent supplement", kind: "naira", min: 0, max: 500_000_000 },
+    ],
+  },
+  {
+    key: "placement_guarantee_days",
+    label: "Placement replacement guarantee",
+    hint: "Days after the start date in which a placed caregiver is replaced free of charge. Change the terms of use too if you change this.",
+    group: "money",
+    parts: [{ label: "Days", kind: "int", unit: "days", min: 0, max: 365 }],
+  },
+  {
     key: "min_lead_time_hours",
     label: "Notice needed before care starts",
     hint: "How soon after booking the first visit can be.",

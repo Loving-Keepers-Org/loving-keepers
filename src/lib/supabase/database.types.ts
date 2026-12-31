@@ -1820,6 +1820,13 @@ export type Database = {
       }
       placement_enquiries: {
         Row: {
+          fee_caregivers: number | null
+          fee_kind: string | null
+          fee_urgent: boolean
+          guarantee_until: string | null
+          paid_at: string | null
+          payment_requested_at: string | null
+          payment_token: string | null
           accommodation: string
           arrangements: string[]
           care_needs: string
@@ -1851,6 +1858,13 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          fee_caregivers?: number | null
+          fee_kind?: string | null
+          fee_urgent?: boolean
+          guarantee_until?: string | null
+          paid_at?: string | null
+          payment_requested_at?: string | null
+          payment_token?: string | null
           accommodation?: string
           arrangements?: string[]
           care_needs?: string
@@ -1882,6 +1896,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          fee_caregivers?: number | null
+          fee_kind?: string | null
+          fee_urgent?: boolean
+          guarantee_until?: string | null
+          paid_at?: string | null
+          payment_requested_at?: string | null
+          payment_token?: string | null
           accommodation?: string
           arrangements?: string[]
           care_needs?: string
@@ -1932,6 +1953,57 @@ export type Database = {
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      placement_payments: {
+        Row: {
+          amount_kobo: number
+          channel: string | null
+          created_at: string
+          enquiry_id: string
+          id: string
+          paid_at: string | null
+          paystack_reference: string
+          raw_event: Json | null
+          status: string
+          terms_accepted_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kobo: number
+          channel?: string | null
+          created_at?: string
+          enquiry_id: string
+          id?: string
+          paid_at?: string | null
+          paystack_reference: string
+          raw_event?: Json | null
+          status?: string
+          terms_accepted_at: string
+          updated_at?: string
+        }
+        Update: {
+          amount_kobo?: number
+          channel?: string | null
+          created_at?: string
+          enquiry_id?: string
+          id?: string
+          paid_at?: string | null
+          paystack_reference?: string
+          raw_event?: Json | null
+          status?: string
+          terms_accepted_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "placement_payments_enquiry_id_fkey"
+            columns: ["enquiry_id"]
+            isOneToOne: false
+            referencedRelation: "placement_enquiries"
             referencedColumns: ["id"]
           },
         ]
@@ -3372,6 +3444,59 @@ export type Database = {
           allowed: boolean
           retry_after_seconds: number
         }[]
+      }
+      placement_payment_view: {
+        Args: { p_token: string }
+        Returns: {
+          assignment_location: string
+          caregiver_type: string
+          email: string
+          enquiry_id: string
+          fee_caregivers: number
+          fee_kind: string
+          fee_kobo: number
+          fee_urgent: boolean
+          full_name: string
+          guarantee_days: number
+          guarantee_until: string
+          paid_at: string
+          payable: boolean
+          start_on: string
+        }[]
+      }
+      prepare_placement_checkout: {
+        Args: { p_token: string }
+        Returns: {
+          amount_kobo: number
+          enquiry_id: string
+          payer_email: string
+          reference: string
+        }[]
+      }
+      record_placement_charge: {
+        Args: {
+          p_amount_kobo: number
+          p_channel: string
+          p_currency: string
+          p_paid_at: string
+          p_raw: Json
+          p_reference: string
+        }
+        Returns: string
+      }
+      record_placement_charge_failed: {
+        Args: { p_raw: Json; p_reference: string }
+        Returns: undefined
+      }
+      request_placement_payment: {
+        Args: {
+          p_caregivers: number
+          p_enquiry_id: string
+          p_fee_kind: string
+          p_start_on: string
+          p_urgent: boolean
+        }
+        Returns: string
       }
       reconcile_paystack_day: {
         Args: { p_from: string; p_to: string; p_transactions: Json }

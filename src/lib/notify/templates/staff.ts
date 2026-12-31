@@ -59,6 +59,15 @@ export const staffTemplates = {
     }
   },
 
+  placement_paid_staff: (p: Payload): Rendered => ({
+    subject: `Placement fee paid: ${p.s("family_name", "a family")}`,
+    text: email(
+      `${p.s("family_name", "A family")} paid the placement fee of ${naira(p.n("fee_kobo"))} online. The enquiry is now marked placed${p.s("start_date") ? `, starting ${p.s("start_date")}` : ""}.`,
+      `${SITE}/admin/placements/${p.s("enquiry_id")}`,
+    ),
+    sms: `Loving Keepers: placement fee paid. ${SITE}/admin/placements/${p.s("enquiry_id")}`,
+  }),
+
   request_info_reply_staff: (p: Payload): Rendered => ({
     subject: `Family answered: ${p.s("service", "care request")}`,
     text: email(
