@@ -259,7 +259,7 @@ export function CarePackageCards({ rates }: { rates: PublicRates }) {
       {items.map(({ service, plan }) => {
         const detail = CARE_PACKAGE_DETAIL[service.code]
         return (
-          <li key={service.code} id={service.code} className="flex scroll-mt-4 flex-col rounded-[20px] bg-surface p-6 ring-1 ring-line sm:p-8">
+          <li key={service.code} id={service.code} className="flex min-w-0 scroll-mt-4 flex-col rounded-[20px] bg-surface p-6 ring-1 ring-line sm:p-8">
             <h3 className="text-2xl">{service.name}</h3>
             <p className="mt-2 text-xl font-bold tabular-nums">
               {formatNaira(plan.priceKobo)} <span className="text-base font-normal text-muted-foreground">a month</span>
@@ -271,8 +271,8 @@ export function CarePackageCards({ rates }: { rates: PublicRates }) {
             {detail && <CheckList className="mt-5" items={detail.includes} />}
             {detail?.note && <p className="mt-5 text-base text-muted-foreground">{detail.note}</p>}
             <div className="mt-auto pt-6">
-              <Link href={`/book?service=${service.code}`} className={secondaryButton}>
-                Book {service.name}
+              <Link href={`/book?service=${service.code}`} aria-label={`Book ${service.name}`} className={secondaryButton}>
+                Book this package
               </Link>
             </div>
           </li>
