@@ -2,6 +2,7 @@ import Link from "next/link"
 import { CancellationList, type QA } from "@/components/site/blocks"
 import { formatNaira } from "@/lib/money"
 import { percent, type PublicRates } from "@/lib/public/rates"
+import { payoutSentence } from "@/lib/payout-timing"
 
 // Questions and answers for the public site. Numbers come from the rate card; when it can't be
 // loaded, answers that depend on it are left out rather than guessed.
@@ -205,8 +206,8 @@ export function caregiverQuestions(rates: PublicRates | null): QA[] {
     {
       q: "When and how am I paid?",
       a: rates
-        ? `To your own bank account through Paystack, ${rates.payoutDelayHours} hours after you check out of a visit, as long as the family hasn't reported a problem.`
-        : "To your own bank account through Paystack, after each visit, as long as the family hasn't reported a problem.",
+        ? payoutSentence(rates.payoutDelayHours)
+        : "To your own bank account through Paystack, shortly after you check out, as long as the family hasn't reported a problem. Weekly and monthly bookings are paid after your last visit of the week or month.",
     },
     {
       q: "What do I see before accepting a booking?",

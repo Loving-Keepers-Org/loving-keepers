@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
+import { ClipboardList, CreditCard, HeartHandshake, Search, Users } from "lucide-react"
 import { AbroadIcon, CheckedIcon } from "@/components/brand/care-icons"
 import { CallToAction, CheckList, H2, MoreLink, NonClinicalNotice, PricesUnavailable, QuestionList, Section, feeSentence } from "@/components/site/blocks"
 import { CareQuiz, type QuizAudience, type QuizRates } from "@/components/site/care-quiz"
@@ -93,6 +94,7 @@ const AUDIENCES: QuizAudience[] = [
     label: "An older parent",
     intro: "Company, help at home and someone to go with them to appointments.",
     photo: olderParents,
+    photoFocus: "45% 35%",
     photoAlt: "A caregiver sharing tea and conversation with an older woman at home",
     tint: "marigold",
     serviceCode: "companionship",
@@ -104,6 +106,7 @@ const AUDIENCES: QuizAudience[] = [
     label: "A child",
     intro: "Care at home for babies and children, including school runs.",
     photo: childPhoto,
+    photoFocus: "50% 40%",
     photoAlt: "A caregiver reading a picture book with two young children at home",
     tint: "lilac",
     serviceCode: "childcare",
@@ -115,6 +118,7 @@ const AUDIENCES: QuizAudience[] = [
     label: "A new mother",
     intro: "Rest, meals, baby care and help around the house after the birth.",
     photo: newMother,
+    photoFocus: "72% 40%",
     photoAlt: "A caregiver holding a newborn while the mother rests on the sofa",
     tint: "sky",
     serviceCode: "postpartum",
@@ -126,6 +130,7 @@ const AUDIENCES: QuizAudience[] = [
     label: "Someone with extra needs",
     intro: "A trained companion who follows their Special Needs Support Passport.",
     photo: extraNeeds,
+    photoFocus: "62% 45%",
     photoAlt: "A companion doing a jigsaw puzzle with a girl who uses a wheelchair",
     tint: "coral",
     serviceCode: "special_needs_companion",
@@ -324,8 +329,7 @@ function WhyUs() {
             </li>
           ))}
         </ul>
-        <p className="mt-10 max-w-[60ch] text-white/80">Screening reduces risk but cannot remove it completely.</p>
-        <Link href="/safety" className="mt-4 inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+        <Link href="/safety" className="mt-10 inline-flex min-h-11 items-center font-bold underline underline-offset-4">
           Learn about our standards
         </Link>
       </div>
@@ -362,30 +366,44 @@ function CustomPlacement() {
 
 function HowItWorks() {
   const steps = [
-    { title: "Tell us what you need", body: "Send a short request about the person who needs care, the support they need and your preferred schedule." },
-    { title: "We review your request", body: "Our team looks at the level of support needed and the kind of caregiver who would suit." },
-    { title: "We match you with a caregiver", body: "We find a suitable caregiver based on the care needed, availability, experience and relevant training." },
-    { title: "Confirm your booking", body: "Once the details are agreed, you confirm the booking and pay securely online." },
-    { title: "Care begins", body: "The caregiver gives the agreed support, and our team stays available for any questions or concerns." },
+    { icon: ClipboardList, title: "Tell us what you need", body: "Send a short request about the person who needs care, the support they need and your preferred schedule." },
+    { icon: Search, title: "We review your request", body: "Our team looks at the level of support needed and the kind of caregiver who would suit." },
+    { icon: Users, title: "We match you with a caregiver", body: "We find a suitable caregiver based on the care needed, availability, experience and relevant training." },
+    { icon: CreditCard, title: "Confirm your booking", body: "Once the details are agreed, you confirm the booking and pay securely online." },
+    { icon: HeartHandshake, title: "Care begins", body: "The caregiver gives the agreed support, and our team stays available for any questions or concerns." },
   ]
   return (
     <Section id="how-it-works" className="bg-bg">
-      <H2>Getting the right care is simple</H2>
-      <ol className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
-        {steps.map((s, i) => (
-          <li key={s.title} className="flex flex-col gap-3">
-            <span aria-hidden className="font-heading text-5xl font-extrabold text-muted-foreground">
-              {i + 1}
-            </span>
-            <h3 className="text-xl">
-              <span className="sr-only">Step {i + 1}: </span>
-              {s.title}
-            </h3>
-            <p className="text-muted-foreground">{s.body}</p>
-          </li>
-        ))}
+      <div className="max-w-2xl">
+        <H2>Getting the right care is simple</H2>
+        <p className="mt-4 text-lg text-muted-foreground">Five steps from your first message to care at home. You pay only once the details are agreed.</p>
+      </div>
+      <ol className="relative mt-12 grid gap-6 lg:grid-cols-5 lg:gap-5">
+        {/* The line joining the steps: down the left on phones, across the top on wide screens. */}
+        <span aria-hidden className="absolute top-6 bottom-6 left-6 w-0.5 bg-line lg:top-6 lg:right-[10%] lg:bottom-auto lg:left-[10%] lg:h-0.5 lg:w-auto" />
+        {steps.map((s, i) => {
+          const Icon = s.icon
+          return (
+            <li key={s.title} className="relative flex gap-5 lg:flex-col lg:items-center lg:gap-4 lg:text-center">
+              <span
+                aria-hidden
+                className="relative z-10 flex size-12 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-xl font-extrabold text-primary-foreground ring-8 ring-bg"
+              >
+                {i + 1}
+              </span>
+              <div className="flex flex-1 flex-col gap-2 rounded-2xl bg-surface p-5 ring-1 ring-line lg:w-full">
+                <Icon aria-hidden className="size-6 text-accent lg:mx-auto" />
+                <h3 className="text-lg leading-snug">
+                  <span className="sr-only">Step {i + 1}: </span>
+                  {s.title}
+                </h3>
+                <p className="text-base text-muted-foreground">{s.body}</p>
+              </div>
+            </li>
+          )
+        })}
       </ol>
-      <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+      <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
         <Link href={BOOK_CARE_HREF} className={primaryButton}>
           Book care now
         </Link>

@@ -7,6 +7,7 @@ import { primaryButton } from "@/components/site/site-header"
 import { caregiverQuestions } from "@/content/faq"
 import { getPublicRates } from "@/lib/public/rates"
 import { pageMetadata } from "@/lib/site/metadata"
+import { payoutWindow } from "@/lib/payout-timing"
 
 export const revalidate = 600
 
@@ -125,8 +126,8 @@ export default async function ForCaregiversPage() {
         <p className="mt-4 max-w-[60ch] text-lg">
           Every offer shows what you will be paid for that booking, so you decide with the amount in front of you. You
           are paid to your own bank account
-          {rates ? ` ${rates.payoutDelayHours} hours` : ""} after you check out, as long as the family hasn&apos;t
-          reported a problem.
+          {rates ? ` ${payoutWindow(rates.payoutDelayHours)}` : " shortly"} after you check out, as long as the family hasn&apos;t
+          reported a problem. Weekly and monthly bookings work the same way, after your last visit of the week or month.
         </p>
         <p className="mt-4 max-w-[65ch] text-muted-foreground">
           The family pays a separate fee on top, which doesn&apos;t come out of your pay.

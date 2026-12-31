@@ -68,7 +68,6 @@ export default function AboutPage() {
           </div>
           <div className="flex flex-col gap-6 text-lg">
             <CheckList items={DIFFERENCE} />
-            <p className="text-muted-foreground">Screening reduces risk but cannot remove it completely.</p>
           </div>
         </div>
       </Section>

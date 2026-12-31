@@ -15,6 +15,8 @@ export type QuizAudience = {
   intro: string
   photo: StaticImageData
   photoAlt: string
+  /** Where the people are in the photo, as a CSS object-position, so cropping keeps them in view. */
+  photoFocus?: string
   tint: "marigold" | "lilac" | "sky" | "coral"
   /** The service we suggest first, then others that suit. */
   serviceCode: string
@@ -136,17 +138,24 @@ export function CareQuiz({
                           setStep(1)
                         }}
                         className={cn(
-                          "group relative block w-full overflow-hidden rounded-[1.5rem] text-left transition-transform duration-200 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+                          "group flex h-full w-full flex-col overflow-hidden rounded-[1.5rem] bg-surface text-left ring-1 ring-line transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_12px_30px_rgb(31_38_41/0.12)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0",
                           who?.key === a.key && "ring-4 ring-foreground",
                         )}
                       >
-                        <span className="relative block aspect-[4/5]">
-                          <Image src={a.photo} alt="" placeholder="blur" fill sizes="(min-width: 1024px) 270px, 50vw" className="object-cover" />
-                          <span aria-hidden className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent" />
-                          <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 text-white sm:p-4">
-                            <span className="text-lg font-bold leading-tight sm:text-xl">{a.label}</span>
-                            <ArrowRight aria-hidden className="size-5 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
-                          </span>
+                        <span className="relative block aspect-[4/3] w-full">
+                          <Image
+                            src={a.photo}
+                            alt=""
+                            placeholder="blur"
+                            fill
+                            sizes="(min-width: 1024px) 300px, 50vw"
+                            className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                            style={{ objectPosition: a.photoFocus ?? "50% 40%" }}
+                          />
+                        </span>
+                        <span className="flex flex-1 items-center justify-between gap-2 px-4 py-3 sm:py-4">
+                          <span className="text-lg leading-tight font-bold sm:text-xl">{a.label}</span>
+                          <ArrowRight aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-foreground" />
                         </span>
                       </button>
                     </li>

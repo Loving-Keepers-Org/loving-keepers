@@ -31,7 +31,7 @@ export default async function JoinPage() {
   const perks = [
     { icon: HandCoins, title: "Fair, clear pay", body: "See exactly what you'll earn before you accept a booking. The family's fee never comes out of your pay." },
     { icon: CalendarClock, title: "Your hours, your areas", body: "Choose the services you offer, where you travel to and when you're free. Say yes only to what suits you." },
-    { icon: BadgeCheck, title: "Paid after every visit", body: "Straight to your own bank account, a short time after you check out." },
+    { icon: BadgeCheck, title: "Paid within 24–48 hours", body: "Straight to your own bank account after you check out. Weekly and monthly bookings are paid after your last visit." },
     { icon: ShieldCheck, title: "Never on your own", body: "A coordinator supports you on every booking, and the emergency button reaches them at once." },
   ]
 

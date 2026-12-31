@@ -4,6 +4,8 @@
 // 2026-12-v1 is a plain-language draft of the PRD's terms. Replace it with the lawyer's final text
 // (and bump settings.agreement_version) before any caregiver is approved for real bookings.
 
+import { payoutWindow } from "@/lib/payout-timing"
+
 export type AgreementTerms = {
   commissionShortPercent: number
   commissionMonthlyPercent: number
@@ -46,7 +48,7 @@ export const AGREEMENTS: Record<string, { draft: boolean; sections: (t: Agreemen
         body: [
           `Loving Keepers keeps ${t.commissionShortPercent}% of the service amount for hourly, shift and weekly bookings, and ${t.commissionMonthlyPercent}% for monthly packages. You receive the rest.`,
           "Families pay a separate payment and protection fee. Nothing is taken from you for it, and registering is free.",
-          `Your pay is released ${t.payoutDelayHours} hours after you check out, unless the family raises an issue. If they do, only the amount in dispute is held while a coordinator decides.`,
+          `Your pay is released ${payoutWindow(t.payoutDelayHours)} after you check out of the booking's last visit (for weekly and monthly bookings, the last visit of the week or month), unless the family raises an issue. If they do, only the amount in dispute is held while a coordinator decides.`,
         ],
       },
       {
