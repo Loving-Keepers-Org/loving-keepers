@@ -72,13 +72,14 @@ export default async function SafetyPage() {
       <Section id="matching">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <H2>A person confirms every match</H2>
+            <H2>How caregivers are matched</H2>
             <p className="mt-4 max-w-[52ch] text-lg">
-              We never match on availability alone. Our team looks at the needs of the person receiving care, checks
-              the caregiver is right for your family and confirms before you see their profile.
+              You only see caregivers our team has checked and approved for the care you need, who work with your relative&apos;s
+              age group, cover your area and are free for every visit.
             </p>
             <p className="mt-4 max-w-[52ch] text-lg text-muted-foreground">
-              Personal care, mother and baby support and special-needs care always get a conversation with our team first.
+              Personal care, dementia care, mother and baby support, special-needs care and care packages always get a conversation with
+              our team before you see any caregiver.
             </p>
           </div>
           <div>

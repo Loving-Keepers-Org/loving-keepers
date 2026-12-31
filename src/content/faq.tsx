@@ -40,7 +40,7 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
       q: "How do I book a caregiver?",
       a: (
         <>
-          Send a care request through our website. Our team reviews your needs and contacts you about the next steps.{" "}
+          Send a care request through our website. For everyday care, you then see checked caregivers who are free at your times and choose one. For sensitive care, such as personal care or special-needs care, our team reviews your needs and contacts you first.{" "}
           <Link href="/how-it-works">How it works</Link>.
         </>
       ),
@@ -79,7 +79,7 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
     },
     {
       q: "Can I request the same caregiver again?",
-      a: "You can ask for a previous caregiver and we will consider it based on availability and suitability. We can't guarantee a particular caregiver will always be available.",
+      a: "A caregiver who has cared for your family before ranks higher among the caregivers you can choose from, as long as they are free at your times. We can't guarantee a particular caregiver will always be available.",
     },
     {
       q: "What if the caregiver can't come?",

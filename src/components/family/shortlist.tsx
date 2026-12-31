@@ -24,7 +24,7 @@ function experience(years: number | null) {
   return years === 1 ? "1 year of caregiving experience" : `${years} years of caregiving experience`
 }
 
-/** The 1 to 3 caregivers our team sent. The family picks one. */
+/** The caregivers on the request's shortlist (found automatically, or sent by an admin). The family picks one. */
 export function Shortlist({ profiles, open }: { profiles: ShortlistProfile[]; open: boolean }) {
   const [asking, setAsking] = useState<string | null>(null)
   const [pending, start] = useTransition()

@@ -22,6 +22,8 @@ export const LEGAL = [
 
 export const BOOK_CARE_HREF = "/book"
 export const BECOME_CAREGIVER_HREF = "/join"
+/** The shared login page, worded for caregivers. Every account uses the same login; the role decides where it lands. */
+export const CAREGIVER_LOGIN_HREF = "/log-in?as=caregiver"
 /** Opens booking with hospital support chosen. */
 export const HOSPITAL_SUPPORT_HREF = "/book?service=appointment_accompaniment"
 export const CUSTOM_PLACEMENT_HREF = "/custom-placement"
@@ -54,5 +56,5 @@ export const CAREGIVER_MENU: MenuLink[] = [
   { href: "/for-caregivers", label: "Join our caregiver network", description: "Who we look for and how we screen", icon: "why" },
   { href: "/for-caregivers#who-can-apply", label: "Who can apply", description: "Experience, training and documents", icon: "pay" },
   { href: BECOME_CAREGIVER_HREF, label: "Join the caregiver waitlist", description: "Free, takes two minutes", icon: "apply" },
-  { href: "/log-in?next=/caregiver", label: "Caregiver log in", description: "Your offers, visits and pay", icon: "login" },
+  { href: CAREGIVER_LOGIN_HREF, label: "Caregiver log in", description: "Your offers, visits and pay", icon: "login" },
 ]

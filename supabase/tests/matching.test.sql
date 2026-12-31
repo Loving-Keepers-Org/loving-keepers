@@ -2,6 +2,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(41);
+-- These requests go through the team's shortlist, so direct booking is off here (direct_booking.test.sql covers it).
+update public.settings set value = '0' where key = 'direct_match_count';
 -- These fixtures use hourly requests, which are switched off on the live site.
 update public.settings set value = 'true' where key = 'hourly_bookings';
 

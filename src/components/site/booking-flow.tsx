@@ -52,6 +52,8 @@ export type FlowRates = {
     hourlyKobo: number
     minHours: number
     transportAtCost: boolean
+    /** Reviewed by the team before any caregiver is shown; otherwise the family chooses straight away. */
+    needsReview: boolean
     /** A care package: monthly care combining services, listed after the single services. */
     isPackage: boolean
   }[]
@@ -257,6 +259,8 @@ export function BookingFlow({
 
   const service = rates.services.find((s) => s.code === draft.serviceCode)
   const hospital = service?.code === HOSPITAL_SERVICE
+  // Everyday care is booked directly; sensitive services (and care packages, not in this list) go to the team first.
+  const reviewFirst = service ? service.needsReview : true
   const pkg = draft.mode === "package" ? rates.packages.find((p) => p.code === draft.packageCode) : undefined
   const area = rates.areas.find((a) => a.id === draft.areaId)
   const price =
@@ -1063,8 +1067,10 @@ export function BookingFlow({
                     </h2>
                     <ol className="mt-4 flex flex-col gap-4">
                       {[
-                        `Our team reads your request and sends you up to 3 checked caregivers${area ? ` near ${area.name}` : ""}.`,
-                        "You choose who you like, then pay by card or bank transfer. Nothing is charged before that.",
+                        reviewFirst
+                          ? `Our team reviews your request, may call you, and sends you up to 3 checked caregivers${area ? ` near ${area.name}` : ""}.`
+                          : `You see checked caregivers${area ? ` near ${area.name}` : ""} who are free at your times, with their experience and ratings.`,
+                        "You choose who you like, then pay by card or bank transfer. Nothing is charged before that. Your caregiver confirms in the app.",
                         `Care starts${draft.startDate ? ` on ${formatDate(draft.startDate)}` : ""}, and you can follow every visit in your account.`,
                       ].map((t, i) => (
                         <li key={t} className="flex gap-3">
@@ -1105,7 +1111,7 @@ export function BookingFlow({
                     </label>
                     <ul id="confirm-points" className="mt-2 ml-9 flex list-disc flex-col gap-1.5 pl-5 text-base">
                       <li>the information I have given is accurate to the best of my knowledge, and the person who needs care (or whoever speaks for them) agrees to it;</li>
-                      <li>my request will be reviewed before a caregiver is assigned, and sending it does not automatically confirm a booking;</li>
+                      <li>sending my request does not confirm a booking: it is confirmed only once I have chosen a caregiver and paid;</li>
                       <li>caregivers do not provide nursing, medical, therapy or clinical services;</li>
                       <li>
                         I agree to the{" "}

@@ -56,7 +56,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
       footer={
         <p>
           Already have an account?{" "}
-          <Link href={next ? `/log-in?next=${encodeURIComponent(next)}` : "/log-in"} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+          <Link href={next ? `/log-in?next=${encodeURIComponent(next)}` : isCaregiver ? "/log-in?as=caregiver" : "/log-in"} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
             Log in
           </Link>
         </p>

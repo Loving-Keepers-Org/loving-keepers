@@ -2,7 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import team from "@/assets/photos/caregiver-team.jpg"
 import { CallToAction, CheckList, H2, PageIntro, QuestionList, Section } from "@/components/site/blocks"
-import { BECOME_CAREGIVER_HREF } from "@/components/site/links"
+import { BECOME_CAREGIVER_HREF, CAREGIVER_LOGIN_HREF } from "@/components/site/links"
 import { primaryButton } from "@/components/site/site-header"
 import { caregiverQuestions } from "@/content/faq"
 import { getPublicRates } from "@/lib/public/rates"
@@ -82,10 +82,16 @@ export default async function ForCaregiversPage() {
           Our caregivers give non-clinical care only. We also welcome caregivers open to long-term, live-in or relocation
           placements and hospital companionship.
         </p>
-        <div>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link href={BECOME_CAREGIVER_HREF} className={primaryButton}>
             Apply to become a caregiver
           </Link>
+          <p>
+            Already a Loving Keepers caregiver?{" "}
+            <Link href={CAREGIVER_LOGIN_HREF} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+              Log in
+            </Link>
+          </p>
         </div>
       </PageIntro>
 

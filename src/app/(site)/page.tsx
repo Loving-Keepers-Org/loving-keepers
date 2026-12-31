@@ -367,16 +367,16 @@ function CustomPlacement() {
 function HowItWorks() {
   const steps = [
     { icon: ClipboardList, title: "Tell us what you need", body: "Send a short request about the person who needs care, the support they need and your preferred schedule." },
-    { icon: Search, title: "We review your request", body: "Our team looks at the level of support needed and the kind of caregiver who would suit." },
-    { icon: Users, title: "We match you with a caregiver", body: "We find a suitable caregiver based on the care needed, availability, experience and relevant training." },
-    { icon: CreditCard, title: "Confirm your booking", body: "Once the details are agreed, you confirm the booking and pay securely online." },
+    { icon: Search, title: "See who is free", body: "You see checked caregivers near you who are free at your times. For sensitive care, our team talks to you first." },
+    { icon: Users, title: "Choose your caregiver", body: "Compare their experience, languages and ratings, and choose the one who suits." },
+    { icon: CreditCard, title: "Confirm your booking", body: "Pay securely online, and your caregiver confirms in the app." },
     { icon: HeartHandshake, title: "Care begins", body: "The caregiver gives the agreed support, and our team stays available for any questions or concerns." },
   ]
   return (
     <Section id="how-it-works" className="bg-bg">
       <div className="max-w-2xl">
         <H2>Getting the right care is simple</H2>
-        <p className="mt-4 text-lg text-muted-foreground">Five steps from your first message to care at home. You pay only once the details are agreed.</p>
+        <p className="mt-4 text-lg text-muted-foreground">Five steps from your first message to care at home. You pay only once you have chosen your caregiver.</p>
       </div>
       <ol className="relative mt-12 grid gap-6 lg:grid-cols-5 lg:gap-5">
         {/* The line joining the steps: down the left on phones, across the top on wide screens. */}

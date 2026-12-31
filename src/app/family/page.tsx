@@ -86,7 +86,7 @@ export default async function FamilyHome() {
         <Panel title="Your requests">
           {(requests.data ?? []).length === 0 ? (
             <p className="text-muted-foreground">
-              No requests yet. When you send one, our team sends you 1 to 3 caregivers to choose from.
+              No requests yet. When you send one, you choose from checked caregivers who are free at your times.
             </p>
           ) : (
             <ul className="flex flex-col gap-2">

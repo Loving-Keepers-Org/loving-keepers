@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import { CAREGIVER_LOGIN_HREF } from "@/components/site/links"
 import { BadgeCheck, CalendarClock, HandCoins, ShieldCheck } from "lucide-react"
 import { CheckList, H2, QuestionList, Section } from "@/components/site/blocks"
 import { SiteHeader } from "@/components/site/site-header"
@@ -172,6 +173,9 @@ export default async function JoinPage() {
           </Link>
           <Link href="/terms" className="underline-offset-4 hover:underline">
             Terms
+          </Link>
+          <Link href={CAREGIVER_LOGIN_HREF} className="underline-offset-4 hover:underline">
+            Caregiver log in
           </Link>
         </nav>
       </footer>

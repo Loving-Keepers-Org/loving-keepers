@@ -67,6 +67,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
       hourlyKobo: s.hourlyRateKobo,
       minHours: Math.max(s.minHours, rates.minHours),
       transportAtCost: s.transportAtCost,
+      needsReview: s.needsReview,
     })),
     packages: rates.packages
       .filter((p) => p.kind === "shift" || p.kind === "weekly" || p.kind === "monthly")

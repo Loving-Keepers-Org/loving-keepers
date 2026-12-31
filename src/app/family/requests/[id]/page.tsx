@@ -90,8 +90,9 @@ export default async function RequestPage({
       {sent && (
         <div className="mt-4">
           <FormMessage tone="info">
-            Thank you for contacting Loving Keepers. Your care request has been received. Our team will review the information and contact you about the next steps.
-            You have not been charged.
+            {r.status === "shortlisted"
+              ? "Your care request has been received. Choose a caregiver below. You have not been charged."
+              : "Thank you for contacting Loving Keepers. Your care request has been received. Our team will review the information and contact you about the next steps. You have not been charged."}
           </FormMessage>
         </div>
       )}

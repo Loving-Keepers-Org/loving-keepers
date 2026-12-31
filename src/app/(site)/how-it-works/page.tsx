@@ -9,7 +9,7 @@ export const revalidate = 600
 export const metadata = pageMetadata({
   title: "How it works",
   description:
-    "How to arrange care with Loving Keepers: send a care request, our team reviews it, we match a suitable caregiver, you confirm and pay, and care begins.",
+    "How to arrange care with Loving Keepers: send a care request, choose from checked caregivers who are free at your times, pay, and care begins. Sensitive care is reviewed by our team first.",
   path: "/how-it-works",
 })
 
@@ -33,16 +33,16 @@ export default async function HowItWorksPage() {
       ),
     },
     {
-      title: "Our team reviews the request",
-      body: "We look at the information to understand the level of care needed. Where it helps, we contact you with questions or arrange a conversation before recommending a caregiver.",
+      title: "Choose your caregiver",
+      body: "You see caregivers our team has checked and approved for that care, who cover your area and are free for every visit, with their experience, languages and ratings. Choose the one you would like.",
     },
     {
-      title: "Caregiver matching",
-      body: "We consider each caregiver's availability, experience, training, verified documents and suitability for your request. We never match on availability alone. For hospital support we also consider the shift, the hospital's rules and how you want to be updated.",
+      title: "Sensitive care is reviewed first",
+      body: "For personal care, dementia care, mother and baby support, special-needs care and care packages, our team reviews your request first. Where it helps, we contact you with questions or arrange a conversation before sending you caregivers to choose from.",
     },
     {
-      title: "Booking confirmation and payment",
-      body: "Once we have a suitable arrangement, we share the booking details and price with you. The booking is confirmed when payment and the arrangements are complete. You pay by card or bank transfer through Paystack.",
+      title: "Payment and confirmation",
+      body: "You pay by card or bank transfer through Paystack, and your caregiver confirms the booking in the app. If they cannot take it, our team offers you another suitable caregiver or a full refund.",
     },
     {
       title: "Care begins",

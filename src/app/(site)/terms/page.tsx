@@ -69,8 +69,9 @@ export default async function TermsPage() {
       body: (
         <>
           <p>
-            You tell us who needs care, what kind and when. Our team checks which caregivers are approved for that service, cover your
-            area and are free for every visit, and sends you a short list to choose from. Our team confirms every match.
+            You tell us who needs care, what kind and when. You then see the caregivers who are approved for that service, cover your area
+            and are free for every visit, and choose one. For sensitive care such as personal care, mother and baby support or special-needs care, for care packages and for custom quotes, our team
+            reviews your request first and sends you a short list to choose from.
           </p>
           {rates && (
             <p>

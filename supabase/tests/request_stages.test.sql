@@ -2,6 +2,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(19);
+-- These requests go through the team's shortlist, so direct booking is off here (direct_booking.test.sql covers it).
+update public.settings set value = '0' where key = 'direct_match_count';
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000ef1', 's.family@example.test',   '{"role":"family","full_name":"Ada Stage","country":"NG"}'),

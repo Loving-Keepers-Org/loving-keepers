@@ -7,6 +7,7 @@ import { GoogleButton } from "@/components/auth/google-button"
 import { FormMessage } from "@/components/ui/field"
 import { getSession, nextStepFor } from "@/lib/auth/session"
 import { safeNextPath } from "@/lib/auth/roles"
+import { BECOME_CAREGIVER_HREF } from "@/components/site/links"
 
 export const metadata: Metadata = { title: "Log in | Loving Keepers" }
 
@@ -17,21 +18,26 @@ const REASONS: Record<string, { tone: "info" | "error"; text: string }> = {
   google: { tone: "error", text: "Google sign-in did not finish. Try again, or log in with your email." },
 }
 
-export default async function LogInPage({ searchParams }: { searchParams: Promise<{ next?: string; reason?: string }> }) {
+export default async function LogInPage({ searchParams }: { searchParams: Promise<{ as?: string; next?: string; reason?: string }> }) {
   const session = await getSession()
   if (session) redirect(nextStepFor(session))
 
-  const { next, reason } = await searchParams
+  const { as, next, reason } = await searchParams
+  // Same login for everyone; ?as=caregiver only changes the wording.
+  const caregiver = as === "caregiver"
   const notice = reason ? REASONS[reason] : undefined
   return (
     <AuthShell
-      title="Welcome back"
-      intro="Log in to see your requests, bookings and messages."
+      title={caregiver ? "Caregiver log in" : "Welcome back"}
+      intro={caregiver ? "Log in to see your offers, visits, pay and application." : "Log in to see your requests, bookings and messages."}
       footer={
         <p>
-          New to Loving Keepers?{" "}
-          <Link href={next ? `/sign-up?next=${encodeURIComponent(next)}` : "/sign-up"} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
-            Create an account
+          {caregiver ? "Not a Loving Keepers caregiver yet?" : "New to Loving Keepers?"}{" "}
+          <Link
+            href={caregiver ? BECOME_CAREGIVER_HREF : next ? `/sign-up?next=${encodeURIComponent(next)}` : "/sign-up"}
+            className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+          >
+            {caregiver ? "Join the caregiver waitlist" : "Create an account"}
           </Link>
         </p>
       }

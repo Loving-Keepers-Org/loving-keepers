@@ -42,7 +42,7 @@ export const STAGE_NEXT: Record<Stage, string> = {
     "Our team is checking which caregivers are free and suitable, and phoning them to confirm. You then get 1 to 3 caregiver profiles to choose from.",
   info_needed: "Our team needs a little more information before we can match a caregiver. Answer the question below.",
   choose:
-    "Our team rang each of these caregivers and they are free for your times. Choose the one you would like. Their surname and phone number are shared once the booking is paid.",
+    "These caregivers are approved for this care, work near you and are free for your times. Choose the one you would like, and they confirm in the app. Their surname and phone number are shared once the booking is paid.",
   awaiting_payment: "You chose your caregiver. Pay to confirm the booking.",
   confirmed: "Your booking is paid and confirmed.",
   in_progress: "Care is under way.",

@@ -2,7 +2,7 @@ import Link from "next/link"
 import { Mail, MessageCircle, Phone } from "lucide-react"
 import { Wordmark } from "@/components/brand/wordmark"
 import { COMPANY } from "@/content/company"
-import { BECOME_CAREGIVER_HREF, BOOK_CARE_HREF, LEGAL, MORE, NAV } from "./links"
+import { BECOME_CAREGIVER_HREF, BOOK_CARE_HREF, CAREGIVER_LOGIN_HREF, LEGAL, MORE, NAV } from "./links"
 
 // Ink background. Contrast: white 10.29:1, mist links 9.09:1, line-grey small print 7.90:1; white focus ring.
 const footLink = "inline-flex min-h-11 items-center text-mist underline-offset-4 hover:text-white hover:underline"
@@ -77,7 +77,7 @@ export function SiteFooter() {
             </Link>
           </li>
           <li>
-            <Link href="/log-in" className={footLink}>
+            <Link href={CAREGIVER_LOGIN_HREF} className={footLink}>
               Caregiver log in
             </Link>
           </li>

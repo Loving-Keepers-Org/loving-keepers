@@ -48,7 +48,7 @@ export const sharedTemplates = {
     text: email(
       p.hello,
       `You asked us to tell you when we could arrange care near you. We now work in ${p.s("area", "your area")}.`,
-      `Send a care request and our team will match you with checked caregivers nearby: ${SITE}/book`,
+      `Send a care request and choose from checked caregivers nearby: ${SITE}/book`,
       "You are receiving this because you joined our waitlist. You will not get any more emails about it.",
       signOff,
     ),

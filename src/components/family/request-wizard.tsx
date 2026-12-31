@@ -383,8 +383,11 @@ export function RequestWizard({
         </div>
         {step === STEPS.length - 1 && (
           <p className="text-base text-muted-foreground">
-            Sending this does not charge you. Our team checks the request and sends you up to 3 caregivers to choose
-            from. You pay when you confirm one.
+            Sending this does not charge you.{" "}
+            {quote?.ok && !quote.needsReview
+              ? "You then choose from checked caregivers who are free at your times."
+              : "Our team checks the request and sends you up to 3 caregivers to choose from."}{" "}
+            You pay when you confirm one.
           </p>
         )}
       </form>

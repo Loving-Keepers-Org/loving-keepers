@@ -23,7 +23,7 @@ export const familyTemplates = {
       subject: `Choose a caregiver for ${p.s("recipient", "your relative")}`,
       text: email(
         p.hello,
-        `Our team has phoned ${n === 1 ? "a caregiver who is" : `${n} caregivers who are`} free for ${p.care} from ${when(p.s("start_at"))}. Read ${n === 1 ? "their profile" : "their profiles"} and choose who you would like.`,
+        `${n === 1 ? "A checked caregiver is" : `${n} checked caregivers are`} free for ${p.care} from ${when(p.s("start_at"))}. Read ${n === 1 ? "their profile" : "their profiles"} and choose who you would like.`,
         `${SITE}/family/requests/${p.s("request_id")}`,
         "Nothing is charged until you choose and pay.",
         signOff,

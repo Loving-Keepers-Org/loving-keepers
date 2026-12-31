@@ -156,6 +156,13 @@ export const SETTING_DEFS: SettingDef[] = [
     parts: [{ label: "Hours", kind: "int", unit: "hours", min: 0, max: 168 }],
   },
   {
+    key: "direct_match_count",
+    label: "Caregivers shown when families book directly",
+    hint: "Everyday care that needs no review goes straight to the family, who choose from this many of the best matches. 0 turns direct booking off and sends every request to the team (change the site wording too if you do).",
+    group: "matching",
+    parts: [{ label: "Caregivers", kind: "int", min: 0, max: 10 }],
+  },
+  {
     key: "shortlist_max_send",
     label: "Profiles sent to a family",
     hint: "The most caregivers shown on one shortlist.",
