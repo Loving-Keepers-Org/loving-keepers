@@ -3411,6 +3411,8 @@ export type Database = {
         | "reference"
         | "police_certificate"
         | "other"
+        | "caregiver_certificate"
+        | "bls_certificate"
       issue_severity: "low" | "medium" | "high" | "critical"
       issue_status: "open" | "investigating" | "resolved" | "closed"
       issue_type: "complaint" | "dispute" | "incident" | "emergency"
@@ -3620,6 +3622,8 @@ export const Constants = {
         "reference",
         "police_certificate",
         "other",
+        "caregiver_certificate",
+        "bls_certificate",
       ],
       issue_severity: ["low", "medium", "high", "critical"],
       issue_status: ["open", "investigating", "resolved", "closed"],

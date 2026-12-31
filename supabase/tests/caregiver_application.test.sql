@@ -1,7 +1,7 @@
 -- Caregiver application: submit only when complete; agreement only after approval, current version.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(14);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000002c1', 'applicant@example.test', '{"role":"caregiver","full_name":"Halima Musa"}'),
@@ -16,7 +16,7 @@ grant select on app_ids to authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000002c1","role":"authenticated","aal":"aal1"}', true);
 set local role authenticated;
 
-select is(cardinality(public.caregiver_application_missing()), 11, 'a new application is missing every part except the name given at sign-up');
+select is(cardinality(public.caregiver_application_missing()), 13, 'a new application is missing every part except the name given at sign-up');
 select throws_ok($$ select public.submit_caregiver_application() $$, 'P0001', null, 'an incomplete application cannot be submitted');
 select throws_ok(
   $$ update public.caregivers set application_submitted_at = now() where id = (select cg from app_ids) $$,
@@ -31,6 +31,9 @@ update public.caregivers
 insert into public.caregiver_services (caregiver_id, service_code) select cg, 'companionship' from app_ids;
 insert into public.availability (caregiver_id, weekday, start_time, end_time) select cg, 1, '08:00', '17:00' from app_ids;
 insert into public.caregiver_documents (caregiver_id, type, storage_path) select cg, 'id', cg::text || '/id/a.pdf' from app_ids;
+insert into public.caregiver_documents (caregiver_id, type, storage_path) select cg, 'caregiver_certificate', cg::text || '/caregiver_certificate/a.pdf' from app_ids;
+select ok('bls_certificate' = any (public.caregiver_application_missing()), 'a Basic Life Support certificate is required');
+insert into public.caregiver_documents (caregiver_id, type, storage_path) select cg, 'bls_certificate', cg::text || '/bls_certificate/a.pdf' from app_ids;
 insert into public.caregiver_references (caregiver_id, name, phone) select cg, 'Ref One', '+2348030000001' from app_ids;
 select is(public.caregiver_application_missing(), array['references', 'check_consent'], 'it says exactly what is still missing');
 

@@ -112,10 +112,12 @@ export const referenceSchema = z.object({
 })
 export type ReferenceInput = z.input<typeof referenceSchema>
 
-export const DOCUMENT_TYPES = ["id", "certificate", "police_certificate", "other"] as const
+export const DOCUMENT_TYPES = ["id", "caregiver_certificate", "bls_certificate", "certificate", "police_certificate", "other"] as const
 export const DOCUMENT_LABEL: Record<(typeof DOCUMENT_TYPES)[number] | "reference", string> = {
   id: "Government ID",
-  certificate: "Certificate",
+  caregiver_certificate: "Caregiver certificate",
+  bls_certificate: "Basic Life Support certificate",
+  certificate: "Other certificate",
   police_certificate: "Police character certificate",
   reference: "Reference letter",
   other: "Other document",

@@ -196,6 +196,10 @@ export function caregiverQuestions(rates: PublicRates | null): QA[] {
       a: "No. You work as an independent provider. You choose your services, areas and hours, and you accept or decline each offer. You sign our provider agreement once you are approved.",
     },
     {
+      q: "What documents do I need to apply?",
+      a: "A valid government ID, a caregiver certificate, a current Basic Life Support (BLS) certificate and two references. A police character certificate is optional, but caregivers who provide one have a higher chance of being hired. You can apply for one online on the Nigeria Police Force portal, possap.gov.ng. The application form links to it.",
+    },
+    {
       q: "Does it cost anything to apply?",
       a: "No. Applying and the checks are free.",
     },

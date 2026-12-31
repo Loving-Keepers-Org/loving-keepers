@@ -43,6 +43,8 @@ export function isForward(from: Stage, to: Stage): boolean {
 
 export const CHECKLIST_LABEL: Record<string, string> = {
   id_document_verified: "ID document checked and verified",
+  caregiver_certificate_verified: "Caregiver certificate checked and verified",
+  bls_certificate_verified: "Basic Life Support certificate checked and verified",
   id_check: "ID check passed (verification provider)",
   address_check: "Address check passed",
   reference_check: "References called and passed",

@@ -4,7 +4,7 @@ export const STEPS = [
   { slug: "about", title: "About you", needs: ["full_name", "date_of_birth", "home_area", "languages", "years_experience", "age_groups", "photo"] },
   { slug: "services", title: "Services and travel", needs: ["services"] },
   { slug: "availability", title: "When you can work", needs: ["availability"] },
-  { slug: "documents", title: "Documents and references", needs: ["id_document", "references", "check_consent"] },
+  { slug: "documents", title: "Documents and references", needs: ["id_document", "caregiver_certificate", "bls_certificate", "references", "check_consent"] },
   { slug: "review", title: "Check and send", needs: [] },
 ] as const
 
@@ -21,6 +21,8 @@ export const MISSING_LABEL: Record<string, string> = {
   services: "At least one service",
   availability: "Your weekly working times",
   id_document: "A government ID",
+  caregiver_certificate: "Your caregiver certificate",
+  bls_certificate: "Your Basic Life Support certificate",
   references: "Two references",
   check_consent: "Your agreement to background checks",
 }

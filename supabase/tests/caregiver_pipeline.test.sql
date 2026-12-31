@@ -1,7 +1,7 @@
 -- Caregiver pipeline: only staff move applicants, only allowed moves, only with the checklist done.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(26);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000004c1', 'pipeline.cg@example.test',   '{"role":"caregiver","full_name":"Uche Nwosu"}'),
@@ -22,6 +22,10 @@ grant select on p_ids to authenticated;
 update public.caregivers set application_submitted_at = now() where id = (select cg from p_ids);
 insert into public.caregiver_documents (id, caregiver_id, type, storage_path)
 select '00000000-0000-0000-0000-00000000d0c1', cg, 'id', cg::text || '/id/a.pdf' from p_ids;
+insert into public.caregiver_documents (id, caregiver_id, type, storage_path)
+select '00000000-0000-0000-0000-00000000d0c2', cg, 'caregiver_certificate', cg::text || '/caregiver_certificate/a.pdf' from p_ids;
+insert into public.caregiver_documents (id, caregiver_id, type, storage_path)
+select '00000000-0000-0000-0000-00000000d0c3', cg, 'bls_certificate', cg::text || '/bls_certificate/a.pdf' from p_ids;
 insert into public.caregiver_services (id, caregiver_id, service_code)
 select '00000000-0000-0000-0000-00000000a0c1', cg, 'companionship' from p_ids;
 
@@ -59,6 +63,11 @@ insert into public.caregiver_checks (caregiver_id, check_type, result) select cg
 select throws_ok($$ select public.move_caregiver_stage((select cg from p_ids), 'interview') $$, 'P0001', null, 'a failed reference check blocks the move');
 
 insert into public.caregiver_checks (caregiver_id, check_type, result, notes) select cg, 'reference', 'passed', 'Second referee confirmed' from p_ids;
+select is(
+  (select count(*)::int from public.caregiver_checklist((select cg from p_ids)) where stage = 'checks' and not done),
+  3, 'the ID, caregiver certificate and Basic Life Support certificate reviews are left'
+);
+update public.caregiver_documents set status = 'verified' where id in ('00000000-0000-0000-0000-00000000d0c2', '00000000-0000-0000-0000-00000000d0c3');
 select is(
   (select count(*)::int from public.caregiver_checklist((select cg from p_ids)) where stage = 'checks' and not done),
   1, 'only the ID document review is left'

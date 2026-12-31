@@ -22,7 +22,7 @@ const APPLY_STEPS = [
   { title: "Submit your application", body: "Tell us about yourself, your experience, your training and where you would like to work." },
   {
     title: "Submit supporting documents",
-    body: "Valid ID, relevant training certificates and qualifications, professional registration where applicable, evidence of experience, references and other documents relevant to the role.",
+    body: "Valid ID, a caregiver certificate, a current Basic Life Support (BLS) certificate, two references, and any other training or qualifications relevant to the role. A police character certificate is optional, but caregivers who provide one have a higher chance of being hired.",
   },
   { title: "Verification and assessment", body: "We review your application and documents, check certificates and qualifications as appropriate, and may ask for more information." },
   { title: "Discussion and suitability review", body: "Suitable applicants may be invited to talk about their experience, availability, preferred assignments and the care they can give." },
@@ -45,7 +45,8 @@ const AREAS = [
 
 const LOOK_FOR = [
   "Relevant caregiving experience",
-  "Appropriate training and certificates for the services you want to provide",
+  "A caregiver certificate and a current Basic Life Support (BLS) certificate",
+  "Appropriate training for the services you want to provide",
   "Good communication and interpersonal skills",
   "Patience and compassion",
   "Reliability and professionalism",

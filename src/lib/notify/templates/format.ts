@@ -23,6 +23,8 @@ export const onDay = (isoDate: string) => dateOnly.format(new Date(`${isoDate.sl
 /** What a caregiver's document type is called in messages. */
 export const DOC_NAME: Record<string, string> = {
   id: "ID document",
+  caregiver_certificate: "caregiver certificate",
+  bls_certificate: "Basic Life Support certificate",
   certificate: "certificate",
   reference: "reference letter",
   police_certificate: "police character certificate",

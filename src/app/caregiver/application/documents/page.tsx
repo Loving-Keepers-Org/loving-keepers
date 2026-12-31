@@ -31,8 +31,32 @@ export default async function DocumentsStep() {
       <Panel title="Documents">
         <div className="flex flex-col gap-6">
           <DocumentUploader type="id" hint="Required. NIN slip, national ID card, international passport, driver's licence or voter's card." />
-          <DocumentUploader type="certificate" hint="Optional. Caregiving, first aid, childcare or similar certificates." />
-          <DocumentUploader type="police_certificate" hint="Optional. A police character certificate, if you have one." />
+          <DocumentUploader type="caregiver_certificate" hint="Required. A certificate from a caregiving course or training programme." />
+          <DocumentUploader
+            type="bls_certificate"
+            hint="Required. A current Basic Life Support (BLS) or CPR certificate. If you don't have one yet, take a BLS course before you apply."
+          />
+          <DocumentUploader type="certificate" hint="Optional. Any other training, such as childcare, first aid or special-needs support." />
+          <DocumentUploader
+            type="police_certificate"
+            hint="Optional, but recommended. Caregivers with a police character certificate have a higher chance of being hired."
+          />
+          <div className="rounded-xl border bg-muted/40 p-4 text-base">
+            <p className="font-bold">Don&apos;t have a police character certificate yet?</p>
+            <p className="mt-1 text-muted-foreground">
+              Apply online on the Nigeria Police Force&apos;s official portal (POSSAP). Choose &ldquo;Request a Service&rdquo;, then &ldquo;Individual&rdquo;, then
+              &ldquo;Police Character Certificate&rdquo;. You pay on the portal, then visit a police command for fingerprints and a photo. Only pay on the official
+              portal, never through an agent. You can carry on with your application and upload the certificate later.
+            </p>
+            <a
+              href="https://possap.gov.ng"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-block font-bold text-primary underline underline-offset-4"
+            >
+              Apply for a police character certificate (opens possap.gov.ng)
+            </a>
+          </div>
           <div>
             <h3 className="mb-2 font-bold">Uploaded</h3>
             <DocumentList docs={docs ?? []} />
