@@ -58,75 +58,30 @@ const bookCare =
   "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md bg-primary px-4 font-bold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-accent-hover active:translate-y-px sm:px-5"
 
 /**
- * Public site header. On the home page it sits over the hero photo, transparent with white text,
- * and turns solid when a menu opens; elsewhere it is a solid bar. Once the page scrolls it becomes
- * a floating pill and stays at the top of the screen. Large screens get dropdown menus (Services lists every service); phones get a full-screen menu with sections that open in place. "Book care"
- * is always visible.
+ * Public site header: the same solid bar on every page, sticky at the top. Large screens get dropdown
+ * menus (Services lists every service); phones and tablets get a full-screen menu with sections that
+ * open in place. "Book care" is always visible.
  */
 export function HeaderBar({ services }: { services: ServiceGroupMenu[] }) {
   const path = usePathname()
-  const overHero = path === "/"
-  const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
-
-  // Three looks: clear over the home page photo; a full-width bar; and, once the page scrolls, a
-  // floating pill. Bar and pill are the same height, so pages under a sticky header do not jump.
-  const pill = scrolled
-  const clear = overHero && !pill && !menuOpen
-
   return (
-    <header
-      className={cn(
-        "inset-x-0 top-0 z-40 transition-[padding,background-color,box-shadow] duration-300 ease-out motion-reduce:transition-none",
-        overHero ? "fixed" : "sticky",
-        pill
-          ? "px-3 pt-3 text-foreground"
-          : clear
-            ? "bg-linear-to-b from-black/45 to-transparent text-white"
-            : "bg-surface text-foreground shadow-[0_1px_0_var(--line)]",
-      )}
-    >
-      <div
-        className={cn(
-          "mx-auto flex items-center justify-between gap-2 transition-[max-width,border-radius,background-color,box-shadow,padding] duration-300 ease-out motion-reduce:transition-none",
-          pill
-            ? "max-w-5xl rounded-full bg-surface/90 py-1.5 pr-1.5 pl-4 shadow-[0_8px_30px_rgb(31_38_41/0.12)] ring-1 ring-line backdrop-blur-md sm:pl-5"
-            : "max-w-6xl px-5 py-3",
-        )}
-      >
-        <Link
-          href="/"
-          className={cn(
-            "inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap font-heading text-lg font-extrabold max-[390px]:gap-1 max-[390px]:text-base sm:text-xl",
-            clear ? "text-white" : "text-accent",
-          )}
-        >
-          <Mark tone={clear ? "white" : "colour"} className="size-8 shrink-0" />
+    <header className="sticky inset-x-0 top-0 z-40 bg-surface text-foreground shadow-[0_1px_0_var(--line)]">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
+        <Link href="/" className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap font-heading text-xl font-extrabold text-accent max-[390px]:gap-1 max-[390px]:text-base">
+          <Mark className="size-8 shrink-0" />
           <span className="max-[359px]:sr-only">Loving Keepers</span>
         </Link>
 
-        <DesktopNav services={services} clear={clear} onOpenChange={setMenuOpen} path={path} />
+        <DesktopNav services={services} path={path} />
 
-        <div className="flex items-center gap-1 sm:gap-2">
-          <Link
-            href="/log-in"
-            className={cn(
-              "inline-flex min-h-11 items-center rounded-md px-3 font-bold whitespace-nowrap underline-offset-4 hover:underline max-xl:hidden",
-            )}
-          >
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <Link href="/log-in" className="inline-flex min-h-11 items-center rounded-md px-3 font-bold whitespace-nowrap underline-offset-4 hover:underline max-lg:hidden">
             Log in
           </Link>
-          <Link href={BOOK_CARE_HREF} className={cn(bookCare, pill && "rounded-full")}>
+          <Link href={BOOK_CARE_HREF} className={bookCare}>
             Book care
           </Link>
-          <MobileMenu services={services} clear={clear} pill={pill} />
+          <MobileMenu services={services} />
         </div>
       </div>
     </header>
@@ -137,32 +92,14 @@ export function HeaderBar({ services }: { services: ServiceGroupMenu[] }) {
 // Large screens: dropdowns (Base UI Navigation Menu: hover or click, arrow keys, Esc to close)
 // ---------------------------------------------------------------------------
 
-function DesktopNav({
-  services,
-  clear,
-  onOpenChange,
-  path,
-}: {
-  services: ServiceGroupMenu[]
-  clear: boolean
-  onOpenChange: (open: boolean) => void
-  path: string
-}) {
-  const trigger = cn(
-    "group inline-flex min-h-11 items-center gap-1 rounded-md px-3 font-bold whitespace-nowrap transition-colors duration-150 outline-none focus-visible:outline-3 focus-visible:outline-offset-2",
-    clear
-      ? "hover:bg-white/15 data-[popup-open]:bg-white/15 focus-visible:outline-white"
-      : "hover:bg-mist data-[popup-open]:bg-mist focus-visible:outline-ring",
-  )
+function DesktopNav({ services, path }: { services: ServiceGroupMenu[]; path: string }) {
+  const trigger =
+    "group inline-flex min-h-11 items-center gap-1 rounded-md px-3 font-bold whitespace-nowrap transition-colors duration-150 outline-none hover:bg-mist data-[popup-open]:bg-mist focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
   const chevron = "size-4 transition-transform duration-200 group-data-[popup-open]:rotate-180 motion-reduce:transition-none"
   const isCurrent = (prefix: string) => path === prefix || path.startsWith(`${prefix}/`)
 
   return (
-    <NavigationMenu.Root
-      aria-label="Main"
-      className="max-xl:hidden"
-      onValueChange={(value) => onOpenChange(value != null)}
-    >
+    <NavigationMenu.Root aria-label="Main" className="min-w-0 max-lg:hidden">
       <NavigationMenu.List className="flex items-center gap-1">
         <NavigationMenu.Item value="services">
           <NavigationMenu.Trigger className={cn(trigger, isCurrent("/services") && "underline decoration-2 underline-offset-8")}>
@@ -174,15 +111,6 @@ function DesktopNav({
           </NavigationMenu.Content>
         </NavigationMenu.Item>
 
-        <NavigationMenu.Item>
-          <NavigationMenu.Link
-            render={<Link href="/pricing" />}
-            aria-current={isCurrent("/pricing") ? "page" : undefined}
-            className={cn(trigger, isCurrent("/pricing") && "underline decoration-2 underline-offset-8")}
-          >
-            Pricing
-          </NavigationMenu.Link>
-        </NavigationMenu.Item>
 
         <NavigationMenu.Item value="how">
           <NavigationMenu.Trigger className={cn(trigger, (isCurrent("/how-it-works") || isCurrent("/faq") || isCurrent("/about")) && "underline decoration-2 underline-offset-8")}>
@@ -194,15 +122,6 @@ function DesktopNav({
           </NavigationMenu.Content>
         </NavigationMenu.Item>
 
-        <NavigationMenu.Item>
-          <NavigationMenu.Link
-            render={<Link href="/safety" />}
-            aria-current={isCurrent("/safety") ? "page" : undefined}
-            className={cn(trigger, isCurrent("/safety") && "underline decoration-2 underline-offset-8")}
-          >
-            Safety &amp; trust
-          </NavigationMenu.Link>
-        </NavigationMenu.Item>
 
         <NavigationMenu.Item value="caregivers">
           <NavigationMenu.Trigger className={cn(trigger, isCurrent("/for-caregivers") && "underline decoration-2 underline-offset-8")}>
@@ -214,15 +133,6 @@ function DesktopNav({
           </NavigationMenu.Content>
         </NavigationMenu.Item>
 
-        <NavigationMenu.Item>
-          <NavigationMenu.Link
-            render={<Link href="/contact" />}
-            aria-current={isCurrent("/contact") ? "page" : undefined}
-            className={cn(trigger, isCurrent("/contact") && "underline decoration-2 underline-offset-8")}
-          >
-            Contact
-          </NavigationMenu.Link>
-        </NavigationMenu.Item>
       </NavigationMenu.List>
 
       <NavigationMenu.Portal>
@@ -329,30 +239,24 @@ function ServicesPanel({ services }: { services: ServiceGroupMenu[] }) {
 // Phones and tablets: a full-screen menu (Base UI Dialog: focus stays inside, Esc closes)
 // ---------------------------------------------------------------------------
 
-function MobileMenu({ services, clear, pill }: { services: ServiceGroupMenu[]; clear: boolean; pill: boolean }) {
+function MobileMenu({ services }: { services: ServiceGroupMenu[] }) {
   const [open, setOpen] = useState(false)
   const path = usePathname()
   useEffect(() => setOpen(false), [path])
   const close = () => setOpen(false)
 
-  const row =
-    "flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-lg font-bold hover:bg-mist focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ring"
   const sub = "flex min-h-11 items-center justify-between gap-3 rounded-md px-3 py-2 hover:bg-mist"
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
         aria-label="Menu"
-        className={cn(
-          "flex size-11 items-center justify-center xl:hidden",
-          pill ? "rounded-full" : "rounded-md",
-          clear ? "hover:bg-white/15" : "hover:bg-mist",
-        )}
+        className="flex size-11 items-center justify-center rounded-md hover:bg-mist lg:hidden"
       >
         <Menu aria-hidden className="size-6" />
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Popup className="fixed inset-0 z-50 flex flex-col bg-surface text-foreground transition-[opacity,translate] duration-200 data-[ending-style]:translate-y-2 data-[ending-style]:opacity-0 data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 motion-reduce:transition-none xl:hidden">
+        <Dialog.Popup className="fixed inset-0 z-50 flex flex-col bg-surface text-foreground transition-[opacity,translate] duration-200 data-[ending-style]:translate-y-2 data-[ending-style]:opacity-0 data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 motion-reduce:transition-none lg:hidden">
           <div className="flex items-center justify-between px-5 py-3">
             <Dialog.Title className="inline-flex min-h-11 items-center gap-2 font-heading text-lg font-extrabold text-accent">
               <Mark className="size-8" />
@@ -396,29 +300,14 @@ function MobileMenu({ services, clear, pill }: { services: ServiceGroupMenu[]; c
                 </Section>
               </li>
               <li>
-                <Link href="/pricing" onClick={close} className={row}>
-                  Pricing
-                </Link>
-              </li>
-              <li>
                 <Section title="How it works">
                   <SimpleList links={HOW_IT_WORKS_MENU} onPick={close} className={sub} />
                 </Section>
               </li>
               <li>
-                <Link href="/safety" onClick={close} className={row}>
-                  Safety &amp; trust
-                </Link>
-              </li>
-              <li>
                 <Section title="For caregivers">
                   <SimpleList links={CAREGIVER_MENU} onPick={close} className={sub} />
                 </Section>
-              </li>
-              <li>
-                <Link href="/contact" onClick={close} className={row}>
-                  Contact us
-                </Link>
               </li>
             </ul>
           </nav>

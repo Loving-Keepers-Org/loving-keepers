@@ -179,7 +179,7 @@ function Hero() {
         aria-hidden
         className="absolute inset-0 -z-10 bg-linear-to-t from-foreground from-40% via-foreground/60 via-55% to-foreground/0 to-70% lg:bg-linear-to-r lg:from-foreground lg:from-26% lg:via-foreground/50 lg:via-38% lg:to-foreground/0 lg:to-50%"
       />
-      <div className="mx-auto flex min-h-[760px] max-w-6xl items-end px-5 pt-72 pb-12 sm:min-h-[820px] sm:pb-16 lg:min-h-[min(100svh,900px)] lg:items-center lg:pt-32 lg:pb-24">
+      <div className="mx-auto flex min-h-[760px] max-w-6xl items-end px-5 pt-72 pb-12 sm:min-h-[820px] sm:pb-16 lg:min-h-[min(calc(100svh-4rem),900px)] lg:items-center lg:pt-16 lg:pb-24">
         <div className="max-w-lg">
           <h1 className="text-[2.75rem] leading-[1.05] text-white sm:text-6xl lg:text-7xl">Care you can trust. People who truly care.</h1>
           <p className="mt-6 max-w-[46ch] text-xl text-white">

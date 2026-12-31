@@ -1,10 +1,7 @@
-import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
-import { Wordmark } from "@/components/brand/wordmark"
+import { SiteHeader } from "@/components/site/site-header"
 
 /**
- * Sign-in, sign-up and account screens: the form, centred, under a slim bar with the logo and a
- * way back to the site.
+ * Sign-in, sign-up and account screens: the form, centred, under the site's header.
  */
 export function AuthShell({
   title,
@@ -22,15 +19,7 @@ export function AuthShell({
 }) {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        <Wordmark />
-        <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 font-bold text-muted-foreground hover:text-foreground">
-          <ArrowLeft aria-hidden className="size-4" />
-          <span>
-            Back<span className="max-sm:hidden"> to the site</span>
-          </span>
-        </Link>
-      </header>
+      <SiteHeader />
 
       <main id="main" className="flex flex-1 justify-center px-5 pt-6 pb-16 sm:items-center sm:px-8 sm:pt-8">
         <div className="w-full max-w-md sm:max-w-lg sm:rounded-3xl sm:bg-surface sm:p-10 sm:shadow-[0_1px_2px_rgb(31_38_41/0.05),0_10px_30px_rgb(31_38_41/0.07)]">

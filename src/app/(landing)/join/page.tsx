@@ -1,8 +1,8 @@
 import Image from "next/image"
 import Link from "next/link"
 import { BadgeCheck, CalendarClock, HandCoins, ShieldCheck } from "lucide-react"
-import { Wordmark } from "@/components/brand/wordmark"
 import { CheckList, H2, QuestionList, Section } from "@/components/site/blocks"
+import { SiteHeader } from "@/components/site/site-header"
 import { WaitlistForm } from "@/components/site/waitlist-form"
 import { caregiverQuestions } from "@/content/faq"
 import portrait from "@/assets/photos/caregiver-profile.jpg"
@@ -37,15 +37,7 @@ export default async function JoinPage() {
 
   return (
     <>
-      <header className="absolute inset-x-0 top-0 z-20">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-          <Wordmark tone="white" className="max-lg:hidden" />
-          <Wordmark className="lg:hidden" />
-          <Link href="/for-caregivers" className="inline-flex min-h-11 items-center font-bold underline-offset-4 hover:underline lg:text-white">
-            About the work
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="main">
         <section className="relative isolate bg-background lg:bg-foreground">
@@ -53,7 +45,7 @@ export default async function JoinPage() {
             <Image src={portrait} alt="" priority fill sizes="55vw" placeholder="blur" className="object-cover object-[50%_30%]" />
             <div aria-hidden className="absolute inset-0 bg-linear-to-r from-foreground/70 via-foreground/45 to-foreground/90" />
           </div>
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-24 pb-16 sm:px-8 lg:min-h-[min(100svh,920px)] lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-center lg:gap-16 lg:pt-28">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-10 pb-16 sm:px-8 lg:min-h-[min(calc(100svh-4rem),920px)] lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-center lg:gap-16 lg:pt-16">
             <div className="lg:text-white">
               <p className="inline-flex items-center gap-2 rounded-full bg-tint-marigold px-3 py-1 text-base font-bold text-foreground">
                 <span aria-hidden className="size-2 rounded-full bg-accent motion-safe:animate-pulse" />
