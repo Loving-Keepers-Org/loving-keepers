@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { redirect } from "next/navigation"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { getMyCaregiver } from "@/lib/caregiver/data"
@@ -37,10 +36,7 @@ export default async function EarningsPage() {
 
   return (
     <>
-      <Link href="/caregiver" className="inline-flex min-h-11 items-center underline underline-offset-4">
-        Back to your dashboard
-      </Link>
-      <h1 className="mt-2 text-3xl">Your earnings</h1>
+      <h1 className="text-3xl">Your earnings</h1>
       <dl className="mt-6 grid grid-cols-2 gap-4">
         <div className="rounded-xl bg-card p-5 ring-1 ring-border">
           <dt className="text-muted-foreground">Paid to you</dt>

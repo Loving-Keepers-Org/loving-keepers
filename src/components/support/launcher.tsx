@@ -60,7 +60,7 @@ export function LauncherButton({
       onPointerEnter={onPreload}
       onFocus={onPreload}
       className={cn(
-        "fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[80] inline-flex size-14 items-center justify-center rounded-full bg-accent text-white shadow-[0_6px_20px_rgb(31_38_41/0.22)] transition-[background-color,transform] duration-150 outline-none hover:bg-accent-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-95 sm:right-6 sm:bottom-6",
+        "fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+var(--tabbar,0px))] z-[80] inline-flex size-14 items-center justify-center rounded-full bg-accent text-white shadow-[0_6px_20px_rgb(31_38_41/0.22)] transition-[background-color,transform] duration-150 outline-none hover:bg-accent-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-95 sm:right-6 sm:bottom-[calc(1.5rem+var(--tabbar,0px))]",
         open && "max-sm:hidden",
       )}
     >

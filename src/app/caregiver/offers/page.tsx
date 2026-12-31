@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { redirect } from "next/navigation"
 import { OfferAnswer } from "@/components/shift/offer-card"
 import { getMyCaregiver } from "@/lib/caregiver/data"
@@ -20,10 +19,7 @@ export default async function OffersPage() {
 
   return (
     <>
-      <Link href="/caregiver" className="inline-flex min-h-11 items-center underline underline-offset-4">
-        Back to your dashboard
-      </Link>
-      <h1 className="mt-2 text-3xl">Your offers</h1>
+      <h1 className="text-3xl">Your offers</h1>
       {error && (
         <p role="alert" className="mt-6 font-bold text-destructive">
           Your offers could not be loaded. Refresh the page.

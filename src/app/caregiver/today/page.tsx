@@ -36,10 +36,7 @@ export default async function TodayPage() {
 
   return (
     <>
-      <Link href="/caregiver" className="inline-flex min-h-11 items-center underline underline-offset-4">
-        Back to your dashboard
-      </Link>
-      <h1 className="mt-2 text-3xl">Today</h1>
+      <h1 className="text-3xl">Today</h1>
       {error && (
         <p role="alert" className="mt-6 font-bold text-destructive">
           Your shifts could not be loaded. Refresh the page.
