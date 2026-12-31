@@ -75,6 +75,7 @@
   --line: #dde2e8;
   --accent: #2d7f83;
   --accent-hover: #246a6e;
+  --sidebar: #0f3a3d; /* admin sidebar: white text is 12.6:1 */
   --danger: #b3261e; /* errors only: 6.4:1 on white */
   /* "Who needs care?" colour blocks, one per audience, picked from its photo. Text on them is
      always --text (10.8:1 or more); --text-muted is not used on them. */
@@ -119,6 +120,7 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-danger: var(--danger);
+  --color-sidebar: var(--sidebar);
   --color-tint-marigold: var(--tint-marigold);
   --color-tint-lilac: var(--tint-lilac);
   --color-tint-sky: var(--tint-sky);
