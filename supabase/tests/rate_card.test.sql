@@ -6,13 +6,15 @@ select plan(28);
 select results_eq(
   $$ select code from public.services where active order by sort_order $$,
   $$ values ('companionship'::text), ('personal_care'), ('childcare'), ('postpartum'), ('special_needs_companion'),
-            ('domestic_help'), ('appointment_accompaniment') $$,
-  'seven services in the order families see them (dementia care is paused)'
+            ('domestic_help'), ('appointment_accompaniment'),
+            ('home_support'), ('new_baby_bundle'), ('special_needs_family'), ('parent_care_plan') $$,
+  'seven services, then four care packages, in the order families see them (dementia care is paused)'
 );
 
 select results_eq(
   $$ select service_code, kind::text, hours, days, price_kobo, commission_bps from public.packages
-     where active and service_code <> 'appointment_accompaniment' order by sort_order $$,
+     where active and service_code <> 'appointment_accompaniment'
+       and service_code in (select code from public.services where components is null) order by sort_order $$,
   $$ values
        ('companionship'::text,     'shift'::text, 8.0::numeric, 1,  1800000::bigint, 2000),
        ('companionship',           'weekly',  8.0, 5,  6500000, 2000),

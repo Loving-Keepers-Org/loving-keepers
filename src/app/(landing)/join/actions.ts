@@ -33,7 +33,7 @@ export async function joinWaitlist(input: WaitlistInput): Promise<JoinResult> {
     const db = createAdminClient()
     const phone = normalisePhone(d.phone)!
     const [{ data: offered }, { data: existing }] = await Promise.all([
-      db.from("services").select("code").eq("active", true),
+      db.from("services").select("code").eq("active", true).is("components", null),
       db.from("caregiver_waitlist").select("id").eq("phone", phone).maybeSingle(),
     ])
     const known = new Set((offered ?? []).map((s) => s.code))

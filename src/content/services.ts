@@ -147,3 +147,59 @@ export const SERVICE_GROUPS: { title: string; codes: string[] }[] = [
 
 /** The hospital support service, featured on its own on the home and services pages. */
 export const HOSPITAL_SERVICE = "appointment_accompaniment"
+
+export type CarePackageDetail = {
+  /** One line under the name. */
+  summary: string
+  /** What the month includes. */
+  includes: string[]
+  /** Who it suits, or a limit to be clear about. */
+  note?: string
+}
+
+/**
+ * Care packages: monthly plans that combine services, done by one caregiver, 5 days a week, 8 hours
+ * a day. Names, prices and the services inside come from the database; this adds the words.
+ */
+export const CARE_PACKAGE_DETAIL: Record<string, CarePackageDetail> = {
+  home_support: {
+    summary: "Personal care and help around the home from one caregiver.",
+    includes: [
+      "Help with bathing, dressing and personal routines",
+      "Simple meals, laundry and keeping their rooms tidy",
+      "Shopping or errands, where agreed",
+      "Company and support through the day",
+    ],
+    note: "A coordinator reviews personal care requests with you before matching.",
+  },
+  new_baby_bundle: {
+    summary: "Practical support for mother and baby, plus help around the home, from one caregiver.",
+    includes: [
+      "Help with the baby's everyday routine, bathing and dressing",
+      "Practical support for the mother, as she directs",
+      "Simple meals, laundry and keeping the home organised",
+      "Shopping or errands, where agreed",
+    ],
+    note: "Non-medical support. It does not replace a midwife, nurse or other qualified medical professional.",
+  },
+  special_needs_family: {
+    summary: "Special-needs care and help around the home from one caregiver with the right experience.",
+    includes: [
+      "Everyday care and support, following the person's Support Passport",
+      "Keeping familiar routines and communicating the way they prefer",
+      "Simple meals, laundry and keeping their space tidy",
+      "Agreed updates to the family about the care",
+    ],
+    note: "Every request is reviewed on its own, with a one-time care assessment. We will not assign a caregiver to a case that needs clinical or therapy qualifications they do not have.",
+  },
+  parent_care_plan: {
+    summary: "For families abroad: monthly care for a parent in Nigeria, with someone to call who knows them.",
+    includes: [
+      "Elderly care and companionship, 5 days a week",
+      "One hospital or appointment accompaniment a month",
+      "The Family Care Circle, so relatives near and far get updates",
+      "A named coordinator as your main contact",
+    ],
+    note: "Made for families living outside Nigeria, but anyone can book it. Cards issued outside Nigeria pay the international payment fee.",
+  },
+}

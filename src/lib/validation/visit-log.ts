@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { serviceParts } from "@/lib/care-packages"
 
 // The visit log a caregiver fills in at check-out, and the incident report for anything that went wrong.
 // The database checks the same codes (migration 20261231000015); keep both lists in step.
@@ -41,7 +42,9 @@ export const VISIT_TASK_LABEL = Object.fromEntries(VISIT_TASKS.map((t) => [t.cod
 
 /** The tasks offered for a service; every task if the service is unknown. */
 export function tasksForService(serviceCode: string | null | undefined) {
-  const list = VISIT_TASKS.filter((t) => (t.services as readonly string[]).includes(serviceCode ?? ""))
+  // A care package offers the tasks of every service it includes.
+  const parts = serviceParts(serviceCode)
+  const list = VISIT_TASKS.filter((t) => parts.some((p) => (t.services as readonly string[]).includes(p)))
   return list.length ? list : [...VISIT_TASKS]
 }
 

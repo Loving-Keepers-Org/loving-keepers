@@ -35,6 +35,7 @@ export type ServiceGroupMenu = { title: string; icon: MenuIcon; links: MenuLink[
 
 export const SERVICES_SIDE: MenuLink[] = [
   { href: "/services", label: "All services", description: "What each service includes", icon: "prices" },
+  { href: "/services#care-packages", label: "Care packages", description: "Combined monthly care, one caregiver", icon: "circle" },
   { href: "/services#appointment_accompaniment", label: "Hospital support", description: "Appointments and bedside company", icon: "packages" },
   { href: "/custom-placement", label: "Custom caregiver placement", description: "Long-term, live-in or relocation", icon: "home" },
   { href: "/pricing", label: "Pricing", description: "Daily, weekly and monthly prices", icon: "estimate" },

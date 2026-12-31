@@ -1,7 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { X } from "lucide-react"
-import { CallToAction, CheckList, MoreLink, NonClinicalNotice, PageIntro } from "@/components/site/blocks"
+import { CallToAction, CarePackageCards, CheckList, MoreLink, NonClinicalNotice, PageIntro } from "@/components/site/blocks"
 import { CUSTOM_PLACEMENT_HREF, HOSPITAL_SUPPORT_HREF } from "@/components/site/links"
 import { primaryButton, secondaryButton } from "@/components/site/site-header"
 import { HOSPITAL_SERVICE, SERVICE_DETAIL, SERVICE_GROUPS } from "@/content/services"
@@ -98,6 +98,19 @@ export default async function ServicesPage() {
             <ServiceDetailBody service={s} />
           </article>
         ))}
+
+        {rates && rates.carePackages.length > 0 && (
+          <section id="care-packages" aria-labelledby="care-packages-title" className="scroll-mt-4 pt-6">
+            <h2 id="care-packages-title" className="text-3xl sm:text-4xl">
+              Care packages
+            </h2>
+            <p className="mt-3 mb-6 max-w-[60ch] text-lg text-muted-foreground">
+              Monthly care that combines services, from one caregiver who is approved for all of them. Each month is 20
+              working days, 8 hours a day.
+            </p>
+            <CarePackageCards rates={rates} />
+          </section>
+        )}
 
         <article id="custom-placement" className="scroll-mt-4 grid gap-6 rounded-[20px] bg-mist p-6 sm:p-8 lg:grid-cols-[1fr_1.5fr] lg:items-center">
           <div>

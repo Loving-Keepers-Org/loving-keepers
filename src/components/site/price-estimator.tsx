@@ -6,6 +6,7 @@ import { cn } from "cn"
 import { Select } from "@/components/ui/select"
 import { applyBps, formatNaira } from "@/lib/money"
 import { PACKAGE_KINDS, PACKAGE_KIND_LABEL, PACKAGE_PER, type PackageKind } from "@/lib/packages"
+import { includesSpecialNeeds } from "@/lib/care-packages"
 
 export type EstimatorRates = {
   services: { code: string; name: string; transportAtCost: boolean }[]
@@ -50,7 +51,7 @@ export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; boo
   const feeBps = rates.feeBps[card]
   const fee = applyBps(amount, feeBps)
   const outsideArea = area === "elsewhere"
-  const assessment = card === "international" || specialNeeds || serviceCode === "special_needs_companion"
+  const assessment = card === "international" || specialNeeds || includesSpecialNeeds(serviceCode)
 
   return (
     <div className="grid gap-8 rounded-xl bg-surface p-5 sm:p-8 lg:grid-cols-[1fr_1fr]">

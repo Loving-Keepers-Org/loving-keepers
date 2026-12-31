@@ -10,7 +10,7 @@ export default async function ServicesStep() {
   const { caregiver, supabase } = await getMyCaregiver()
   const [missing, { data: services }, { data: mine }] = await Promise.all([
     getMissing(),
-    supabase.from("services").select("code, name, description").eq("active", true).eq("is_clinical", false).order("sort_order"),
+    supabase.from("services").select("code, name, description").eq("active", true).eq("is_clinical", false).is("components", null).order("sort_order"),
     supabase.from("caregiver_services").select("service_code, status").eq("caregiver_id", caregiver.id),
   ])
   const status = new Map((mine ?? []).map((s) => [s.service_code, s.status]))

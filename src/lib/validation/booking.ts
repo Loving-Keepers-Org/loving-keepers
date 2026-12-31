@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { consentSchema, quoteArgs, recipientSchema, requestSchema } from "./family"
+import { includesSpecialNeeds } from "@/lib/care-packages"
 
 export const ARRANGEMENTS = ["day", "overnight", "live_in"] as const
 export type Arrangement = (typeof ARRANGEMENTS)[number]
@@ -20,8 +21,6 @@ export const CONTACT_METHOD_LABEL: Record<ContactMethod, string> = { phone: "Pho
 
 export const GENDERS = ["female", "male"] as const
 export const GENDER_LABEL: Record<(typeof GENDERS)[number], string> = { female: "Female", male: "Male" }
-
-const SPECIAL_NEEDS = "special_needs_companion"
 
 // The public booking flow (/book): a visitor fills in the whole request without an account and
 // signs in only to send it. The draft is checked step by step in the browser and again, whole, on
@@ -91,7 +90,7 @@ const confirmation = z.object({
  * step (zod skips refinements while other fields fail) and by the full schema on the server.
  */
 export function crossFieldProblems(d: { serviceCode?: string; communication?: string; routines?: string }): Record<string, string> {
-  if (d.serviceCode === SPECIAL_NEEDS && !(d.communication ?? "").trim() && !(d.routines ?? "").trim()) {
+  if (includesSpecialNeeds(d.serviceCode) && !(d.communication ?? "").trim() && !(d.routines ?? "").trim()) {
     return { communication: "Tell us how they communicate or about their daily routines" }
   }
   return {}

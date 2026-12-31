@@ -2475,6 +2475,7 @@ export type Database = {
         Row: {
           active: boolean
           code: string
+          components: string[] | null
           created_at: string
           description: string
           hourly_rate_kobo: number
@@ -2491,6 +2492,7 @@ export type Database = {
         Insert: {
           active?: boolean
           code: string
+          components?: string[] | null
           created_at?: string
           description?: string
           hourly_rate_kobo: number
@@ -2506,6 +2508,7 @@ export type Database = {
         Update: {
           active?: boolean
           code?: string
+          components?: string[] | null
           created_at?: string
           description?: string
           hourly_rate_kobo?: number

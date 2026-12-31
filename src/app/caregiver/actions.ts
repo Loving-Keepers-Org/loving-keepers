@@ -132,7 +132,7 @@ export async function saveServices(input: ServicesInput): Promise<ActionResult> 
   const { caregiver, supabase } = await getMyCaregiver()
 
   const [{ data: offered }, { data: existing }] = await Promise.all([
-    supabase.from("services").select("code").eq("active", true).eq("is_clinical", false),
+    supabase.from("services").select("code").eq("active", true).eq("is_clinical", false).is("components", null),
     supabase.from("caregiver_services").select("id, service_code, status").eq("caregiver_id", caregiver.id),
   ])
   const offeredCodes = new Set((offered ?? []).map((s) => s.code))

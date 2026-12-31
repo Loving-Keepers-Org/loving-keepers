@@ -16,6 +16,11 @@ const PHOTOS: Record<string, StaticImageData> = {
   appointment_accompaniment: hospitalAccompaniment,
   postpartum: motherAndBaby,
   special_needs_companion: specialNeeds,
+  // Care packages use the photo of their main service.
+  home_support: careAtHome,
+  new_baby_bundle: motherAndBaby,
+  special_needs_family: specialNeeds,
+  parent_care_plan: elderlyCompanionship,
 }
 
 export function servicePhoto(code: string | undefined): StaticImageData {

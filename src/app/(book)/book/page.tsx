@@ -59,8 +59,9 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   }
 
   const flowRates: FlowRates = {
-    services: rates.services.map((s) => ({
+    services: [...rates.services, ...rates.carePackages].map((s) => ({
       code: s.code,
+      isPackage: "components" in s,
       name: s.name,
       description: s.description,
       hourlyKobo: s.hourlyRateKobo,

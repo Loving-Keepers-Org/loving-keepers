@@ -4,8 +4,13 @@ import type { PackageKind } from "@/lib/packages"
 
 export type CancellationRule = { min_hours_before: number; caregiver_share_bps: number }
 
+type PublicService = { code: string; name: string; description: string; hourlyRateKobo: number; minHours: number; needsReview: boolean; transportAtCost: boolean }
+
 export type PublicRates = {
-  services: { code: string; name: string; description: string; hourlyRateKobo: number; minHours: number; needsReview: boolean; transportAtCost: boolean }[]
+  /** Single services, the ones caregivers are approved for. */
+  services: PublicService[]
+  /** Care packages: monthly plans that combine services, with the services each includes. Booked like a service. */
+  carePackages: (PublicService & { components: string[] })[]
   packages: { code: string; name: string; kind: PackageKind; days: number; hours: number; serviceCode: string | null; priceKobo: number; commissionBps: number; specialNeedsUplift: boolean; needsReview: boolean }[]
   areas: string[]
   familyFeeBps: { local: number; international: number }
@@ -65,16 +70,18 @@ async function loadRates(): Promise<PublicRates | null> {
       return null
     }
 
+    const service = (r: (typeof services.data)[number]): PublicService => ({
+      code: r.code,
+      name: r.name,
+      description: r.description,
+      hourlyRateKobo: Number(r.hourly_rate_kobo),
+      minHours: Number(r.min_hours),
+      needsReview: r.needs_review,
+      transportAtCost: r.transport_at_cost,
+    })
     return {
-      services: services.data.map((r) => ({
-        code: r.code,
-        name: r.name,
-        description: r.description,
-        hourlyRateKobo: Number(r.hourly_rate_kobo),
-        minHours: Number(r.min_hours),
-        needsReview: r.needs_review,
-        transportAtCost: r.transport_at_cost,
-      })),
+      services: services.data.filter((r) => !r.components).map(service),
+      carePackages: services.data.flatMap((r) => (r.components ? [{ ...service(r), components: r.components }] : [])),
       packages: packages.data.map((r) => ({
         code: r.code,
         name: r.name,

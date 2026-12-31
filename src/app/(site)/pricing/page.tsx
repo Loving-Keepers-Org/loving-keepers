@@ -2,6 +2,7 @@ import Link from "next/link"
 import {
   CallToAction,
   CancellationList,
+  CarePackageCards,
   H2,
   NonClinicalNotice,
   PackagesTable,
@@ -62,6 +63,17 @@ export default async function PricingPage() {
               <PackagesTable rates={rates} />
             </div>
           </Section>
+
+          {rates.carePackages.length > 0 && (
+            <Section id="care-packages">
+              <H2>Care packages</H2>
+              <p className="mt-3 mb-8 max-w-[60ch] text-lg text-muted-foreground">
+                Monthly care that combines services, from one caregiver: 20 working days a month, 8 hours a day. The payment and
+                protection fee is added on top, as for any booking.
+              </p>
+              <CarePackageCards rates={rates} />
+            </Section>
+          )}
 
           <Section id="notes">
             <div className="grid gap-10 lg:grid-cols-2">
@@ -125,7 +137,7 @@ export default async function PricingPage() {
             <PriceEstimator
               bookHref={BOOK_CARE_HREF}
               rates={{
-                services: rates.services.map(({ code, name, transportAtCost }) => ({ code, name, transportAtCost })),
+                services: [...rates.services, ...rates.carePackages].map(({ code, name, transportAtCost }) => ({ code, name, transportAtCost })),
                 packages: rates.packages.map(({ code, name, kind, priceKobo, specialNeedsUplift, serviceCode }) => ({
                   code,
                   name,

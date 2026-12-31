@@ -42,6 +42,7 @@ import {
   type ContactMethod,
 } from "@/lib/validation/booking"
 import { AGE_BANDS, AGE_BAND_LABEL, CONSENT_BASES, CONSENT_BASIS_LABEL, WEEKDAYS } from "@/lib/validation/family"
+import { includesSpecialNeeds } from "@/lib/care-packages"
 
 export type FlowRates = {
   services: {
@@ -51,6 +52,8 @@ export type FlowRates = {
     hourlyKobo: number
     minHours: number
     transportAtCost: boolean
+    /** A care package: monthly care combining services, listed after the single services. */
+    isPackage: boolean
   }[]
   packages: {
     code: string
@@ -88,6 +91,17 @@ const RELATIONS: { key: BookingDraft["relationship"]; label: string }[] = [
 const CARD = "rounded-3xl bg-surface shadow-[0_1px_2px_rgb(31_38_41/0.05),0_10px_30px_rgb(31_38_41/0.07)]"
 /** Text fields match the dropdowns and calendar: taller, rounder. */
 const FIELD = "min-h-12 rounded-xl px-4"
+
+/** The plan of a service that has exactly one, such as a care package. */
+function onlyPlan(packages: FlowPackage[], serviceCode: string) {
+  const offered = packages.filter((p) => p.serviceCode === serviceCode)
+  return offered.length === 1 ? offered[0] : undefined
+}
+
+/** The draft fields for choosing a plan. */
+function planFields(p: FlowPackage) {
+  return { mode: "package" as const, packageCode: p.code, packageKind: p.kind, packageDays: p.days, weekdays: p.kind === "shift" ? [] : usualDays(p.days) }
+}
 
 /** "From ₦18,000 a day" for the cheapest plan offered with a service. */
 function fromPrice(packages: FlowPackage[], serviceCode: string) {
@@ -226,7 +240,9 @@ export function BookingFlow({
       setDraft((d) =>
         d.serviceCode === named.code
           ? d
-          : { ...d, serviceCode: named.code, mode: "package", packageCode: "", packageKind: "", packageDays: 0, weekdays: [] },
+          : named.isPackage && onlyPlan(rates.packages, named.code)
+            ? { ...d, serviceCode: named.code, ...planFields(onlyPlan(rates.packages, named.code)!) }
+            : { ...d, serviceCode: named.code, mode: "package", packageCode: "", packageKind: "", packageDays: 0, weekdays: [] },
       )
       setStep(0)
       setPicking(true)
@@ -405,7 +421,7 @@ export function BookingFlow({
     })
   }
   const pkgChoices = service ? rates.packages.filter((p) => p.serviceCode === null || p.serviceCode === service.code) : []
-  const assessment = service?.code === "special_needs_companion" || draft.abroad ? formatNaira(rates.careAssessmentFeeKobo) : undefined
+  const assessment = includesSpecialNeeds(service?.code) || draft.abroad ? formatNaira(rates.careAssessmentFeeKobo) : undefined
   const feeNote = `${draft.abroad ? "Cards from abroad pay a higher payment fee." : `Cards from abroad pay ${rates.feeBps.international / 100}%.`}${assessment ? ` A one-time ${assessment} care assessment comes off your first booking.` : ""}`
 
   return (
@@ -479,29 +495,42 @@ export function BookingFlow({
                     ) : (
                       <div className="flex flex-col gap-6">
                         <ChoiceGroup legend="What kind of care?" error={errors.serviceCode} id="serviceCode" hideLegend>
-                          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                            {rates.services.map((s) => (
-                              <PhotoTile
-                                key={s.code}
-                                name="serviceCode"
-                                checked={draft.serviceCode === s.code}
-                                onChange={() => {
-                                  setDraft((d) => ({
-                                    ...d,
-                                    serviceCode: s.code,
-                                    // Keep the plan if it is offered for this service too.
-                                    ...(rates.packages.some((p) => p.code === d.packageCode && (p.serviceCode === null || p.serviceCode === s.code))
-                                      ? {}
-                                      : { mode: "package" as const, packageCode: "", packageKind: "" as const, packageDays: 0, weekdays: [] }),
-                                  }))
-                                  setErrors({})
-                                }}
-                                photo={servicePhoto(s.code)}
-                                title={s.name}
-                                sub={fromPrice(rates.packages, s.code) ?? s.description}
-                              />
-                            ))}
-                          </div>
+                          {[false, true].map((packages) => {
+                            const list = rates.services.filter((s) => s.isPackage === packages)
+                            if (!list.length) return null
+                            return (
+                              <div key={String(packages)} className={cn(packages && "mt-6")}>
+                                {packages && (
+                                  <p className="mb-2 text-base font-bold text-muted-foreground">Care packages: combined monthly care from one caregiver</p>
+                                )}
+                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                  {list.map((s) => (
+                                    <PhotoTile
+                                      key={s.code}
+                                      name="serviceCode"
+                                      checked={draft.serviceCode === s.code}
+                                      onChange={() => {
+                                        setDraft((d) => ({
+                                          ...d,
+                                          serviceCode: s.code,
+                                          // Keep the plan if it is offered for this service too. A care package has one plan: choose it.
+                                          ...(rates.packages.some((p) => p.code === d.packageCode && (p.serviceCode === null || p.serviceCode === s.code))
+                                            ? {}
+                                            : s.isPackage && onlyPlan(rates.packages, s.code)
+                                              ? planFields(onlyPlan(rates.packages, s.code)!)
+                                              : { mode: "package" as const, packageCode: "", packageKind: "" as const, packageDays: 0, weekdays: [] }),
+                                        }))
+                                        setErrors({})
+                                      }}
+                                      photo={servicePhoto(s.code)}
+                                      title={s.name}
+                                      sub={fromPrice(rates.packages, s.code) ?? s.description}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+                            )
+                          })}
                         </ChoiceGroup>
                         {service && !hospital && (
                           <ChoiceGroup legend="Daytime, overnight or live-in?" error={errors.arrangement} id="arrangement">
@@ -926,7 +955,7 @@ export function BookingFlow({
                           />
                         ))}
                       </fieldset>
-                      {service?.code === "special_needs_companion" && (
+                      {includesSpecialNeeds(service?.code) && (
                         <div className="mt-6 flex flex-col gap-5 border-t border-line pt-6">
                           <p className="text-base text-muted-foreground">
                             Every special-needs request is reviewed individually. Tell us what helps a caregiver support {firstName || "them"} well. You don&apos;t need to share medical

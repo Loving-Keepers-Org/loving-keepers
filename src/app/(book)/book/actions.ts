@@ -8,6 +8,7 @@ import { kickOutbox } from "@/lib/notify/outbox"
 import { normalisePhone } from "@/lib/phone"
 import { fieldErrorsFrom } from "@/lib/validation/auth"
 import { bookingDraftSchema, quoteArgsFromDraft, requestFromDraft, type BookingDraft } from "@/lib/validation/booking"
+import { includesSpecialNeeds } from "@/lib/care-packages"
 
 export type SendResult =
   | { ok: true; requestId: string }
@@ -95,7 +96,7 @@ export async function sendBooking(input: BookingDraft): Promise<SendResult> {
   // Special-needs care: what they wrote about communication and routines goes into the person's
   // Support Passport, which coordinators and the matched caregiver read. Fields already filled in
   // (from the family portal) are kept unless something new was written.
-  if (d.serviceCode === "special_needs_companion" && (d.communication || d.routines)) {
+  if (includesSpecialNeeds(d.serviceCode) && (d.communication || d.routines)) {
     const { data: passport } = await supabase.from("support_passports").select("communication, routines").eq("care_recipient_id", recipientId).maybeSingle()
     const { error } = await supabase.from("support_passports").upsert(
       {
