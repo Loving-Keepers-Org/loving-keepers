@@ -58,15 +58,37 @@ const bookCare =
   "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md bg-primary px-4 font-bold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-accent-hover active:translate-y-px sm:px-5"
 
 /**
- * Public site header: the same solid bar on every page, sticky at the top. Large screens get dropdown
- * menus (Services lists every service); phones and tablets get a full-screen menu with sections that
- * open in place. "Book care" is always visible.
+ * Public site header, the same on every page: a solid bar at the top that becomes a floating pill once
+ * the page scrolls, and stays at the top of the screen. Bar and pill take the same height, so the page
+ * does not jump. Large screens get dropdown menus (Services lists every service); phones and tablets
+ * get a full-screen menu with sections that open in place. "Book care" is always visible.
  */
 export function HeaderBar({ services }: { services: ServiceGroupMenu[] }) {
   const path = usePathname()
+  const [pill, setPill] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setPill(window.scrollY > 24)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
   return (
-    <header className="sticky inset-x-0 top-0 z-40 bg-surface text-foreground shadow-[0_1px_0_var(--line)]">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
+    <header
+      className={cn(
+        "sticky inset-x-0 top-0 z-40 h-16 text-foreground transition-[padding,background-color,box-shadow] duration-300 ease-out motion-reduce:transition-none",
+        pill ? "px-3 pt-2" : "bg-surface shadow-[0_1px_0_var(--line)]",
+      )}
+    >
+      <div
+        className={cn(
+          "mx-auto flex items-center justify-between gap-3 transition-[max-width,border-radius,background-color,box-shadow,padding,height] duration-300 ease-out motion-reduce:transition-none",
+          pill
+            ? "h-14 max-w-5xl rounded-full bg-surface/90 pr-1.5 pl-4 shadow-[0_8px_30px_rgb(31_38_41/0.12)] ring-1 ring-line backdrop-blur-md sm:pl-5"
+            : "h-16 max-w-6xl px-5 sm:px-8",
+        )}
+      >
         <Link href="/" className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap font-heading text-xl font-extrabold text-accent max-[390px]:gap-1 max-[390px]:text-base">
           <Mark className="size-8 shrink-0" />
           <span className="max-[359px]:sr-only">Loving Keepers</span>
@@ -78,10 +100,10 @@ export function HeaderBar({ services }: { services: ServiceGroupMenu[] }) {
           <Link href="/log-in" className="inline-flex min-h-11 items-center rounded-md px-3 font-bold whitespace-nowrap underline-offset-4 hover:underline max-lg:hidden">
             Log in
           </Link>
-          <Link href={BOOK_CARE_HREF} className={bookCare}>
+          <Link href={BOOK_CARE_HREF} className={cn(bookCare, pill && "rounded-full")}>
             Book care
           </Link>
-          <MobileMenu services={services} />
+          <MobileMenu services={services} pill={pill} />
         </div>
       </div>
     </header>
@@ -240,7 +262,7 @@ function ServicesPanel({ services }: { services: ServiceGroupMenu[] }) {
 // above the support chat button (z-80), so nothing floats over the menu.
 // ---------------------------------------------------------------------------
 
-function MobileMenu({ services }: { services: ServiceGroupMenu[] }) {
+function MobileMenu({ services, pill }: { services: ServiceGroupMenu[]; pill: boolean }) {
   const [open, setOpen] = useState(false)
   const path = usePathname()
   useEffect(() => setOpen(false), [path])
@@ -252,7 +274,7 @@ function MobileMenu({ services }: { services: ServiceGroupMenu[] }) {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
         aria-label="Menu"
-        className="flex size-11 items-center justify-center rounded-md hover:bg-mist lg:hidden"
+        className={cn("flex size-11 items-center justify-center hover:bg-mist lg:hidden", pill ? "rounded-full" : "rounded-md")}
       >
         <Menu aria-hidden className="size-6" />
       </Dialog.Trigger>
