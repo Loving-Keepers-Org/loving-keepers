@@ -1818,6 +1818,169 @@ export type Database = {
         }
         Relationships: []
       }
+      placement_enquiries: {
+        Row: {
+          accommodation: string
+          arrangements: string[]
+          care_needs: string
+          caregiver_type: string
+          caregivers_needed: number
+          closed_reason: string
+          conversation_id: string | null
+          created_at: string
+          email: string
+          family_location: string
+          assignment_location: string
+          fee_kobo: number | null
+          follow_up_until: string | null
+          full_name: string
+          id: string
+          other: string
+          owner_id: string | null
+          phone: string
+          profile_id: string | null
+          relocation: string | null
+          salary: string
+          schedule: string
+          staff_note: string
+          start_on: string | null
+          start_wanted: string
+          status: Database["public"]["Enums"]["placement_status"]
+          status_changed_at: string
+          training: string
+          updated_at: string
+        }
+        Insert: {
+          accommodation?: string
+          arrangements?: string[]
+          care_needs?: string
+          caregiver_type?: string
+          caregivers_needed?: number
+          closed_reason?: string
+          conversation_id?: string | null
+          created_at?: string
+          email?: string
+          family_location?: string
+          assignment_location?: string
+          fee_kobo?: number | null
+          follow_up_until?: string | null
+          full_name: string
+          id?: string
+          other?: string
+          owner_id?: string | null
+          phone?: string
+          profile_id?: string | null
+          relocation?: string | null
+          salary?: string
+          schedule?: string
+          staff_note?: string
+          start_on?: string | null
+          start_wanted?: string
+          status?: Database["public"]["Enums"]["placement_status"]
+          status_changed_at?: string
+          training?: string
+          updated_at?: string
+        }
+        Update: {
+          accommodation?: string
+          arrangements?: string[]
+          care_needs?: string
+          caregiver_type?: string
+          caregivers_needed?: number
+          closed_reason?: string
+          conversation_id?: string | null
+          created_at?: string
+          email?: string
+          family_location?: string
+          assignment_location?: string
+          fee_kobo?: number | null
+          follow_up_until?: string | null
+          full_name?: string
+          id?: string
+          other?: string
+          owner_id?: string | null
+          phone?: string
+          profile_id?: string | null
+          relocation?: string | null
+          salary?: string
+          schedule?: string
+          staff_note?: string
+          start_on?: string | null
+          start_wanted?: string
+          status?: Database["public"]["Enums"]["placement_status"]
+          status_changed_at?: string
+          training?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "placement_enquiries_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "support_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "placement_enquiries_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "placement_enquiries_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      placement_events: {
+        Row: {
+          by_profile_id: string | null
+          created_at: string
+          enquiry_id: string
+          from_status: Database["public"]["Enums"]["placement_status"] | null
+          id: string
+          note: string
+          to_status: Database["public"]["Enums"]["placement_status"]
+        }
+        Insert: {
+          by_profile_id?: string | null
+          created_at?: string
+          enquiry_id: string
+          from_status?: Database["public"]["Enums"]["placement_status"] | null
+          id?: string
+          note?: string
+          to_status: Database["public"]["Enums"]["placement_status"]
+        }
+        Update: {
+          by_profile_id?: string | null
+          created_at?: string
+          enquiry_id?: string
+          from_status?: Database["public"]["Enums"]["placement_status"] | null
+          id?: string
+          note?: string
+          to_status?: Database["public"]["Enums"]["placement_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "placement_events_by_profile_id_fkey"
+            columns: ["by_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "placement_events_enquiry_id_fkey"
+            columns: ["enquiry_id"]
+            isOneToOne: false
+            referencedRelation: "placement_enquiries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       public_holidays: {
         Row: {
           created_at: string
@@ -3162,6 +3325,10 @@ export type Database = {
       start_request_review: { Args: { p_request_id: string }; Returns: undefined }
       ask_request_question: { Args: { p_question: string; p_request_id: string }; Returns: string }
       answer_request_question: { Args: { p_answer: string; p_question_id: string }; Returns: undefined }
+      set_placement_status: {
+        Args: { p_closed_reason?: string; p_enquiry_id: string; p_note?: string; p_status: Database["public"]["Enums"]["placement_status"] }
+        Returns: undefined
+      }
       send_quote: { Args: { p_quote_id: string }; Returns: undefined }
       withdraw_quote: { Args: { p_quote_id: string }; Returns: undefined }
       accept_quote: {
@@ -3278,6 +3445,7 @@ export type Database = {
       waitlist_status: "new" | "contacted" | "invited" | "not_suitable"
       care_waitlist_status: "waiting" | "notified" | "closed"
       quote_status: "draft" | "sent" | "accepted" | "declined" | "withdrawn"
+      placement_status: "new" | "under_review" | "info_needed" | "quote_sent" | "sourcing" | "candidates_shared" | "placed" | "follow_up" | "completed" | "closed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3490,6 +3658,7 @@ export const Constants = {
       waitlist_status: ["new", "contacted", "invited", "not_suitable"],
       care_waitlist_status: ["waiting", "notified", "closed"],
       quote_status: ["draft", "sent", "accepted", "declined", "withdrawn"],
+      placement_status: ["new", "under_review", "info_needed", "quote_sent", "sourcing", "candidates_shared", "placed", "follow_up", "completed", "closed"],
     },
   },
 } as const

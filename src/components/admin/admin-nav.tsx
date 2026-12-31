@@ -8,6 +8,7 @@ const LINKS = [
   { key: "inbox", href: "/admin/inbox", label: "Inbox" },
   { key: "requests", href: "/admin/requests", label: "Requests" },
   { key: "quotes", href: "/admin/quotes", label: "Quotes", adminOnly: true },
+  { key: "placements", href: "/admin/placements", label: "Placements" },
   { key: "bookings", href: "/admin/bookings", label: "Bookings" },
   { key: "issues", href: "/admin/issues", label: "Issues" },
   { key: "payouts", href: "/admin/payouts", label: "Payouts" },

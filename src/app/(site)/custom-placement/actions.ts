@@ -2,6 +2,7 @@
 
 import { normalisePhone } from "@/lib/phone"
 import { clientIp, overLimit, waitMessage } from "@/lib/security/rate-limit"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { currentProfileId, sendToInbox } from "@/lib/support/inbox"
 import { ARRANGEMENTS, placementSchema, type PlacementInput } from "@/lib/validation/placement"
 
@@ -52,8 +53,9 @@ export async function sendPlacementEnquiry(input: PlacementInput): Promise<Place
     .join("\n")
 
   try {
-    const sent = await sendToInbox({
-      profileId: await currentProfileId(),
+    const profileId = await currentProfileId()
+    const conversationId = await sendToInbox({
+      profileId,
       guestToken: d.guestToken,
       name: d.fullName,
       email: d.email,
@@ -63,7 +65,35 @@ export async function sendPlacementEnquiry(input: PlacementInput): Promise<Place
       note: `Thank you, ${firstName}. This is an enquiry and does not confirm a placement. Our team will review your requirements and contact you about the next steps.`,
       ack: { template: "placement_enquiry_received", payload: {} },
     })
-    return sent ? { ok: true, firstName } : FAILED
+    if (!conversationId) return FAILED
+    // The tracked record for Admin, Placements. The enquiry already reached the Inbox, so a failure
+    // here is not shown to the family; the team can still see it there.
+    await createAdminClient()
+      .from("placement_enquiries")
+      .insert({
+        conversation_id: conversationId,
+        profile_id: profileId,
+        full_name: d.fullName,
+        email: d.email,
+        phone: normalisePhone(d.phone) ?? d.phone,
+        family_location: d.familyLocation,
+        assignment_location: d.assignmentLocation,
+        caregiver_type: d.caregiverType,
+        care_needs: d.careNeeds,
+        arrangements: d.arrangements,
+        relocation: d.relocation,
+        schedule: d.schedule,
+        start_wanted: d.startDate,
+        training: d.training,
+        accommodation: d.accommodation,
+        salary: d.salary,
+        caregivers_needed: d.caregivers,
+        other: d.other,
+      })
+      .then(({ error }) => {
+        if (error) console.error("placement enquiry not tracked", error.code)
+      })
+    return { ok: true, firstName }
   } catch {
     return FAILED
   }

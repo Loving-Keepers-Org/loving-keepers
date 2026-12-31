@@ -8,6 +8,7 @@ import { Panel } from "@/components/caregiver/wizard-shell"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { TOPIC_LABEL } from "@/lib/support/shared"
+import { PLACEMENT_STATUS_LABEL } from "@/lib/admin/placements"
 import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Conversation | Loving Keepers admin" }
@@ -63,6 +64,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       : Promise.resolve({ data: null }),
   ])
 
+  const { data: placement } = await supabase.from("placement_enquiries").select("id, status").eq("conversation_id", c.id).maybeSingle()
   const name = person?.full_name || c.guest_name || c.guest_email || "Visitor"
   const closed = c.status === "closed"
 
@@ -218,7 +220,15 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
               <ChatStatusButton id={c.id} closed={closed} />
             </div>
           </div>
-          {isAdmin && (person?.email || c.guest_email) && (person?.role ?? "family") === "family" && (
+          {placement && (
+            <p className="mt-4">
+              This is a custom placement enquiry ({PLACEMENT_STATUS_LABEL[placement.status].toLowerCase()}).{" "}
+              <Link href={`/admin/placements/${placement.id}`} className="font-bold underline underline-offset-4">
+                Track it in Placements
+              </Link>
+            </p>
+          )}
+          {isAdmin && !placement && (person?.email || c.guest_email) && (person?.role ?? "family") === "family" && (
             <p className="mt-4">
               Care that the plans don&apos;t fit?{" "}
               <Link href={`/admin/quotes/new?conversation=${c.id}`} className="font-bold underline underline-offset-4">

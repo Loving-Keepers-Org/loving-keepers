@@ -25,6 +25,7 @@ export async function currentProfileId(): Promise<string | null> {
   }
 }
 
+/** Returns the new conversation's id, or null if it could not be saved. */
 export async function sendToInbox(m: {
   profileId: string | null
   /** The browser's help chat token, so the conversation also appears in its help chat. */
@@ -37,7 +38,7 @@ export async function sendToInbox(m: {
   /** The note shown under the message in the help chat. */
   note: string
   ack: { template: "contact_received" | "placement_enquiry_received"; payload: Record<string, string> }
-}): Promise<boolean> {
+}): Promise<string | null> {
   const db = createAdminClient()
   const { data: created, error } = await db
     .from("support_conversations")
@@ -52,7 +53,7 @@ export async function sendToInbox(m: {
     })
     .select("id")
     .single()
-  if (error || !created) return false
+  if (error || !created) return null
 
   const sentAt = Date.now()
   const { error: sendError } = await db.from("support_messages").insert([
@@ -61,7 +62,7 @@ export async function sendToInbox(m: {
   ])
   if (sendError) {
     await db.from("support_conversations").delete().eq("id", created.id)
-    return false
+    return null
   }
   await db.from("notifications").insert({
     profile_id: null,
@@ -72,5 +73,5 @@ export async function sendToInbox(m: {
     dedupe_key: `${m.ack.template}:${created.id}`,
   })
   kickOutbox()
-  return true
+  return created.id
 }
