@@ -46,7 +46,7 @@ export default async function JoinPage() {
             <Image src={portrait} alt="" priority fill sizes="55vw" placeholder="blur" className="object-cover object-[50%_30%]" />
             <div aria-hidden className="absolute inset-0 bg-linear-to-r from-foreground/70 via-foreground/45 to-foreground/90" />
           </div>
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-10 pb-16 sm:px-8 lg:min-h-[min(calc(100svh-4rem),920px)] lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-center lg:gap-16 lg:pt-16">
+          <div className="mx-auto grid max-w-6xl gap-10 [&>*]:min-w-0 px-5 pt-10 pb-16 sm:px-8 lg:min-h-[min(calc(100svh-4rem),920px)] lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-center lg:gap-16 lg:pt-16">
             <div className="lg:text-white">
               <p className="inline-flex items-center gap-2 rounded-full bg-tint-marigold px-3 py-1 text-base font-bold text-foreground">
                 <span aria-hidden className="size-2 rounded-full bg-accent motion-safe:animate-pulse" />

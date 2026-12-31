@@ -835,7 +835,7 @@ export function BookingFlow({
                           />
                         )}
                       </Field>
-                      <div className="grid gap-5 sm:grid-cols-2">
+                      <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
                         <Field
                           id="areaId"
                           label="Service area"
@@ -870,7 +870,7 @@ export function BookingFlow({
                   </section>
 
                   <Panel title="Emergency contact" hint={`Someone near ${isMe ? "you" : "them"} who answers quickly.`}>
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
                       <Field id="emergencyContactName" label="Name" error={errors.emergencyContactName}>
                         {(a) => (
                           <Input {...a} className={FIELD} value={draft.emergencyContactName} onChange={(e) => set("emergencyContactName", e.target.value)} />

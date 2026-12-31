@@ -113,7 +113,7 @@ export function WaitlistForm({ services }: { services: { code: string; name: str
         {(a) => <Input {...a} type="email" autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} />}
       </Field>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
         <Field id="wl-state" label="State" error={err("state")}>
           {(a) => (
             <Dropdown {...a} value={f.state} onChange={(v) => set("state", v)} placeholder="Choose" options={NIGERIAN_STATES.map((s) => ({ value: s, label: s }))} />

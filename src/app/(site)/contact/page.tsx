@@ -26,7 +26,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
       </PageIntro>
 
       <Section>
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] [&>*]:min-w-0">
           <div className="flex flex-col gap-6">
             <h2 className="text-2xl">Tell us how we can help</h2>
             <p className="text-lg text-muted-foreground">

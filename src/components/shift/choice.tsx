@@ -6,6 +6,9 @@
 const row =
   "flex min-h-11 cursor-pointer items-start gap-3 rounded-lg p-3 ring-1 ring-line has-[:checked]:ring-2 has-[:checked]:ring-foreground has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-ring"
 
+// In two columns, an odd last option takes the full row instead of sitting alone.
+const spanLast = "sm:[&>:last-child:nth-child(odd)]:col-span-2"
+
 type Option<T extends string> = readonly [T, string] | readonly [T, string, string]
 
 export function RadioGroup<T extends string>({
@@ -32,7 +35,7 @@ export function RadioGroup<T extends string>({
     <fieldset aria-describedby={errorId} aria-invalid={error ? true : undefined}>
       <legend className="mb-1 font-bold">{legend}</legend>
       {hint && <p className="mb-2 text-base text-muted-foreground">{hint}</p>}
-      <div className={columns ? "grid gap-2 sm:grid-cols-2" : "flex flex-col gap-2"}>
+      <div className={columns ? `grid gap-2 sm:grid-cols-2 ${spanLast}` : "flex flex-col gap-2"}>
         {options.map(([v, label, sub]) => (
           <label key={v} className={row}>
             <input type="radio" name={name} className="mt-1 size-5 shrink-0 accent-[var(--accent)]" checked={value === v} onChange={() => onChange(v)} />
@@ -92,7 +95,7 @@ export function CheckGroup<T extends string>({
     <fieldset aria-describedby={errorId} aria-invalid={error ? true : undefined}>
       <legend className="mb-1 font-bold">{legend}</legend>
       {hint && <p className="mb-2 text-base text-muted-foreground">{hint}</p>}
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className={`grid gap-2 sm:grid-cols-2 ${spanLast}`}>
         {options.map(([v, label]) => (
           <label key={v} className={row}>
             <input

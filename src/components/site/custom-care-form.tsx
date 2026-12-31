@@ -4,10 +4,10 @@ import { useState, useTransition } from "react"
 import Link from "next/link"
 import { ArrowRight, Check } from "lucide-react"
 import { sendCustomCareRequest } from "@/app/(site)/build-your-care/actions"
-import { CheckGroup, RadioGroup } from "@/components/shift/choice"
+import { RadioGroup } from "@/components/shift/choice"
 import { Button } from "@/components/ui/button"
 import { CheckboxRow } from "@/components/ui/checkbox-row"
-import { Field } from "@/components/ui/field"
+import { Field, FieldRow } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { PhoneField } from "@/components/ui/phone-field"
 import { DatePicker, Dropdown } from "@/components/ui/pickers"
@@ -139,30 +139,25 @@ export function CustomCareForm({ offer, today }: { offer: CustomCareOffer; today
   const group = "scroll-mt-24 outline-none"
 
   return (
-    <form noValidate onSubmit={submit} className="relative flex flex-col gap-8 rounded-[20px] bg-surface p-6 sm:p-8">
-      <section className="flex flex-col gap-5" aria-labelledby="cc-h-who">
-        <h2 id="cc-h-who" className="text-2xl">
-          1. Who is the care for?
-        </h2>
+    <form noValidate onSubmit={submit} className="relative flex flex-col gap-10 rounded-[20px] bg-surface p-6 sm:p-8">
+      <Step n={1} id="cc-h-who" title="Who is the care for?">
         <div id="cc-recipient" tabIndex={-1} className={group}>
-          <RadioGroup name="recipient" legend="The care is for" options={RECIPIENTS} value={f.recipient} onChange={(v) => set("recipient", v)} error={errors.recipient} columns />
+          <Chips type="radio" name="recipient" legend="The care is for" options={RECIPIENTS} value={f.recipient ? [f.recipient] : []} onChange={([v]) => set("recipient", v)} error={errors.recipient} />
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
-          <Field id="cc-ageBand" label="Their age group" error={errors.ageBand}>
+        <FieldRow>
+          <Field aligned id="cc-ageBand" label="Their age group" error={errors.ageBand}>
             {(a) => <Dropdown {...a} value={f.ageBand} onChange={(v) => set("ageBand", v)} options={AGE_BANDS.map((b) => ({ value: b, label: AGE_BAND_LABEL[b] }))} />}
           </Field>
-          <Field id="cc-location" label="Where they live" hint="Town and area, for example Wuse, Abuja" error={errors.location}>
+          <Field aligned id="cc-location" label="Where they live" hint="Town and area, for example Wuse, Abuja" error={errors.location}>
             {(a) => <Input {...a} maxLength={120} value={f.location} onChange={(e) => set("location", e.target.value)} />}
           </Field>
-        </div>
-      </section>
+        </FieldRow>
+      </Step>
 
-      <section className="flex flex-col gap-5" aria-labelledby="cc-h-help">
-        <h2 id="cc-h-help" className="text-2xl">
-          2. What help do they need?
-        </h2>
+      <Step n={2} id="cc-h-help" title="What help do they need?">
         <div id="cc-services" tabIndex={-1} className={group}>
-          <CheckGroup
+          <Chips
+            type="checkbox"
             name="services"
             legend="Choose everything that applies"
             hint="One caregiver can often combine these. We will tell you if it needs more than one."
@@ -175,96 +170,87 @@ export function CustomCareForm({ offer, today }: { offer: CustomCareOffer; today
         <Field id="cc-careNeeds" label="Tell us about the help they need" hint="Daily routine, tasks, mobility, health conditions to be aware of. We provide non-medical care only." error={errors.careNeeds}>
           {(a) => <Textarea {...a} rows={5} maxLength={2000} value={f.careNeeds} onChange={(e) => set("careNeeds", e.target.value)} />}
         </Field>
-      </section>
+      </Step>
 
-      <section className="flex flex-col gap-5" aria-labelledby="cc-h-when">
-        <h2 id="cc-h-when" className="text-2xl">
-          3. When and how
-        </h2>
+      <Step n={3} id="cc-h-when" title="When and how">
         <div id="cc-arrangement" tabIndex={-1} className={group}>
-          <RadioGroup name="arrangement" legend="Kind of arrangement" options={ARRANGEMENTS} value={f.arrangement} onChange={(v) => set("arrangement", v)} error={errors.arrangement} />
+          <RadioGroup name="arrangement" legend="Kind of arrangement" options={ARRANGEMENTS} value={f.arrangement} onChange={(v) => set("arrangement", v)} error={errors.arrangement} columns />
         </div>
         {f.arrangement && !scheduled && (
           <p className="rounded-xl bg-mist p-4">Our team works out the shifts, rest time and number of caregivers with you. Tell us anything you already know below.</p>
         )}
         <div id="cc-weekdays" tabIndex={-1} className={group}>
-          <CheckGroup
+          <Chips
+            type="checkbox"
             name="weekdays"
             legend={scheduled ? "Which days?" : "Which days? (optional)"}
-            options={WEEKDAYS.map((d) => [String(d.value), d.label] as const)}
+            options={WEEKDAYS.map((d) => [String(d.value), d.label.slice(0, 3), d.label] as const)}
             value={f.weekdays.map(String)}
             onChange={(v) => set("weekdays", v.map(Number))}
             error={errors.weekdays}
           />
         </div>
         {scheduled && (
-          <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
-            <Field id="cc-startTime" label="Start time" hint="Local time in Nigeria" error={errors.startTime}>
+          <FieldRow>
+            <Field aligned id="cc-startTime" label="Start time" hint="Local time in Nigeria" error={errors.startTime}>
               {(a) => <Dropdown {...a} value={f.startTime} onChange={(v) => set("startTime", v)} options={TIMES} />}
             </Field>
-            <Field id="cc-hoursPerDay" label="Hours each day" hint="For example 8, or 12 for a night" error={errors.hoursPerDay}>
+            <Field aligned id="cc-hoursPerDay" label="Hours each day" hint="For example 8, or 12 for a night" error={errors.hoursPerDay}>
               {(a) => <Input {...a} inputMode="decimal" maxLength={4} value={f.hoursPerDay} onChange={(e) => set("hoursPerDay", e.target.value)} />}
             </Field>
-          </div>
+          </FieldRow>
         )}
         <div id="cc-duration" tabIndex={-1} className={group}>
-          <RadioGroup name="duration" legend="For how long?" options={DURATIONS} value={f.duration} onChange={(v) => set("duration", v)} error={errors.duration} columns />
+          <Chips type="radio" name="duration" legend="For how long?" options={DURATIONS} value={f.duration ? [f.duration] : []} onChange={([v]) => set("duration", v)} error={errors.duration} />
         </div>
         <Field id="cc-startOn" label="When would you like it to start? (optional)" error={errors.startOn}>
           {(a) => <DatePicker {...a} value={f.startOn} min={today} max={addDays(today, 365)} onChange={(v) => set("startOn", v)} placeholder="Not sure yet" />}
         </Field>
-      </section>
+        {fit && fitName && (
+          <div role="status" className="rounded-xl bg-tint-sky p-5">
+            <p className="font-bold">This fits our standard {fitName} plans{fitFrom ? `, from ${formatNaira(fitFrom.priceKobo)} ${PACKAGE_PER[fitFrom.kind]}` : ""}.</p>
+            <p className="mt-1">You can book it now and see the full price straight away, or carry on and send it to us.</p>
+            <Link href={`/book?service=${fit}`} className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-bold underline underline-offset-4">
+              Book {fitName}
+              <ArrowRight aria-hidden className="size-5" />
+            </Link>
+          </div>
+        )}
+      </Step>
 
-      {fit && fitName && (
-        <div role="status" className="rounded-xl bg-tint-sky p-5">
-          <p className="font-bold">This fits our standard {fitName} plans{fitFrom ? `, from ${formatNaira(fitFrom.priceKobo)} ${PACKAGE_PER[fitFrom.kind]}` : ""}.</p>
-          <p className="mt-1">You can book it now and see the full price straight away, or carry on and send it to us.</p>
-          <Link href={`/book?service=${fit}`} className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-bold underline underline-offset-4">
-            Book {fitName}
-            <ArrowRight aria-hidden className="size-5" />
-          </Link>
-        </div>
-      )}
-
-      <section className="flex flex-col gap-5" aria-labelledby="cc-h-caregiver">
-        <h2 id="cc-h-caregiver" className="text-2xl">
-          4. Your caregiver
-        </h2>
-        <RadioGroup name="caregiverGender" legend="Do you prefer a female or male caregiver?" options={GENDERS} value={f.caregiverGender} onChange={(v) => set("caregiverGender", v)} columns />
-        <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
-          <Field id="cc-languages" label="Languages spoken at home (optional)" hint="For example English and Yoruba" error={errors.languages}>
+      <Step n={4} id="cc-h-caregiver" title="Your caregiver">
+        <Chips type="radio" name="caregiverGender" legend="Do you prefer a female or male caregiver?" options={GENDERS} value={[f.caregiverGender]} onChange={([v]) => set("caregiverGender", v)} />
+        <FieldRow>
+          <Field aligned id="cc-languages" label="Languages spoken at home (optional)" hint="For example English and Yoruba" error={errors.languages}>
             {(a) => <Input {...a} maxLength={200} value={f.languages} onChange={(e) => set("languages", e.target.value)} />}
           </Field>
-          <Field id="cc-budget" label="Your budget, if you have one (optional)" hint="A month, a week or a day" error={errors.budget}>
+          <Field aligned id="cc-budget" label="Your budget (optional)" hint="A month, a week or a day" error={errors.budget}>
             {(a) => <Input {...a} maxLength={120} value={f.budget} onChange={(e) => set("budget", e.target.value)} />}
           </Field>
-        </div>
+        </FieldRow>
         <Field id="cc-experience" label="Experience or training you would like them to have (optional)" hint="For example dementia experience, or caring for a child with autism" error={errors.experience}>
           {(a) => <Input {...a} maxLength={500} value={f.experience} onChange={(e) => set("experience", e.target.value)} />}
         </Field>
         <Field id="cc-other" label="Anything else we should know? (optional)" hint="Pets in the home, stairs, a hospital name, transport" error={errors.other}>
           {(a) => <Textarea {...a} rows={3} maxLength={1000} value={f.other} onChange={(e) => set("other", e.target.value)} />}
         </Field>
-      </section>
+      </Step>
 
-      <section className="flex flex-col gap-5" aria-labelledby="cc-h-you">
-        <h2 id="cc-h-you" className="text-2xl">
-          5. Your details
-        </h2>
+      <Step n={5} id="cc-h-you" title="Your details">
         <Field id="cc-fullName" label="Full name" error={errors.fullName}>
           {(a) => <Input {...a} autoComplete="name" maxLength={120} value={f.fullName} onChange={(e) => set("fullName", e.target.value)} />}
         </Field>
-        <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
-          <Field id="cc-phone" label="Phone number" error={errors.phone}>
+        <FieldRow>
+          <Field aligned id="cc-phone" label="Phone number" error={errors.phone}>
             {(a) => <PhoneField {...a} value={f.phone} onChange={(v) => set("phone", v)} />}
           </Field>
-          <Field id="cc-email" label="Email address" hint="Your quote is sent here" error={errors.email}>
+          <Field aligned id="cc-email" label="Email address" hint="Your quote is sent here" error={errors.email}>
             {(a) => <Input {...a} type="email" autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} />}
           </Field>
-        </div>
-        <RadioGroup name="contactMethod" legend="How should we contact you?" options={CONTACT_METHODS} value={f.contactMethod} onChange={(v) => set("contactMethod", v)} columns />
+        </FieldRow>
+        <Chips type="radio" name="contactMethod" legend="How should we contact you?" options={CONTACT_METHODS} value={[f.contactMethod]} onChange={([v]) => set("contactMethod", v)} />
         <CheckboxRow id="cc-abroad" checked={f.abroad} onChange={(e) => set("abroad", e.target.checked)} label="I live outside Nigeria" />
-      </section>
+      </Step>
 
       {/* Hidden from people and screen readers; bots fill it in. */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -274,7 +260,7 @@ export function CustomCareForm({ offer, today }: { offer: CustomCareOffer; today
         </label>
       </div>
 
-      <div>
+      <div className="border-t border-line pt-8">
         <CheckboxRow
           id="cc-consent"
           checked={f.consent}
@@ -301,5 +287,85 @@ export function CustomCareForm({ offer, today }: { offer: CustomCareOffer; today
         Send my request
       </Button>
     </form>
+  )
+}
+
+/** A numbered part of the form, set off from the one before it by a rule. */
+function Step({ n, id, title, children }: { n: number; id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-6 border-line [&:not(:first-child)]:border-t [&:not(:first-child)]:pt-8" aria-labelledby={id}>
+      <h2 id={id} className="flex items-center gap-3 text-2xl">
+        <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-tint-sky text-lg font-bold">
+          {n}
+        </span>
+        <span>
+          <span className="sr-only">Step {n}: </span>
+          {title}
+        </span>
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+/** Short choices as pills that wrap, for radio (one) or checkbox (many). An option may carry a full label for screen readers. */
+function Chips<T extends string>({
+  type,
+  name,
+  legend,
+  hint,
+  options,
+  value,
+  onChange,
+  error,
+}: {
+  type: "radio" | "checkbox"
+  name: string
+  legend: string
+  hint?: string
+  options: readonly (readonly [T, string] | readonly [T, string, string])[]
+  value: T[]
+  onChange: (v: T[]) => void
+  error?: string
+}) {
+  const errorId = error ? `${name}-error` : undefined
+  return (
+    <fieldset aria-describedby={errorId} aria-invalid={error ? true : undefined}>
+      <legend className="mb-1 font-bold">{legend}</legend>
+      {hint && <p className="mb-2 text-base text-muted-foreground">{hint}</p>}
+      <div className="mt-2 flex flex-wrap gap-2">
+        {options.map(([v, label, full]) => {
+          const on = value.includes(v)
+          return (
+            <label
+              key={v}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-surface px-4 py-2 ring-1 ring-line transition-colors hover:ring-foreground has-[:checked]:bg-accent has-[:checked]:text-accent-foreground has-[:checked]:ring-accent has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+            >
+              <input
+                type={type}
+                name={name}
+                className="sr-only"
+                checked={on}
+                onChange={(e) => onChange(type === "radio" ? [v] : e.target.checked ? [...value, v] : value.filter((x) => x !== v))}
+              />
+              {on && <Check aria-hidden className="-ml-1 size-4" />}
+              {full ? (
+                <>
+                  <span aria-hidden>{label}</span>
+                  <span className="sr-only">{full}</span>
+                </>
+              ) : (
+                label
+              )}
+            </label>
+          )
+        })}
+      </div>
+      {error && (
+        <p id={errorId} className="mt-1.5 text-base font-bold text-destructive">
+          {error}
+        </p>
+      )}
+    </fieldset>
   )
 }

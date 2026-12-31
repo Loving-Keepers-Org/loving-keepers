@@ -68,7 +68,7 @@ export function ContactForm({ initialReason }: { initialReason?: ContactReason }
 
   return (
     <form noValidate onSubmit={submit} className="relative flex flex-col gap-5 rounded-[20px] bg-surface p-6 sm:p-8">
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
         <Field id="ct-fullName" label="Full name" error={err("fullName")}>
           {(a) => <Input {...a} autoComplete="name" value={f.fullName} onChange={(e) => set("fullName", e.target.value)} />}
         </Field>
@@ -76,7 +76,7 @@ export function ContactForm({ initialReason }: { initialReason?: ContactReason }
           {(a) => <Input {...a} type="email" autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} />}
         </Field>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
         <Field id="ct-phone" label="Phone number (optional)" error={err("phone")}>
           {(a) => <PhoneField {...a} value={f.phone} onChange={(v) => set("phone", v)} />}
         </Field>

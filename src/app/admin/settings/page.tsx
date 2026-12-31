@@ -107,7 +107,7 @@ export default async function SettingsPage() {
               {SETTING_DEFS.filter((d) => d.group === g && byKey.has(d.key)).map((d) => (
                 <Item key={d.key} title={d.label} sub={changed(d.key)}>
                   <p className="mb-4 text-muted-foreground">{d.hint}</p>
-                  <SettingForm def={d} value={byKey.get(d.key)?.value} />
+                  <SettingForm settingKey={d.key} value={byKey.get(d.key)?.value} />
                 </Item>
               ))}
             </div>

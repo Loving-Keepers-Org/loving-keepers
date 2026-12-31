@@ -21,7 +21,7 @@ import {
   type PackageInput,
   type ServiceInput,
 } from "@/app/admin/settings/actions"
-import { partId, rangeMessage, toDisplay, type RuleInput, type SettingDef } from "@/lib/admin/settings"
+import { SETTING_DEFS, partId, rangeMessage, toDisplay, type RuleInput, type SettingDef } from "@/lib/admin/settings"
 import type { ActionResult } from "@/lib/validation/auth"
 
 type Msg = { tone: "error" | "info"; text: string } | null
@@ -52,7 +52,14 @@ function unitLabel(kind: string, unit?: string) {
   return unit ?? ""
 }
 
-export function SettingForm({ def, value }: { def: SettingDef; value: unknown }) {
+/** Takes the setting's key, not its definition: a definition can hold a RegExp, which cannot be passed from a server page. */
+export function SettingForm({ settingKey, value }: { settingKey: string; value: unknown }) {
+  const def = SETTING_DEFS.find((d) => d.key === settingKey)
+  if (!def) return null
+  return <SettingFormFor def={def} value={value} />
+}
+
+function SettingFormFor({ def, value }: { def: SettingDef; value: unknown }) {
   const initial = Object.fromEntries(
     def.parts.map((p) => [partId(def.key, p), toDisplay(p.kind, p.sub ? (value as Record<string, unknown> | null)?.[p.sub] : value)]),
   )

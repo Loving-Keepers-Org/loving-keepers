@@ -265,7 +265,7 @@ export function RequestWizard({
 
         {step === 2 && (
           <>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
               <Field
                 id="startDate"
                 label={pkg && pkg.kind !== "shift" ? "First day" : "Date"}
