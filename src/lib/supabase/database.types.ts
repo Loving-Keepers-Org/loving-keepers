@@ -2748,6 +2748,142 @@ export type Database = {
           },
         ]
       }
+      incident_reports: {
+        Row: {
+          action_taken: string
+          booking_id: string
+          category: string
+          created_at: string
+          injured: boolean
+          injury_details: string
+          issue_id: string
+          location: string
+          occurred_at: string
+          told: string[]
+          visit_id: string | null
+          what_happened: string
+          witnesses: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_taken: string
+          booking_id: string
+          category: string
+          created_at?: string
+          injured: boolean
+          injury_details?: string
+          issue_id: string
+          location: string
+          occurred_at: string
+          told?: string[]
+          visit_id?: string | null
+          what_happened: string
+          witnesses?: string
+        }
+        Update: {
+          action_taken?: string
+          booking_id?: string
+          category?: string
+          created_at?: string
+          injured?: boolean
+          injury_details?: string
+          issue_id?: string
+          location?: string
+          occurred_at?: string
+          told?: string[]
+          visit_id?: string | null
+          what_happened?: string
+          witnesses?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incident_reports_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incident_reports_issue_id_fkey"
+            columns: ["issue_id"]
+            isOneToOne: true
+            referencedRelation: "issues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incident_reports_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      visit_logs: {
+        Row: {
+          ate: string
+          booking_id: string
+          change_details: string
+          changed: boolean
+          created_at: string
+          drank: string
+          follow_up: string
+          had_incident: boolean
+          medicine: string
+          mood: string
+          needs_attention: boolean
+          summary: string
+          tasks: string[]
+          visit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ate: string
+          booking_id: string
+          change_details?: string
+          changed: boolean
+          created_at?: string
+          drank: string
+          follow_up?: string
+          had_incident: boolean
+          medicine: string
+          mood: string
+          summary: string
+          tasks: string[]
+          visit_id: string
+        }
+        Update: {
+          ate?: string
+          booking_id?: string
+          change_details?: string
+          changed?: boolean
+          created_at?: string
+          drank?: string
+          follow_up?: string
+          had_incident?: boolean
+          medicine?: string
+          mood?: string
+          summary?: string
+          tasks?: string[]
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visit_logs_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visit_logs_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: true
+            referencedRelation: "visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       visits: {
         Row: {
           booking_id: string
@@ -2888,6 +3024,56 @@ export type Database = {
           p_visit_id: string
         }
         Returns: Database["public"]["Enums"]["booking_status"]
+      }
+      check_out_with_log: {
+        Args: {
+          p_ate: string
+          p_change_details: string
+          p_changed: boolean
+          p_drank: string
+          p_follow_up: string
+          p_had_incident: boolean
+          p_lat: number
+          p_lng: number
+          p_medicine: string
+          p_mood: string
+          p_summary: string
+          p_tasks: string[]
+          p_visit_id: string
+        }
+        Returns: Database["public"]["Enums"]["booking_status"]
+      }
+      file_incident_report: {
+        Args: {
+          p_action: string
+          p_booking_id: string
+          p_category: string
+          p_injured: boolean
+          p_injury_details: string
+          p_lat?: number
+          p_lng?: number
+          p_occurred_at: string
+          p_severity: string
+          p_told: string[]
+          p_visit_id: string
+          p_what: string
+          p_where: string
+          p_witnesses: string
+        }
+        Returns: {
+          area_name: string
+          caregiver_name: string
+          coordinator_phone: string
+          emergency_contact_name: string
+          emergency_contact_phone: string
+          emergency_number: string
+          issue_id: string
+          raised_by_name: string
+          raised_by_role: string
+          recipient_first_name: string
+          service_name: string
+          severity: Database["public"]["Enums"]["issue_severity"]
+        }[]
       }
       choose_caregiver: { Args: { p_shortlist_id: string }; Returns: string }
       claim_notifications: {
@@ -3101,6 +3287,7 @@ export type Database = {
           paid: boolean
           recipient_first_name: string
           routines: string
+          service_code: string
           service_name: string
           slot_end: string
           slot_start: string

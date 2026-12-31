@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { IncidentReportView, VisitLogView } from "@/components/shift/visit-record"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { AdminNav } from "@/components/admin/admin-nav"
@@ -69,6 +70,14 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
     supabase.from("settings").select("value").eq("key", "payment_mode").maybeSingle(),
     supabase.from("offers").select("id, status, expires_at, responded_at, decline_reason, created_at").eq("booking_id", id).order("created_at"),
   ])
+  const { data: visitLogs } = await supabase
+    .from("visit_logs")
+    .select("visit_id, tasks, ate, drank, mood, medicine, changed, change_details, summary, follow_up, had_incident")
+    .eq("booking_id", id)
+  const { data: incidentReports } = await supabase
+    .from("incident_reports")
+    .select("issue_id, visit_id, category, occurred_at, location, what_happened, injured, injury_details, action_taken, told, witnesses, created_at")
+    .eq("booking_id", id)
   const { data: review } = await supabase.from("reviews").select("id, rating, comment, visible, created_at").eq("booking_id", id).maybeSingle()
   const { data: flagM } = await supabase.from("settings").select("value").eq("key", "check_in_distance_flag_m").maybeSingle()
   const farM = Number(flagM?.value ?? 500)
@@ -267,8 +276,12 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
                   <span className="block text-base text-muted-foreground">
                     {distanceText("In", v.check_in_distance_m, farM)}
                     {v.check_out_at ? `; ${distanceText("out", v.check_out_distance_m, farM)}` : ""}
-                    {v.caregiver_note ? `. Note: ${v.caregiver_note}` : ""}
+                    {v.caregiver_note && !visitLogs?.some((l) => l.visit_id === v.id) ? `. Note: ${v.caregiver_note}` : ""}
                   </span>
+                  {(() => {
+                    const log = visitLogs?.find((l) => l.visit_id === v.id)
+                    return log ? <VisitLogView log={log} recipientFirstName={(b.care_recipients?.name ?? "").split(" ")[0] || "They"} showFlags /> : null
+                  })()}
                 </li>
               ))}
             </ul>
@@ -283,7 +296,17 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
                     <Link href={`/admin/issues/${i.id}`} className="font-bold underline underline-offset-4">
                       {i.type === "emergency" ? "Emergency" : i.type === "incident" ? "Incident" : i.type}, {i.status}, {lagosDateTime(i.created_at)}
                     </Link>
-                    {i.disputed_kobo > 0 ? `, ${formatNaira(i.disputed_kobo)} disputed` : ""}: {i.description}
+                    {i.disputed_kobo > 0 ? `, ${formatNaira(i.disputed_kobo)} disputed` : ""}
+                    {(() => {
+                      const report = incidentReports?.find((r) => r.issue_id === i.id)
+                      return report ? (
+                        <div className="mt-2 rounded-lg bg-mist p-4">
+                          <IncidentReportView report={report} />
+                        </div>
+                      ) : (
+                        `: ${i.description}`
+                      )
+                    })()}
                     {i.lat !== null && i.lng !== null && (
                       <a href={`https://maps.google.com/?q=${i.lat},${i.lng}`} target="_blank" rel="noreferrer" className="block min-h-11 underline underline-offset-4">
                         Where it was raised

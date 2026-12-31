@@ -72,6 +72,19 @@ export const familyTemplates = {
     sms: `Loving Keepers: ${p.s("caregiver_first")} checked in for ${p.s("recipient", "your relative")} at ${at(p.s("at"))}.`,
   }),
 
+  // A caregiver filed an incident report. The details are on the booking page, never in the message.
+  incident_reported: (p: Payload): Rendered => ({
+    subject: `Incident report: ${p.care}`,
+    text: email(
+      p.hello,
+      `${p.s("caregiver_first")} filled in an incident report during ${p.care}.`,
+      p.b("serious") ? "They marked it as serious. A coordinator will call you today." : "A coordinator has been told and will follow up with you.",
+      `Read the report on the booking page: ${booking(p)}`,
+      signOff,
+    ),
+    sms: `Loving Keepers: ${p.s("caregiver_first")} reported an incident during ${p.s("recipient", "your relative")}'s care. A coordinator will follow up. ${booking(p)}`,
+  }),
+
   checked_out: (p: Payload): Rendered => {
     const last = p.b("last")
     return {
@@ -79,7 +92,8 @@ export const familyTemplates = {
       text: email(
         p.hello,
         `${p.s("caregiver_first")} checked out from ${p.care} at ${at(p.s("at"))}.`,
-        p.s("note") ? `Their note: ${p.s("note")}` : null,
+        p.s("note") ? `Their visit summary: ${p.s("note")}` : null,
+        `The full visit log (what they did, how ${p.s("recipient", "your relative")} ate, drank and seemed) is on the booking page.`,
         last
           ? `That was the last visit. If anything was wrong, tell us by ${when(p.s("review_until"))}; otherwise the booking completes and the caregiver is paid.\n${booking(p)}`
           : booking(p),

@@ -26,6 +26,13 @@ export default async function TodayPage() {
   const current = all.filter((s) => day.format(new Date(s.slot_start)) <= today || (s.check_in_at && !s.check_out_at))
   const later = all.filter((s) => !current.includes(s))
   const emergencyNumber = numbers?.emergency_number ?? "112"
+  // Incident reports already sent for these bookings, so the visit log knows one exists.
+  const bookingIds = [...new Set(current.map((s) => s.booking_id))]
+  const { data: reports } = bookingIds.length
+    ? await supabase.from("incident_reports").select("booking_id, visit_id, created_at").in("booking_id", bookingIds)
+    : { data: [] as { booking_id: string; visit_id: string | null; created_at: string }[] }
+  const reportFiled = (bookingId: string, visitId: string | null, checkInAt: string | null) =>
+    (reports ?? []).some((r) => r.booking_id === bookingId && ((visitId && r.visit_id === visitId) || (checkInAt && r.created_at >= checkInAt)))
 
   return (
     <>
@@ -119,7 +126,13 @@ export default async function TodayPage() {
                 ) : s.visit_id && s.check_in_at ? (
                   <>
                     <p className="font-bold">Checked in at {time.format(new Date(s.check_in_at))}.</p>
-                    <CheckOutForm visitId={s.visit_id} />
+                    <CheckOutForm
+                      visitId={s.visit_id}
+                      bookingId={s.booking_id}
+                      serviceCode={s.service_code}
+                      recipientFirstName={s.recipient_first_name}
+                      incidentFiled={reportFiled(s.booking_id, s.visit_id, s.check_in_at)}
+                    />
                   </>
                 ) : (
                   <CheckInButton bookingId={s.booking_id} slotStart={s.slot_start} />
@@ -134,6 +147,23 @@ export default async function TodayPage() {
                     emergencyNumber={emergencyNumber}
                     coordinatorPhone={numbers?.coordinator_phone ?? null}
                     emergencyContact={s.emergency_contact_phone ? { name: s.emergency_contact_name || "the emergency contact", phone: s.emergency_contact_phone } : null}
+                    visitId={s.visit_id}
+                    recipientFirstName={s.recipient_first_name}
+                  />
+                </section>
+              )}
+
+              {s.paid && s.check_out_at && (
+                <section aria-label={`After ${s.recipient_first_name}'s visit`} className="flex flex-col gap-3 rounded-lg bg-mist p-4">
+                  <p className="font-bold">Remembered something that went wrong?</p>
+                  <AlertButtons
+                    bookingId={s.booking_id}
+                    side="caregiver"
+                    emergencyNumber={emergencyNumber}
+                    coordinatorPhone={numbers?.coordinator_phone ?? null}
+                    visitId={s.visit_id}
+                    recipientFirstName={s.recipient_first_name}
+                    incidentOnly
                   />
                 </section>
               )}

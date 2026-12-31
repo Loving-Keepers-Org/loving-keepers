@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { IncidentReportView, VisitLogView } from "@/components/shift/visit-record"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Panel } from "@/components/caregiver/wizard-shell"
@@ -185,7 +186,26 @@ export default async function BookingPage({
                     {v.check_in_at ? `Arrived ${lagosDateTime(v.check_in_at)}` : "Not arrived yet"}
                     {v.check_out_at ? `, left ${lagosDateTime(v.check_out_at)}` : v.check_in_at ? ", still there" : ""}
                   </span>
-                  {v.caregiver_note && <span className="block whitespace-pre-line text-muted-foreground">{v.caregiver_note}</span>}
+                  {(() => {
+                    const log = view.visitLogs.find((l) => l.visit_id === v.id)
+                    if (log) return <VisitLogView log={log} recipientFirstName={view.recipientName.split(" ")[0]} />
+                    return v.caregiver_note ? <span className="block whitespace-pre-line text-muted-foreground">{v.caregiver_note}</span> : null
+                  })()}
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+
+        {view.incidentReports.length > 0 && (
+          <Panel title="Incident reports">
+            <p className="mb-4 text-muted-foreground">
+              Written by {caregiver?.firstName ?? "the caregiver"} at the time. A coordinator follows up on every report. Call them if you have questions.
+            </p>
+            <ul className="flex flex-col gap-6">
+              {view.incidentReports.map((r) => (
+                <li key={r.issue_id}>
+                  <IncidentReportView report={r} />
                 </li>
               ))}
             </ul>

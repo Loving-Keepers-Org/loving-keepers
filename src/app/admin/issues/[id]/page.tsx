@@ -5,6 +5,7 @@ import { AdminNav } from "@/components/admin/admin-nav"
 import { IssueUpdateForm } from "@/components/admin/issue-controls"
 import { ResolveIssueForm } from "@/components/admin/money-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
+import { IncidentReportView } from "@/components/shift/visit-record"
 import { ISSUE_SEVERITY_LABEL, ISSUE_STATUS_LABEL, ISSUE_TYPE_LABEL } from "@/lib/admin/issues"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
@@ -34,6 +35,11 @@ export default async function IssuePage({ params }: { params: Promise<{ id: stri
     supabase.from("profiles").select("id, full_name").in("role", ["coordinator", "admin"]).eq("status", "active").order("full_name"),
   ])
   if (!i) notFound()
+  const { data: report } = await supabase
+    .from("incident_reports")
+    .select("issue_id, visit_id, category, occurred_at, location, what_happened, injured, injury_details, action_taken, told, witnesses, created_at")
+    .eq("issue_id", id)
+    .maybeSingle()
   const closed = i.status === "resolved" || i.status === "closed"
   const alerts = (Array.isArray(i.alerts) ? i.alerts : []) as { who: string; channel: string; to: string; ok: boolean }[]
 
@@ -52,8 +58,8 @@ export default async function IssuePage({ params }: { params: Promise<{ id: stri
       </p>
 
       <div className="mt-8 flex flex-col gap-8">
-        <Panel title="What was reported">
-          <p className="whitespace-pre-wrap">{i.description}</p>
+        <Panel title={report ? "Incident report" : "What was reported"}>
+          {report ? <IncidentReportView report={report} /> : <p className="whitespace-pre-wrap">{i.description}</p>}
           <dl className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr]">
             <dt className="font-bold">Raised</dt>
             <dd>

@@ -53,6 +53,16 @@ export async function getBookingView(id: string) {
     supabase.from("reviews").select("rating, comment, created_at").eq("booking_id", id).maybeSingle(),
   ])
 
+  const visitLogs = await supabase
+    .from("visit_logs")
+    .select("visit_id, tasks, ate, drank, mood, medicine, changed, change_details, summary, follow_up, had_incident")
+    .eq("booking_id", id)
+  const incidentReports = await supabase
+    .from("incident_reports")
+    .select("issue_id, visit_id, category, occurred_at, location, what_happened, injured, injury_details, action_taken, told, witnesses, created_at")
+    .eq("booking_id", id)
+    .order("occurred_at")
+
   let recipientName: string | undefined = b.care_recipients?.name
   if (!recipientName) {
     const { data: circles } = await supabase.rpc("my_care_circles")
@@ -71,6 +81,8 @@ export async function getBookingView(id: string) {
     caregiver: cg ? { firstName: cg.first_name, fullName: cg.full_name, phone: cg.phone, photoUrl } : null,
     payments: (payments ?? []).filter((p) => p.status !== "initialized"),
     visits: visits ?? [],
+    visitLogs: visitLogs.data ?? [],
+    incidentReports: incidentReports.data ?? [],
     issues: issues ?? [],
     review,
     coordinatorPhone: numbers?.coordinator_phone ?? null,

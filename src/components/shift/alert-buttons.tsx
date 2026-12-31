@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { caregiverAlert } from "@/app/caregiver/shift-actions"
 import { familyAlert } from "@/app/family/actions"
 import type { AlertResult } from "@/lib/notify/shift"
+import { IncidentForm } from "./incident-form"
 import { getPosition } from "./location"
 
 const callLink =
@@ -39,12 +40,20 @@ export function AlertButtons({
   emergencyNumber,
   coordinatorPhone,
   emergencyContact,
+  visitId = null,
+  recipientFirstName = "",
+  incidentOnly = false,
 }: {
   bookingId: string
   side: "caregiver" | "family"
   emergencyNumber: string
   coordinatorPhone: string | null
   emergencyContact?: { name: string; phone: string } | null
+  /** Caregivers file a structured incident report, tied to this visit when there is one. */
+  visitId?: string | null
+  recipientFirstName?: string
+  /** After the visit: only the incident report, no emergency button. */
+  incidentOnly?: boolean
 }) {
   const [mode, setMode] = useState<"idle" | "incident" | "emergency">("idle")
   const [text, setText] = useState("")
@@ -109,16 +118,18 @@ export function AlertButtons({
       {error && <FormMessage tone="error">{error}</FormMessage>}
       {mode === "idle" && (
         <div className="flex flex-wrap gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            className="border-destructive text-destructive hover:bg-mist"
-            onClick={() => setMode("emergency")}
-          >
-            Emergency
-          </Button>
+          {!incidentOnly && (
+            <Button
+              type="button"
+              variant="outline"
+              className="border-destructive text-destructive hover:bg-mist"
+              onClick={() => setMode("emergency")}
+            >
+              Emergency
+            </Button>
+          )}
           <Button type="button" variant="outline" onClick={() => setMode("incident")}>
-            Report a problem
+            {side === "caregiver" ? "Report an incident" : "Report a problem"}
           </Button>
         </div>
       )}
@@ -144,7 +155,20 @@ export function AlertButtons({
         </div>
       )}
 
-      {mode === "incident" && (
+      {mode === "incident" && side === "caregiver" && (
+        <IncidentForm
+          bookingId={bookingId}
+          visitId={visitId}
+          recipientFirstName={recipientFirstName || "them"}
+          onFiled={(r) => {
+            setResult(r)
+            setMode("idle")
+          }}
+          onCancel={() => setMode("idle")}
+        />
+      )}
+
+      {mode === "incident" && side === "family" && (
         <div className="flex flex-col gap-4">
           <Field
             id={`incident-text-${bookingId}`}

@@ -148,9 +148,9 @@ select ok(exists (select 1 from public.audit_log where entity = 'offers'), 'the 
 -- ---------------------------------------------------------------- check-out
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000008c2","role":"authenticated","aal":"aal1"}', true);
 set local role authenticated;
-select throws_ok($$ select public.check_out((select id from s_visit), null, null) $$, 'P0002', null, 'another caregiver cannot check out');
+select throws_ok($$ select public.check_out_with_log((select id from s_visit), null, null, array['company','meals'], 'good', 'good', 'good', 'not_due', false, '', 'Lunch and a walk. All well, nothing to report.', '', false) $$, 'P0002', null, 'another caregiver cannot check out');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000008c1","role":"authenticated","aal":"aal1"}', true);
-select is(public.check_out((select id from s_visit), 6.4474, 3.4723, 'Lunch and a walk. All well.')::text, 'review_window',
+select is(public.check_out_with_log((select id from s_visit), 6.4474, 3.4723, array['company','meals'], 'good', 'good', 'good', 'not_due', false, '', 'Lunch and a walk. All well, nothing to report.', '', false)::text, 'review_window',
   'checking out of the last visit opens the family''s review window');
 reset role;
 select ok((select review_window_ends_at > now() + interval '23 hours' from public.bookings where id = (select id from s_bk)), 'for 24 hours');

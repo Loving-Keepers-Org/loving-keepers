@@ -1,6 +1,7 @@
 // Messages to coordinators and admins (email only).
 import { TOPIC_LABEL, type Topic } from "@/lib/support/shared"
 import { isUrgent } from "@/lib/urgency"
+import { visitLogFlags } from "@/lib/validation/visit-log"
 import { SITE, email, naira, when, type Payload, type Rendered } from "./format"
 
 export const staffTemplates = {
@@ -34,6 +35,29 @@ export const staffTemplates = {
     ),
     sms: `Loving Keepers: new care request for ${when(p.s("start_at"))}. ${SITE}/admin/requests/${p.s("request_id")}`,
   }),
+
+  // A visit log that needs a coordinator's eye: poor eating or drinking, unwell or upset, medicines not taken, a change, an incident.
+  visit_log_flagged_staff: (p: Payload): Rendered => {
+    const flags = visitLogFlags({
+      ate: p.s("ate"),
+      drank: p.s("drank"),
+      mood: p.s("mood"),
+      medicine: p.s("medicine"),
+      changed: p.b("changed"),
+      had_incident: p.b("had_incident"),
+    })
+    return {
+      subject: `Visit log needs a look: ${p.care}`,
+      text: email(
+        `${p.s("caregiver_name")} checked out from ${p.care} and the visit log needs a look:`,
+        flags.map((f) => `- ${f}`).join("\n"),
+        p.s("change_details") ? `What was different: ${p.s("change_details")}` : null,
+        `Their summary: ${p.s("summary")}`,
+        `${SITE}/admin/bookings/${p.s("booking_id")}`,
+      ),
+      sms: `Loving Keepers: a visit log needs a look. ${SITE}/admin/bookings/${p.s("booking_id")}`,
+    }
+  },
 
   request_info_reply_staff: (p: Payload): Rendered => ({
     subject: `Family answered: ${p.s("service", "care request")}`,

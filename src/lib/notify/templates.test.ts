@@ -76,6 +76,15 @@ const sample: Record<string, unknown> = {
   caregiver_id: "c1",
   service_name: "Companionship",
   approved: true,
+  serious: true,
+  ate: "poor",
+  drank: "good",
+  mood: "unwell",
+  medicine: "refused",
+  changed: true,
+  change_details: "Walking more slowly than usual",
+  had_incident: true,
+  summary: "Helped her wash and dress, made lunch, went for a short walk",
 }
 
 describe("every template", () => {
@@ -98,6 +107,8 @@ describe("every template", () => {
         "quote_declined_staff",
         "request_info_needed",
         "request_info_reply_staff",
+        "incident_reported",
+        "visit_log_flagged_staff",
         "checked_in",
         "checked_out",
         "issue_decided",

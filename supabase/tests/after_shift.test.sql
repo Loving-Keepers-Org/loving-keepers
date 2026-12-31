@@ -57,7 +57,7 @@ set local role authenticated;
 create temporary table a_v on commit drop as
 select public.check_in((select id from a_bk), (select start_at from public.bookings where id = (select id from a_bk)), null, null) as id;
 grant select on a_v to authenticated, service_role;
-select is(public.check_out((select id from a_v), null, null, 'All well')::text, 'review_window', 'checking out opens the review window');
+select is(public.check_out_with_log((select id from a_v), null, null, array['company','meals'], 'good', 'good', 'good', 'not_due', false, '', 'All well: lunch, a chat and a short walk outside', '', false)::text, 'review_window', 'checking out opens the review window');
 reset role;
 select results_eq($$ select status::text, eligible_at > now() from public.payouts where booking_id = (select id from a_bk) $$,
   $$ values ('pending'::text, true) $$, 'the payout is due 24 hours after check-out');
