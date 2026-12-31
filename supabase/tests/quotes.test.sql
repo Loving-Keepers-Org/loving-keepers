@@ -10,7 +10,6 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000de2', 'q.coord@example.test',    '{"role":"family","full_name":"Quote Coordinator"}'),
   ('00000000-0000-0000-0000-000000000dc1', 'q.cg1@example.test',      '{"role":"caregiver","full_name":"Ngozi Quote"}');
 update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-000000000de1';
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-000000000de2';
 
 create temporary table q_ids on commit drop as
 select
@@ -68,11 +67,11 @@ select results_eq(
   $$ values ('quote_sent'::text, 'q.family@example.test'::text, 15000000::bigint) $$,
   'the family is emailed the quote');
 
--- ---------------------------------------------------------------- coordinators
+-- ---------------------------------------------------------------- everyone else
 -- Quotes are for admins only.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000de2","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
-select is_empty($$ select id from public.quotes $$, 'coordinators cannot see quotes');
+select is_empty($$ select id from public.quotes $$, 'others cannot see quotes');
 select throws_ok($$ insert into public.quotes (email, service_code, title, start_date, end_date, start_time, hours_per_day, price_kobo, expires_on)
   select 'x@example.test', 'companionship', 'Coordinator quote', day, day, '09:00', 5, 100, day from q_ids $$,
   '42501', null, 'or write them');

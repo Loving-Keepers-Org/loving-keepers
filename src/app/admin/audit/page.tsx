@@ -66,7 +66,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   const [{ data: rows, count, error }, { data: staff }] = await Promise.all([
     query,
-    supabase.from("profiles").select("id, full_name").in("role", ["coordinator", "admin"]).order("full_name"),
+    supabase.from("profiles").select("id, full_name").eq("role", "admin").order("full_name"),
   ])
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE))
 

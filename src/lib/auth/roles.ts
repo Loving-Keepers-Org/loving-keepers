@@ -1,12 +1,13 @@
 export type Role = "family" | "caregiver" | "coordinator" | "admin"
 
-export const STAFF_ROLES: readonly Role[] = ["coordinator", "admin"]
+// Every staff member is an admin. "coordinator" is an old role nobody can be given (migration 20261231000020).
+export const STAFF_ROLES: readonly Role[] = ["admin"]
 
 export function isStaff(role: Role): boolean {
   return STAFF_ROLES.includes(role)
 }
 
-/** Each role has one home. Coordinators and admins share the admin console. */
+/** Each role has one home. Admins use the admin console. */
 export function homeFor(role: Role): "/family" | "/caregiver" | "/admin" {
   if (role === "caregiver") return "/caregiver"
   if (isStaff(role)) return "/admin"

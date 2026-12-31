@@ -10,7 +10,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000ee1', 'h.coord@example.test',  '{"role":"family","full_name":"Coord Hard"}'),
   ('00000000-0000-0000-0000-000000000ea1', 'h.admin@example.test',  '{"role":"family","full_name":"Admin Hard"}'),
   ('00000000-0000-0000-0000-000000000ec1', 'h.cg@example.test',     '{"role":"caregiver","full_name":"Grace Hard"}');
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-000000000ee1';
+update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-000000000ee1';
 update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-000000000ea1';
 
 create temporary table h_ids on commit drop as
@@ -61,9 +61,9 @@ select throws_ok($$ select * from public.rate_limit_hit('log_in', 'short', 2, 60
 reset role;
 
 -- ---------------------------------------------------------------- export
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000ee1","role":"authenticated","aal":"aal2"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000ef1","role":"authenticated","aal":"aal1"}', true);
 set local role authenticated;
-select throws_ok($$ select public.export_person((select fam from h_ids)) $$, '42501', null, 'coordinators cannot export people''s data');
+select throws_ok($$ select public.export_person((select fam from h_ids)) $$, '42501', null, 'families cannot export people''s data');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000ea1","role":"authenticated","aal":"aal1"}', true);
 select throws_ok($$ select public.export_person((select fam from h_ids)) $$, '42501', null, 'admins need two-step sign-in');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000ea1","role":"authenticated","aal":"aal2"}', true);

@@ -7,7 +7,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000004c1', 'pipeline.cg@example.test',   '{"role":"caregiver","full_name":"Uche Nwosu"}'),
   ('00000000-0000-0000-0000-0000000004e1', 'pipeline.coord@example.test', '{"role":"family","full_name":"Coord One"}'),
   ('00000000-0000-0000-0000-0000000004e2', 'pipeline.other@example.test', '{"role":"family","full_name":"Coord Two"}');
-update public.profiles set role = 'coordinator'
+update public.profiles set role = 'admin'
  where user_id in ('00000000-0000-0000-0000-0000000004e1', '00000000-0000-0000-0000-0000000004e2');
 
 create temporary table p_ids on commit drop as

@@ -37,7 +37,7 @@ export default async function PlacementPage({ params }: { params: Promise<{ id: 
   if (!e) notFound()
   const [{ data: events }, { data: staff }] = await Promise.all([
     supabase.from("placement_events").select("id, from_status, to_status, note, by_profile_id, created_at").eq("enquiry_id", e.id).order("created_at"),
-    supabase.from("profiles").select("id, full_name").in("role", ["coordinator", "admin"]).eq("status", "active").order("full_name"),
+    supabase.from("profiles").select("id, full_name").eq("role", "admin").eq("status", "active").order("full_name"),
   ])
   const byIds = [...new Set((events ?? []).map((x) => x.by_profile_id).filter((x): x is string => !!x))]
   const { data: people } = byIds.length ? await supabase.from("profiles").select("id, full_name").in("id", byIds) : { data: [] as { id: string; full_name: string }[] }

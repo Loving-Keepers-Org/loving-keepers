@@ -12,7 +12,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000bc1', 'k.cg1@example.test', '{"role":"caregiver","full_name":"Ngozi First"}'),
   ('00000000-0000-0000-0000-000000000bc2', 'k.cg2@example.test', '{"role":"caregiver","full_name":"Bisi Second"}'),
   ('00000000-0000-0000-0000-000000000bc3', 'k.cg3@example.test', '{"role":"caregiver","full_name":"Tolu Elsewhere"}');
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-000000000be1';
+update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-000000000be1';
 update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-000000000ba1';
 
 create temporary table k_ids on commit drop as
@@ -54,11 +54,12 @@ grant select on k_bk to authenticated, service_role;
 reset role;
 
 -- ---------------------------------------------------------------- settings validation
--- Coordinators cannot change settings (RLS); admins can, and the database checks each value.
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000be1","role":"authenticated","aal":"aal2"}', true);
+-- Every staff member is an admin: the old coordinator role cannot be given. Admins change
+-- settings, and the database checks each value.
+select set_config('request.jwt.claims', '', true);
+select throws_ok($$ update public.profiles set role = 'coordinator'::public.user_role where user_id = '00000000-0000-0000-0000-000000000be1' $$,
+  '23514', null, 'the old coordinator role cannot be given');
 set local role authenticated;
-select is_empty($$ update public.settings set value = '6' where key = 'min_hours' returning key $$, 'coordinators cannot change settings');
-
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000ba1","role":"authenticated","aal":"aal2"}', true);
 select lives_ok($$ update public.settings set value = '6' where key = 'min_hours' $$, 'an admin changes the minimum hours');
 reset role;
@@ -148,9 +149,9 @@ select ok(exists (select 1 from public.audit_log where entity = 'bookings' and e
   'the swap is in the audit log');
 
 -- ---------------------------------------------------------------- audit log is admins only
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000be1","role":"authenticated","aal":"aal2"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000bf1","role":"authenticated","aal":"aal1"}', true);
 set local role authenticated;
-select is((select count(*)::int from public.audit_log), 0, 'coordinators cannot read the audit log');
+select is((select count(*)::int from public.audit_log), 0, 'families cannot read the audit log');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000ba1","role":"authenticated","aal":"aal2"}', true);
 select ok((select count(*) from public.audit_log) > 0, 'admins can');
 reset role;

@@ -193,12 +193,12 @@ export const CARE_PACKAGE_DETAIL: Record<string, CarePackageDetail> = {
     note: "Every request is reviewed on its own, with a one-time care assessment. We will not assign a caregiver to a case that needs clinical or therapy qualifications they do not have.",
   },
   parent_care_plan: {
-    summary: "For families abroad: monthly care for a parent in Nigeria, with someone to call who knows them.",
+    summary: "For families abroad: monthly care for a parent in Nigeria, with regular updates from our team.",
     includes: [
       "Elderly care and companionship, 5 days a week",
       "One hospital or appointment accompaniment a month",
       "The Family Care Circle, so relatives near and far get updates",
-      "A named coordinator as your main contact",
+      "Regular updates from our care team",
     ],
     note: "Made for families living outside Nigeria, but anyone can book it. Cards issued outside Nigeria pay the international payment fee.",
   },

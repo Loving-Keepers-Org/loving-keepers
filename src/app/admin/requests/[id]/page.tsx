@@ -230,7 +230,7 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
                       <p className="text-base text-muted-foreground">
                         {(() => {
                           const who = q.answered_by ? person.get(q.answered_by) : undefined
-                          return who && (who.role === "coordinator" || who.role === "admin") ? `Recorded by ${who.full_name}` : "Answered by the family"
+                          return who?.role === "admin" ? `Recorded by ${who.full_name}` : "Answered by the family"
                         })()}
                         , {lagosDateTime(q.answered_at)}
                       </p>

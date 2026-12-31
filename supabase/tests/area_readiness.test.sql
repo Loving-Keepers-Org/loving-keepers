@@ -6,7 +6,7 @@ select plan(11);
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000cf1', 'a.family@example.test', '{"role":"family","full_name":"Ada Family","country":"NG"}'),
   ('00000000-0000-0000-0000-000000000ce1', 'a.coord@example.test',  '{"role":"family","full_name":"Area Coordinator"}');
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-000000000ce1';
+update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-000000000ce1';
 
 insert into public.service_areas (id, name, city, state, active, recruiting, centre_lat, centre_lng, radius_km) values
   ('00000000-0000-0000-0000-00000000ca01', 'Test Wuse', 'Abuja', 'FCT Abuja', false, true, 9.07, 7.49, 8),

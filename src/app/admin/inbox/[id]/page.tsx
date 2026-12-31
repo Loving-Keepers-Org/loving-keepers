@@ -44,7 +44,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       .eq("conversation_id", id)
       .order("created_at")
       .limit(1000),
-    supabase.from("profiles").select("id, full_name").in("role", ["coordinator", "admin"]).eq("status", "active").order("full_name"),
+    supabase.from("profiles").select("id, full_name").eq("role", "admin").eq("status", "active").order("full_name"),
   ])
   if (!c) notFound()
 

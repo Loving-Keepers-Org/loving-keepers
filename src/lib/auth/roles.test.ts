@@ -5,11 +5,11 @@ describe("homeFor", () => {
   it("sends each role to its own dashboard", () => {
     expect(homeFor("family")).toBe("/family")
     expect(homeFor("caregiver")).toBe("/caregiver")
-    expect(homeFor("coordinator")).toBe("/admin")
     expect(homeFor("admin")).toBe("/admin")
   })
   it("knows who is staff", () => {
-    expect(isStaff("coordinator")).toBe(true)
+    expect(isStaff("admin")).toBe(true)
+    expect(isStaff("coordinator")).toBe(false)
     expect(isStaff("family")).toBe(false)
   })
 })

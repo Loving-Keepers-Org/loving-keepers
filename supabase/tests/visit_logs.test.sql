@@ -11,7 +11,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000003e1', 'v.coord@example.test',    '{"role":"family","full_name":"Coordinator Log"}'),
   ('00000000-0000-0000-0000-0000000003c1', 'v.cg1@example.test', '{"role":"caregiver","full_name":"Bisi Log"}'),
   ('00000000-0000-0000-0000-0000000003c2', 'v.cg2@example.test', '{"role":"caregiver","full_name":"Tunde Log"}');
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-0000000003e1';
+update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-0000000003e1';
 
 create temporary table v_ids on commit drop as
 select

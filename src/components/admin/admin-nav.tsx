@@ -1,13 +1,12 @@
 import Link from "next/link"
 import { cn } from "cn"
-import { getSession } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 
 const LINKS = [
   { key: "overview", href: "/admin", label: "Overview" },
   { key: "inbox", href: "/admin/inbox", label: "Inbox" },
   { key: "requests", href: "/admin/requests", label: "Requests" },
-  { key: "quotes", href: "/admin/quotes", label: "Quotes", adminOnly: true },
+  { key: "quotes", href: "/admin/quotes", label: "Quotes" },
   { key: "custom-care", href: "/admin/custom-care", label: "Custom care" },
   { key: "placements", href: "/admin/placements", label: "Placements" },
   { key: "bookings", href: "/admin/bookings", label: "Bookings" },
@@ -17,13 +16,12 @@ const LINKS = [
   { key: "caregivers", href: "/admin/caregivers", label: "Caregivers" },
   { key: "waitlist", href: "/admin/waitlist", label: "Waitlist" },
   { key: "areas", href: "/admin/areas", label: "Areas" },
-  { key: "settings", href: "/admin/settings", label: "Settings", adminOnly: true },
-  { key: "people", href: "/admin/people", label: "People", adminOnly: true },
-  { key: "audit", href: "/admin/audit", label: "Audit log", adminOnly: true },
+  { key: "settings", href: "/admin/settings", label: "Settings" },
+  { key: "people", href: "/admin/people", label: "People" },
+  { key: "audit", href: "/admin/audit", label: "Audit log" },
 ] as const
 
 export async function AdminNav({ current }: { current: (typeof LINKS)[number]["key"] }) {
-  const isAdmin = (await getSession())?.profile.role === "admin"
   // Help chat conversations waiting for a reply, shown next to Inbox.
   const { count: waiting } = await (await createClient())
     .from("support_conversations")
@@ -33,7 +31,7 @@ export async function AdminNav({ current }: { current: (typeof LINKS)[number]["k
   return (
     <nav aria-label="Admin" className="mb-6">
       <ul className="flex flex-wrap gap-x-4">
-        {LINKS.filter((l) => isAdmin || !("adminOnly" in l) || l.key === current).map((l) => (
+        {LINKS.map((l) => (
           <li key={l.key}>
             <Link
               href={l.href}

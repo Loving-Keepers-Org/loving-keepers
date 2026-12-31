@@ -7,7 +7,7 @@ select plan(23);
 -- A coordinator to receive staff alerts.
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000008f0', 'acc.staff@example.test', '{"role":"family","full_name":"Bola Staff","country":"NG"}');
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-0000000008f0';
+update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-0000000008f0';
 
 -- Google sends no role, country or phone; the sign-up form always does.
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
@@ -71,7 +71,7 @@ select is((select count(*)::int from public.notifications where template = 'welc
   'only once');
 
 -- Promoted staff never pick a side.
-update public.profiles set role = 'coordinator' where id = (select google2 from a_ids);
+update public.profiles set role = 'admin' where id = (select google2 from a_ids);
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000008f3","role":"authenticated","aal":"aal1"}', true);
 set local role authenticated;
 select throws_ok($$ select public.complete_account_setup('family', 'NG', '+2348030000004') $$, 'P0001', null,

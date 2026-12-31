@@ -6,7 +6,7 @@ select plan(11);
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000df1', 'w.family@example.test', '{"role":"family","full_name":"Wale Family","country":"NG"}'),
   ('00000000-0000-0000-0000-000000000de1', 'w.coord@example.test',  '{"role":"family","full_name":"Waitlist Coordinator"}');
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-000000000de1';
+update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-000000000de1';
 
 -- What the app's server does (service role).
 insert into public.caregiver_waitlist (id, full_name, phone, state, area, services, experience, availability)

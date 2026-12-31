@@ -39,7 +39,7 @@ export default async function CustomCareRequestPage({ params }: { params: Promis
   const [{ data: services }, { data: quotes }, { data: staff }] = await Promise.all([
     supabase.from("services").select("code, name").in("code", r.services),
     supabase.from("quotes").select("id, title, status, price_kobo, expires_on, created_at").eq("custom_care_request_id", r.id).order("created_at", { ascending: false }),
-    supabase.from("profiles").select("id, full_name").in("role", ["coordinator", "admin"]).eq("status", "active").order("full_name"),
+    supabase.from("profiles").select("id, full_name").eq("role", "admin").eq("status", "active").order("full_name"),
   ])
   const serviceName = new Map((services ?? []).map((s) => [s.code, s.name]))
   const today = lagosToday()

@@ -68,7 +68,7 @@ export async function raiseAlert(
  */
 async function sendAlerts(issueId: string, ctx: AlertContext, contact: { name: string; phone: string } | null) {
   const db = createAdminClient()
-  const { data: staff } = await db.from("profiles").select("id, email, phone").in("role", ["coordinator", "admin"]).eq("status", "active")
+  const { data: staff } = await db.from("profiles").select("id, email, phone").eq("role", "admin").eq("status", "active")
   const staffMsg = templates.alertStaff(ctx)
   const sends: Promise<Delivery>[] = []
   for (const s of staff ?? []) {

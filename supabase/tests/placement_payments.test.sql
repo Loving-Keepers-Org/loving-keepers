@@ -6,7 +6,7 @@ select plan(24);
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000002b1', 'pp.family@example.test', '{"role":"family","full_name":"Ada Paying","country":"NG"}'),
   ('00000000-0000-0000-0000-0000000002b2', 'pp.coord@example.test',  '{"role":"family","full_name":"Payment Coordinator"}');
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-0000000002b2';
+update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-0000000002b2';
 
 insert into public.placement_enquiries (id, full_name, email, assignment_location, caregiver_type, arrangements, caregivers_needed)
 values ('00000000-0000-0000-0000-0000000002b0', 'Ada Paying', 'pp.family@example.test', 'Abuja', 'Live-in elderly carer', '{live_in}', 1);

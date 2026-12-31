@@ -6,7 +6,7 @@ select plan(16);
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000ff1', 'p.family@example.test', '{"role":"family","full_name":"Ada Placement","country":"NG"}'),
   ('00000000-0000-0000-0000-000000000fe1', 'p.coord@example.test',  '{"role":"family","full_name":"Placement Coordinator"}');
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-000000000fe1';
+update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-000000000fe1';
 
 -- What the site's server does when the form is sent (service role).
 insert into public.placement_enquiries (id, full_name, email, phone, family_location, assignment_location, caregiver_type, care_needs, arrangements, relocation, caregivers_needed)

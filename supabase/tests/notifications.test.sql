@@ -10,7 +10,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000aaf2', 'n.circle@example.test',  '{"role":"family","full_name":"Emeka Eze","country":"GB"}'),
   ('00000000-0000-0000-0000-00000000aae1', 'n.coord@example.test',   '{"role":"family","full_name":"Coordinator Notify"}'),
   ('00000000-0000-0000-0000-00000000aac1', 'n.cg1@example.test',     '{"role":"caregiver","full_name":"Halima Notify"}');
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-00000000aae1';
+update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-00000000aae1';
 update public.profiles set phone = '+2348030000101' where user_id = '00000000-0000-0000-0000-00000000aaf1';
 update public.profiles set phone = '+2348030000102' where user_id = '00000000-0000-0000-0000-00000000aac1';
 

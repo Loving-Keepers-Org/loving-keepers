@@ -32,7 +32,7 @@ export default async function IssuePage({ params }: { params: Promise<{ id: stri
       )
       .eq("id", id)
       .maybeSingle(),
-    supabase.from("profiles").select("id, full_name").in("role", ["coordinator", "admin"]).eq("status", "active").order("full_name"),
+    supabase.from("profiles").select("id, full_name").eq("role", "admin").eq("status", "active").order("full_name"),
   ])
   if (!i) notFound()
   const { data: report } = await supabase

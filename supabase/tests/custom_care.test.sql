@@ -6,7 +6,7 @@ select plan(16);
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000018f1', 'cc.family@example.test', '{"role":"family","full_name":"Bisi Custom","country":"NG"}'),
   ('00000000-0000-0000-0000-0000000018e1', 'cc.coord@example.test',  '{"role":"family","full_name":"Custom Coordinator"}');
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-0000000018e1';
+update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-0000000018e1';
 
 -- What the site's server does when the form is sent (service role).
 insert into public.custom_care_requests (id, full_name, email, phone, recipient, age_band, location, services, arrangement, weekdays, start_time, hours_per_day, duration, care_needs)

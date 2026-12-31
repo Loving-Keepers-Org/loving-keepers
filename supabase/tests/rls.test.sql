@@ -3,7 +3,7 @@
 -- sees visit times and nothing else, staff need two-step sign-in, settings changes are audited.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(46);
+select plan(44);
 
 -- ---------------------------------------------------------------------------
 -- Fixture (as the database owner)
@@ -23,7 +23,7 @@ select is(
 );
 select is((select count(*)::int from public.caregivers), 2, 'caregiver sign-ups get a caregiver record');
 
-update public.profiles set role = 'coordinator' where user_id = '00000000-0000-0000-0000-0000000000e1';
+update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-0000000000e1';
 update public.profiles set role = 'admin'       where user_id = '00000000-0000-0000-0000-0000000000f1';
 
 create temporary table ids on commit drop as
@@ -211,11 +211,6 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated","aal":"aal2"}', true);
 set local role authenticated;
 select is((select count(*)::int from public.care_recipients), 3, 'coordinator with two-step sign-in sees all recipients');
-select is_empty(
-  $$ update public.settings set value = '1' where key = 'commission_bps' returning key $$,
-  'coordinator cannot change settings'
-);
-select is((select count(*)::int from public.audit_log), 0, 'coordinator cannot read the audit log');
 reset role;
 
 -- ---------------------------------------------------------------------------
@@ -240,7 +235,7 @@ reset role;
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
-select is((select count(*)::int from public.services), 7, 'public site reads the active services');
+select is((select count(*)::int from public.services), 11, 'public site reads the active services and care packages');
 select is((select count(*)::int from public.settings where not is_public), 0, 'public site cannot read internal settings');
 select throws_ok($$ select * from public.profiles $$, '42501', null, 'anonymous visitors cannot read profiles');
 reset role;
