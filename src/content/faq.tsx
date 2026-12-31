@@ -82,6 +82,10 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
       a: "A caregiver who has cared for your family before ranks higher among the caregivers you can choose from, as long as they are free at your times. We can't guarantee a particular caregiver will always be available.",
     },
     {
+      q: "What if the caregiver I choose doesn't accept?",
+      a: "We offer the booking to the next caregiver on your list, at the same price, and tell you. If nobody on your list can take it, our team finds another suitable caregiver or refunds you in full.",
+    },
+    {
       q: "What if the caregiver can't come?",
       a: "Our team is alerted straight away and offers you a replacement caregiver or a full refund.",
     },

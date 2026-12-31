@@ -43,6 +43,10 @@ function friendly(error: AuthError): string {
     case "otp_expired":
     case "invalid_otp":
       return "That code is wrong or has expired. Check it, or send a new code."
+    case "same_password":
+      return "Choose a password you have not used on this account before."
+    case "insufficient_aal":
+      return "Enter your two-step sign-in code first, then choose your new password."
     case "weak_password":
       return "Choose a stronger password: longer, and not one you use elsewhere."
     case "captcha_failed":

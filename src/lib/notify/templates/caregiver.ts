@@ -86,7 +86,7 @@ export const caregiverTemplates = {
         p.hello,
         `${naira(p.n("amount_kobo"))} for ${p.s("service", "care")} on ${when(p.s("start_at"))} is yours.`,
         held > 0 ? `${naira(held)} is still held while our team looks into an issue the family raised. You will hear when it is decided.` : null,
-        `Paystack sends it to your bank on its settlement schedule. See all your earnings: ${SITE}/caregiver/earnings`,
+        `It is on its way to your bank account. See all your earnings: ${SITE}/caregiver/earnings`,
         signOff,
       ),
       sms: `Loving Keepers: ${naira(p.n("amount_kobo"))} paid for ${when(p.s("start_at"))}.${held > 0 ? ` ${naira(held)} still held.` : ""} ${SITE}/caregiver/earnings`,

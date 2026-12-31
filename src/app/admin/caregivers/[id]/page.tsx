@@ -192,7 +192,7 @@ export default async function ApplicantPage({ params }: { params: Promise<{ id: 
             </Row>
           )}
           <Row label="Payouts">
-            {cg.paystack_subaccount_code ? `${cg.bank_name} account ending ${cg.account_last4}` : "Not set up"}
+            {cg.paystack_subaccount_code || cg.paystack_recipient_code ? `${cg.bank_name} account ending ${cg.account_last4}` : "Not set up"}
           </Row>
         </dl>
       </Section>

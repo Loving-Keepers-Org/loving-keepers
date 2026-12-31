@@ -194,6 +194,16 @@ export async function releasePayouts(ids: string[]): Promise<ActionResult & { co
   return { ok: true, count: data.payouts_released, kobo: Number(data.kobo_released) }
 }
 
+/** Sends a failed payout again from the Loving Keepers balance (the 5-minute job picks it up). */
+export async function retryPayout(payoutId: string): Promise<ActionResult> {
+  if (!z.uuid().safeParse(payoutId).success) return FAILED
+  const supabase = await staff()
+  const { error } = await supabase.rpc("retry_payout", { p_payout_id: payoutId })
+  if (error) return error.code === "P0001" ? { ok: false, message: error.message } : FAILED
+  revalidatePath("/admin/payouts")
+  return { ok: true, message: "Queued. It goes out within a few minutes." }
+}
+
 export async function setReviewVisible(bookingId: string, reviewId: string, visible: boolean): Promise<ActionResult> {
   if (!z.uuid().safeParse(reviewId).success) return FAILED
   const supabase = await staff()

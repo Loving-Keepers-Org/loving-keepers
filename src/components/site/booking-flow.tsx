@@ -19,7 +19,7 @@ import { DateStrip, TimePills, timeRange } from "@/components/site/when-pickers"
 import { Textarea } from "@/components/ui/textarea"
 import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { GoogleButton } from "@/components/auth/google-button"
-import { sendBooking } from "@/app/(book)/book/actions"
+import { checkAvailability, sendBooking, type Availability } from "@/app/(book)/book/actions"
 import { clearDraft, loadDraft, saveDraft } from "@/lib/booking-draft"
 import { estimate, type DatedRates } from "@/lib/estimate"
 import { formatNaira } from "@/lib/money"
@@ -165,6 +165,7 @@ const EMPTY: BookingDraft = {
 export function BookingFlow({
   rates,
   minDate,
+  reviewMinDate,
   maxDate,
   account,
   resume,
@@ -172,6 +173,8 @@ export function BookingFlow({
 }: {
   rates: FlowRates
   minDate: string
+  /** The earliest start for care the team reviews first (more notice). */
+  reviewMinDate: string
   maxDate: string
   account: Account
   resume: boolean
@@ -625,7 +628,7 @@ export function BookingFlow({
                           label={pkg && pkg.kind !== "shift" ? "First day" : "Date"}
                           value={draft.startDate}
                           onChange={(v) => set("startDate", v)}
-                          min={minDate}
+                          min={reviewFirst ? reviewMinDate : minDate}
                           max={maxDate}
                           error={errors.startDate}
                         />
@@ -1059,6 +1062,11 @@ export function BookingFlow({
                       ...(draft.duties || draft.notes ? [{ step: 1, label: hospital ? "Hospital details" : "Note", value: [draft.duties, draft.notes].filter(Boolean).join(" · ") }] : []),
                     ]}
                     onEdit={go}
+                  />
+
+                  <AvailabilityNote
+                    draft={draft}
+                    onPick={(date, time) => setDraft((d) => ({ ...d, startDate: date, startTime: time }))}
                   />
 
                   <section className={cn(CARD, "p-5 sm:p-7")} aria-labelledby="next-heading">
@@ -1620,6 +1628,76 @@ function formatLongDate(iso: string) {
     month: "long",
     timeZone: "UTC",
   }).format(new Date(`${iso}T12:00:00Z`))
+}
+
+/**
+ * Before sending: how many caregivers are free for these times, and when nobody is, the nearest
+ * times when someone is, so the family can move the start instead of waiting for a "no".
+ */
+function AvailabilityNote({ draft, onPick }: { draft: BookingDraft; onPick: (date: string, time: string) => void }) {
+  const [result, setResult] = useState<Availability | null>(null)
+  const query = {
+    serviceCode: draft.serviceCode,
+    packageCode: draft.packageCode,
+    areaId: draft.areaId,
+    lat: draft.lat,
+    lng: draft.lng,
+    ageBand: draft.ageBand,
+    startDate: draft.startDate,
+    startTime: draft.startTime,
+    weekdays: draft.weekdays,
+  }
+  const key = JSON.stringify(query)
+  useEffect(() => {
+    let live = true
+    setResult(null)
+    checkAvailability(JSON.parse(key))
+      .then((r) => live && setResult(r))
+      .catch(() => live && setResult(null))
+    return () => {
+      live = false
+    }
+  }, [key])
+
+  if (!result) return null
+  if (result.free > 0) {
+    const n = result.free === 1 ? "1 checked caregiver is" : `${result.free} checked caregivers are`
+    return (
+      <FormMessage tone="info">
+        {result.review
+          ? `${n} free at these times. Our team reviews your request first, then sends you caregivers to choose from.`
+          : `${n} free at these times. You choose one as soon as you send your request.`}
+      </FormMessage>
+    )
+  }
+  return (
+    <section className={cn(CARD, "p-5 sm:p-7")} aria-labelledby="availability-heading" role="status">
+      <h2 id="availability-heading" className="text-xl">
+        No caregivers are free at these times yet
+      </h2>
+      {result.alternatives.length > 0 ? (
+        <>
+          <p className="mt-2">Someone is free at these times. Choose one to change your start:</p>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {result.alternatives.map((a) => (
+              <li key={`${a.date}-${a.time}`}>
+                <button
+                  type="button"
+                  onClick={() => onPick(a.date, a.time)}
+                  className="inline-flex min-h-11 items-center rounded-full border border-border px-4 font-bold hover:bg-mist"
+                >
+                  {formatDate(a.date)}, {formatTime(a.time)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="mt-2">Try another day or start time.</p>
+      )}
+      <p className="mt-4 text-base text-muted-foreground">You can still send it as it is, and our team will look for someone.</p>
+    </section>
+  )
 }
 
 function formatDate(iso: string) {

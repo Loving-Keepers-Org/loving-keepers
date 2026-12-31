@@ -376,6 +376,8 @@ export type Database = {
           care_recipient_id: string
           caregiver_id: string
           caregiver_net_kobo: number
+          caregiver_search_since: string | null
+          caregiver_search_urgent_at: string | null
           commission_bps: number
           commission_kobo: number
           completed_at: string | null
@@ -403,6 +405,8 @@ export type Database = {
           care_recipient_id: string
           caregiver_id: string
           caregiver_net_kobo: number
+          caregiver_search_since: string | null
+          caregiver_search_urgent_at: string | null
           commission_bps: number
           commission_kobo: number
           completed_at?: string | null
@@ -429,6 +433,8 @@ export type Database = {
           care_recipient_id?: string
           caregiver_id?: string
           caregiver_net_kobo?: number
+          caregiver_search_since?: string | null
+          caregiver_search_urgent_at?: string | null
           commission_bps?: number
           commission_kobo?: number
           completed_at?: string | null
@@ -1098,6 +1104,7 @@ export type Database = {
           home_lng: number | null
           id: string
           languages: string[]
+          paystack_recipient_code: string | null
           paystack_subaccount_code: string | null
           photo_path: string | null
           profile_id: string
@@ -1124,6 +1131,7 @@ export type Database = {
           home_lng?: number | null
           id?: string
           languages?: string[]
+          paystack_recipient_code?: string | null
           paystack_subaccount_code?: string | null
           photo_path?: string | null
           profile_id: string
@@ -1149,6 +1157,7 @@ export type Database = {
           home_lng?: number | null
           id?: string
           languages?: string[]
+          paystack_recipient_code?: string | null
           paystack_subaccount_code?: string | null
           photo_path?: string | null
           profile_id?: string
@@ -1675,6 +1684,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      payout_transfers: {
+        Row: {
+          amount_kobo: number
+          created_at: string
+          failure_reason: string | null
+          id: string
+          payout_id: string
+          paystack_transfer_code: string | null
+          recipient_code: string
+          reference: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_kobo: number
+          created_at?: string
+          failure_reason?: string | null
+          id?: string
+          payout_id: string
+          paystack_transfer_code?: string | null
+          recipient_code: string
+          reference: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_kobo?: number
+          created_at?: string
+          failure_reason?: string | null
+          id?: string
+          payout_id?: string
+          paystack_transfer_code?: string | null
+          recipient_code?: string
+          reference?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       payouts: {
         Row: {
@@ -3264,6 +3312,24 @@ export type Database = {
           severity: Database["public"]["Enums"]["issue_severity"]
         }[]
       }
+      caregiver_availability: {
+        Args: {
+          p_age_band: string
+          p_area_id: string
+          p_lat: number
+          p_lng: number
+          p_package_code: string
+          p_service_code: string
+          p_start_date: string
+          p_start_time: string
+          p_weekdays?: number[]
+        }
+        Returns: Json
+      }
+      claim_payout_transfers: {
+        Args: { p_max?: number }
+        Returns: { amount_kobo: number; caregiver_name: string; recipient_code: string; reference: string; transfer_id: string }[]
+      }
       choose_caregiver: { Args: { p_shortlist_id: string }; Returns: string }
       claim_notifications: {
         Args: { p_limit?: number }
@@ -3751,7 +3817,13 @@ export type Database = {
         Returns: undefined
       }
       scheduler_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      record_payout_transfer: {
+        Args: { p_reason?: string; p_reference: string; p_status: string; p_transfer_code?: string }
+        Returns: undefined
+      }
+      retry_payout: { Args: { p_payout_id: string }; Returns: undefined }
       start_request_review: { Args: { p_request_id: string }; Returns: undefined }
+      sweep_offers: { Args: Record<PropertyKey, never>; Returns: number }
       ask_request_question: { Args: { p_question: string; p_request_id: string }; Returns: string }
       answer_request_question: { Args: { p_answer: string; p_question_id: string }; Returns: undefined }
       set_placement_status: {

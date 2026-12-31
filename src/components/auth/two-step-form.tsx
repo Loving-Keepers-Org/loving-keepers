@@ -10,9 +10,9 @@ import { useActionForm } from "@/hooks/use-action-form"
 import { codeSchema, type CodeInput } from "@/lib/validation/auth"
 import { startEnrolment, verifyTwoStep, type Enrolment } from "@/app/staff/two-step/actions"
 
-function CodeForm({ factorId, label }: { factorId: string; label: string }) {
+function CodeForm({ factorId, label, reset = false }: { factorId: string; label: string; reset?: boolean }) {
   const form = useForm<CodeInput>({ resolver: zodResolver(codeSchema), defaultValues: { code: "" } })
-  const { pending, result, onSubmit } = useActionForm(form, (v) => verifyTwoStep({ factorId, code: v.code }))
+  const { pending, result, onSubmit } = useActionForm(form, (v) => verifyTwoStep({ factorId, code: v.code, reset }))
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       {result?.message && <FormMessage tone="error">{result.message}</FormMessage>}
@@ -36,8 +36,8 @@ function CodeForm({ factorId, label }: { factorId: string; label: string }) {
 }
 
 /** Staff who already set up an authenticator app enter a code. */
-export function TwoStepChallenge({ factorId }: { factorId: string }) {
-  return <CodeForm factorId={factorId} label="Continue to the admin console" />
+export function TwoStepChallenge({ factorId, reset = false }: { factorId: string; reset?: boolean }) {
+  return <CodeForm factorId={factorId} reset={reset} label={reset ? "Continue to your new password" : "Continue to the admin console"} />
 }
 
 /** First sign-in: scan a QR code, then confirm with a code. */

@@ -109,9 +109,23 @@ export const SETTING_DEFS: SettingDef[] = [
   {
     key: "min_lead_time_hours",
     label: "Notice needed before care starts",
-    hint: "How soon after booking the first visit can be.",
+    hint: "How soon after booking the first visit can be, for everyday care.",
     group: "booking",
     parts: [{ label: "Hours", kind: "int", unit: "hours", min: 0, max: 168 }],
+  },
+  {
+    key: "review_lead_time_hours",
+    label: "Notice needed for care the team reviews",
+    hint: "Sensitive care and care packages, which the team reviews before matching. Custom quotes keep their agreed dates.",
+    group: "booking",
+    parts: [{ label: "Hours", kind: "int", unit: "hours", min: 0, max: 336 }],
+  },
+  {
+    key: "max_advance_days",
+    label: "How far ahead families can book",
+    hint: "The latest start date a family can choose.",
+    group: "booking",
+    parts: [{ label: "Days", kind: "int", unit: "days", min: 7, max: 365 }],
   },
   {
     key: "travel_buffer_minutes",
@@ -123,7 +137,14 @@ export const SETTING_DEFS: SettingDef[] = [
   {
     key: "offer_response_hours",
     label: "Time a caregiver has to answer an offer",
-    hint: "Offers close sooner if care starts sooner.",
+    hint: "If they decline or do not answer, the booking goes to the next caregiver on the family's list. Offers close sooner if care starts sooner.",
+    group: "shift",
+    parts: [{ label: "Hours", kind: "int", unit: "hours", min: 1, max: 72 }],
+  },
+  {
+    key: "admin_reserve_hours",
+    label: "Time kept for the team before care starts",
+    hint: "No offer to a caregiver runs into these last hours. If nobody has accepted by then, the team is alerted to find someone or refund.",
     group: "shift",
     parts: [{ label: "Hours", kind: "int", unit: "hours", min: 1, max: 72 }],
   },

@@ -38,7 +38,7 @@ export async function startEnrolment(): Promise<Enrolment> {
 }
 
 /** Checks a 6-digit code from the authenticator app; success raises the session to aal2. */
-export async function verifyTwoStep(input: { factorId: string; code: string }): Promise<ActionResult> {
+export async function verifyTwoStep(input: { factorId: string; code: string; reset?: boolean }): Promise<ActionResult> {
   const session = await staffOnly()
   const parsed = codeSchema.safeParse(input)
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
@@ -54,5 +54,5 @@ export async function verifyTwoStep(input: { factorId: string; code: string }): 
       fieldErrors: { code: "That code did not work. Codes change every 30 seconds: use the one showing now." },
     }
   }
-  redirect("/admin")
+  redirect(input.reset === true ? "/reset-password" : "/admin")
 }

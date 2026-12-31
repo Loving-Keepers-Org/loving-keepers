@@ -186,6 +186,36 @@ export const familyTemplates = {
     sms: `Loving Keepers: how was the care? Rate ${p.s("caregiver_first", "your caregiver")} here: ${booking(p)}`,
   }),
 
+  // The caregiver the family chose declined or did not answer, so the next one on their list was offered the booking.
+  caregiver_changed: (p: Payload): Rendered => ({
+    subject: `Your booking has gone to ${p.s("caregiver_first", "the next caregiver")}`,
+    text: email(
+      p.hello,
+      `Your first choice could not take ${p.care} from ${when(p.s("start_at"))}, so we have offered it to ${p.s("caregiver_first", "the next caregiver")}, the next caregiver on your list. Nothing changes in the price.`,
+      p.b("paid")
+        ? "If you would rather not go ahead, tell us and we will refund you in full."
+        : "You will see on the booking page when they confirm.",
+      booking(p),
+      signOff,
+    ),
+    sms: `Loving Keepers: your booking for ${when(p.s("start_at"))} has gone to ${p.s("caregiver_first", "the next caregiver")} on your list. ${booking(p)}`,
+  }),
+
+  // Nobody on the family's list took the booking: the team is looking for someone.
+  finding_caregiver: (p: Payload): Rendered => ({
+    subject: `We are finding a caregiver for ${p.care}`,
+    text: email(
+      p.hello,
+      `The caregivers on your list could not take ${p.care} from ${when(p.s("start_at"))}. Our team is now finding someone suitable and will contact you.`,
+      p.b("paid")
+        ? "If we cannot find anyone, you will get a full refund."
+        : "You have not been charged.",
+      booking(p),
+      signOff,
+    ),
+    sms: `Loving Keepers: we are finding a caregiver for ${when(p.s("start_at"))}. Our team will contact you. ${booking(p)}`,
+  }),
+
   caregiver_replaced_family: (p: Payload): Rendered => ({
     subject: `A new caregiver for ${p.care}`,
     text: email(

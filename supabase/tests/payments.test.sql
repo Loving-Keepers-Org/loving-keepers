@@ -3,6 +3,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(36);
+-- These tests cover split-at-payment (payouts_from_balance.test.sql covers paying from the balance).
+update public.settings set value = '"split_at_payment"' where key = 'payment_mode';
 -- These requests go through the team's shortlist, so direct booking is off here (direct_booking.test.sql covers it).
 update public.settings set value = '0' where key = 'direct_match_count';
 -- These fixtures use hourly requests, which are switched off on the live site.
@@ -28,7 +30,7 @@ grant select on p_ids to authenticated, service_role;
 update public.caregivers c set status = 'approved', travel_radius_km = 10, home_area_id = (select lekki from p_ids),
   age_groups = '{adult,older_adult}', years_experience = 3
 where c.id in ((select cg from p_ids), (select cg2 from p_ids));
-update public.caregivers set paystack_subaccount_code = 'ACCT_ngozi' where id = (select cg from p_ids);
+update public.caregivers set paystack_subaccount_code = 'ACCT_ngozi', paystack_recipient_code = 'RCP_ngozi' where id = (select cg from p_ids);
 insert into public.caregiver_services (caregiver_id, service_code, status)
 select id, 'companionship', 'approved' from public.caregivers where id in ((select cg from p_ids), (select cg2 from p_ids));
 insert into public.availability (caregiver_id, weekday, start_time, end_time)

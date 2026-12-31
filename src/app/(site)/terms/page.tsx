@@ -75,15 +75,18 @@ export default async function TermsPage() {
           </p>
           {rates && (
             <p>
-              Care is booked by the day, week or month, and the first visit can start {rates.minLeadTimeHours} hours after you book at
-              the earliest.
+              Care is booked by the day, week or month, up to {rates.maxAdvanceDays} days ahead. The first visit can start{" "}
+              {rates.minLeadTimeHours} hours after you book at the earliest, or {rates.reviewLeadTimeHours} hours for care our team
+              reviews first.
               {rates.careAssessmentFeeKobo > 0 &&
                 ` Some requests, such as special-needs care and bookings from abroad, need a care assessment first, for a fee of ${formatNaira(rates.careAssessmentFeeKobo)}.`}
             </p>
           )}
           <p>
             The caregiver you choose is sent the booking and can accept or decline it. Your booking is confirmed only when your payment has
-            been received. If the caregiver declines or cannot come, our team offers you another suitable caregiver or a full refund.
+            been received. If they decline or do not answer in time, we offer the booking to the next caregiver on your list at the same
+            price and tell you. If nobody on your list can take it, our team looks for another suitable caregiver, and if none can be
+            found, you get a full refund.
           </p>
           <p>Any change to hours, duties or price is made in the app and paid for before the extra care happens.</p>
         </>

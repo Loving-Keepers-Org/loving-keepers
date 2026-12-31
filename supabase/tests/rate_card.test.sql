@@ -62,7 +62,7 @@ select is(private.dated_uplift(8500000, 'weekly', '2027-02-01', array[1,2,3,4,5]
 select is(private.dated_uplift(1800000, 'shift', null, null), 0::bigint, 'no start date, no extra');
 select is((select count(*)::int from public.packages where active and (service_code is null or hours > 12)), 0, 'no any-service or live-in plan is on sale');
 
-select is((select value from public.settings where key = 'payment_mode'), '"split_at_payment"'::jsonb, 'launch payment mode');
+select is((select value from public.settings where key = 'payment_mode'), '"hold_and_release"'::jsonb, 'caregivers are paid from the Loving Keepers balance');
 select is((select value from public.settings where key = 'commission_bps'),
   '{"hourly": 2000, "shift": 2000, "weekly": 2000, "monthly": 1500}'::jsonb, 'commission 20% / 15%');
 select is((select value from public.settings where key = 'family_fee_bps'),

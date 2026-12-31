@@ -35,7 +35,7 @@ $$;
 update public.caregivers set application_submitted_at = now() where id = (select cg from n_ids);
 select is(pg_temp.sent('application_received', (select cgp from n_ids)), array['email', 'sms'], 'application received: email and text');
 update public.caregivers set status = 'approved', travel_radius_km = 10, home_area_id = (select lekki from n_ids),
-  age_groups = '{adult,older_adult}', years_experience = 4, paystack_subaccount_code = 'ACCT_halima'
+  age_groups = '{adult,older_adult}', years_experience = 4, paystack_subaccount_code = 'ACCT_halima', paystack_recipient_code = 'RCP_halima'
 where id = (select cg from n_ids);
 select is(pg_temp.sent('caregiver_approved', (select cgp from n_ids)), array['email', 'sms'], 'approved: email and text');
 update public.caregivers set application_submitted_at = now() + interval '1 second' where id = (select cg from n_ids);

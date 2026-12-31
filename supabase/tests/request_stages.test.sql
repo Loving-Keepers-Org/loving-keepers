@@ -22,7 +22,7 @@ select
 grant select on s_ids to authenticated, service_role;
 
 update public.caregivers c set status = 'approved', travel_radius_km = 10, home_area_id = (select lekki from s_ids),
-  age_groups = '{adult,older_adult}', years_experience = 3, application_submitted_at = now() - interval '30 days', paystack_subaccount_code = 'ACCT_' || left(c.id::text, 8)
+  age_groups = '{adult,older_adult}', years_experience = 3, application_submitted_at = now() - interval '30 days', paystack_subaccount_code = 'ACCT_' || left(c.id::text, 8), paystack_recipient_code = 'RCP_' || left(c.id::text, 8)
 where c.id = (select cg from s_ids);
 insert into public.caregiver_services (caregiver_id, service_code, status) select cg, 'companionship', 'approved' from s_ids;
 insert into public.availability (caregiver_id, weekday, start_time, end_time)

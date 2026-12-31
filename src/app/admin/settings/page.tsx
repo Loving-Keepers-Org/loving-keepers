@@ -89,10 +89,12 @@ export default async function SettingsPage() {
           <p>
             {mode === "split_at_payment"
               ? "Split at payment: Paystack sends the caregiver's share to their subaccount when the family pays."
-              : String(mode ?? "Not set")}
+              : mode === "hold_and_release"
+                ? "Paid from our balance: the family's payment comes to the Loving Keepers Paystack account, and each caregiver is sent their share by bank transfer once their payout is due."
+                : String(mode ?? "Not set")}
           </p>
           <p className="mt-2 text-muted-foreground">
-            Hold and release needs an escrow partner, which is not connected, so this cannot be changed here.
+            This cannot be changed here. Changing it affects how every caregiver is paid.
           </p>
         </Panel>
 

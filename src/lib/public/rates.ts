@@ -24,6 +24,10 @@ export type PublicRates = {
   holidays: { day: string; name: string }[]
   minHours: number
   minLeadTimeHours: number
+  /** Notice for care the team reviews first (sensitive care, care packages). */
+  reviewLeadTimeHours: number
+  /** How many days ahead a family can book. */
+  maxAdvanceDays: number
   reviewWindowHours: number
   payoutDelayHours: number
   familyCancellation: CancellationRule[]
@@ -105,6 +109,8 @@ async function loadRates(): Promise<PublicRates | null> {
       holidays: holidays.error ? [] : (holidays.data ?? []),
       minHours: Number(s.min_hours),
       minLeadTimeHours: Number(s.min_lead_time_hours),
+      reviewLeadTimeHours: Number(s.review_lead_time_hours ?? 72),
+      maxAdvanceDays: Number(s.max_advance_days ?? 90),
       reviewWindowHours: Number(s.review_window_hours),
       payoutDelayHours: Number(s.payout_delay_hours),
       familyCancellation: ((s.cancellation_rules as { family?: CancellationRule[] }).family ?? []).toSorted(

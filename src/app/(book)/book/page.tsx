@@ -94,7 +94,8 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
       rates={flowRates}
       initialService={typeof params.service === "string" ? params.service : undefined}
       minDate={addDays(today, Math.ceil(rates.minLeadTimeHours / 24))}
-      maxDate={addDays(today, 180)}
+      reviewMinDate={addDays(today, Math.ceil(rates.reviewLeadTimeHours / 24))}
+      maxDate={addDays(today, rates.maxAdvanceDays)}
       account={
         session
           ? { signedIn: true, firstName: session.profile.full_name.split(" ")[0] ?? "", isFamily: session.profile.role === "family" }

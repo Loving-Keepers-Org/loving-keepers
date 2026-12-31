@@ -20,7 +20,7 @@ export default async function PayoutsPage() {
         First, <Link className="underline underline-offset-4" href="/caregiver/agreement">read and accept the provider agreement</Link>.
       </p>
     )
-  } else if (caregiver.paystack_subaccount_code) {
+  } else if (caregiver.paystack_subaccount_code || caregiver.paystack_recipient_code) {
     body = (
       <>
         <p>

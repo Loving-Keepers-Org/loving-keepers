@@ -26,7 +26,7 @@ select
 grant select on v_ids to authenticated, service_role;
 
 update public.caregivers c set status = 'approved', travel_radius_km = 10, home_area_id = (select lekki from v_ids),
-  age_groups = '{adult,older_adult}', years_experience = 3, paystack_subaccount_code = 'ACCT_bisi_log'
+  age_groups = '{adult,older_adult}', years_experience = 3, paystack_subaccount_code = 'ACCT_bisi_log', paystack_recipient_code = 'RCP_bisi_log'
 where c.id in ((select cg from v_ids), (select cg2 from v_ids));
 insert into public.caregiver_services (caregiver_id, service_code, status)
 select id, 'companionship', 'approved' from public.caregivers where id in ((select cg from v_ids), (select cg2 from v_ids));

@@ -21,7 +21,7 @@ export default async function NewRequest({ searchParams }: { searchParams: Promi
     supabase.rpc("my_care_circles"),
     supabase.from("services").select("code, name, description, min_hours").eq("active", true).order("sort_order"),
     supabase.from("packages").select("code, name, kind, days, hours, service_code").eq("active", true).order("sort_order"),
-    supabase.from("settings").select("value").eq("key", "min_lead_time_hours").maybeSingle(),
+    supabase.from("settings").select("key, value").in("key", ["min_lead_time_hours", "max_advance_days"]),
   ])
 
   const recipients = [
@@ -52,7 +52,8 @@ export default async function NewRequest({ searchParams }: { searchParams: Promi
   }
 
   const today = lagosToday()
-  const leadHours = Number(lead.data?.value ?? 24)
+  const leadHours = Number(lead.data?.find((r) => r.key === "min_lead_time_hours")?.value ?? 24)
+  const maxDays = Number(lead.data?.find((r) => r.key === "max_advance_days")?.value ?? 90)
   return (
     <>
       <Link href="/family" className="inline-flex min-h-11 items-center underline underline-offset-4">
@@ -70,7 +71,7 @@ export default async function NewRequest({ searchParams }: { searchParams: Promi
             (p): WizardPackage => ({ code: p.code, name: p.name, kind: p.kind, days: p.days, hours: Number(p.hours), serviceCode: p.service_code }),
           )}
           minDate={addDays(today, Math.floor(leadHours / 24))}
-          maxDate={addDays(today, 180)}
+          maxDate={addDays(today, maxDays)}
           leadHours={leadHours}
           initialRecipient={recipients.some((r) => r.id === initial) ? initial : undefined}
         />

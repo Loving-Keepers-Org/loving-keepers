@@ -8,7 +8,7 @@ import { getMyCaregiver, getSetting, SIGNED_URL_SECONDS } from "@/lib/caregiver/
 import { CHECKS_WORDING_VERSION } from "@/content/check-consent"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { normalisePhone } from "@/lib/phone"
-import { createSubaccount, listBanks, paystackConfigured, resolveAccount } from "@/lib/paystack/client"
+import { createSubaccount, createTransferRecipient, listBanks, paystackConfigured, resolveAccount } from "@/lib/paystack/client"
 import { fieldErrorsFrom, type ActionResult } from "@/lib/validation/auth"
 import {
   aboutSchema,
@@ -384,14 +384,18 @@ export async function checkBankAccount(input: BankDetailsInput): Promise<ActionR
   }
 }
 
-/** Saves the payout account once: creates the Paystack subaccount and keeps only the bank name and last 4 digits. */
+/**
+ * Saves the payout account once: creates the Paystack transfer recipient Loving Keepers pays into (and,
+ * in split-at-payment mode, the subaccount Paystack splits payments to), and keeps only the bank name
+ * and last 4 digits.
+ */
 export async function saveBankDetails(input: BankDetailsInput): Promise<ActionResult> {
   const parsed = bankDetailsSchema.safeParse(input)
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
   const { session, caregiver } = await getMyCaregiver()
   if (caregiver.status !== "approved") return { ok: false, message: "You can add bank details once you are approved" }
   if (!caregiver.agreement_accepted_at) return { ok: false, message: "Accept the provider agreement first" }
-  if (caregiver.paystack_subaccount_code) {
+  if (caregiver.paystack_subaccount_code || caregiver.paystack_recipient_code) {
     // Changing where money goes is checked by a person, to stop account takeovers redirecting pay.
     return { ok: false, message: "To change your bank details, contact our team." }
   }
@@ -404,24 +408,33 @@ export async function saveBankDetails(input: BankDetailsInput): Promise<ActionRe
     ])
     const bank = banks.find((b) => b.code === parsed.data.bankCode)
     if (!bank) return { ok: false, fieldErrors: { bankCode: "Choose your bank from the list" } }
-    const commission = await getSetting<{ hourly: number }>("commission_bps")
-    const { subaccountCode } = await createSubaccount({
-      businessName: resolved.accountName || session.profile.full_name,
-      bankCode: bank.code,
-      accountNumber: parsed.data.accountNumber,
-      defaultCommissionPercent: (commission?.hourly ?? 2000) / 100,
-      email: session.profile.email,
-      caregiverId: caregiver.id,
-    })
+    const [commission, mode] = await Promise.all([getSetting<{ hourly: number }>("commission_bps"), getSetting<string>("payment_mode")])
+    const name = resolved.accountName || session.profile.full_name
+    const { recipientCode } = await createTransferRecipient({ name, bankCode: bank.code, accountNumber: parsed.data.accountNumber, caregiverId: caregiver.id })
+    const subaccountCode =
+      mode === "split_at_payment"
+        ? (
+            await createSubaccount({
+              businessName: name,
+              bankCode: bank.code,
+              accountNumber: parsed.data.accountNumber,
+              defaultCommissionPercent: (commission?.hourly ?? 2000) / 100,
+              email: session.profile.email,
+              caregiverId: caregiver.id,
+            })
+          ).subaccountCode
+        : null
     // Bank fields are protected from the browser, so server code writes them.
     const { error } = await createAdminClient()
       .from("caregivers")
       .update({
-        paystack_subaccount_code: subaccountCode,
+        paystack_recipient_code: recipientCode,
+        ...(subaccountCode ? { paystack_subaccount_code: subaccountCode } : {}),
         bank_name: bank.name,
         account_last4: parsed.data.accountNumber.slice(-4),
       })
       .eq("id", caregiver.id)
+      .is("paystack_recipient_code", null)
       .is("paystack_subaccount_code", null)
     if (error) return SAVE_FAILED
   } catch {

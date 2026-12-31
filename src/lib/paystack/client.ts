@@ -171,3 +171,51 @@ export async function listSuccessfulTransactions(from: Date, to: Date): Promise<
   }
   return out
 }
+
+/**
+ * A transfer recipient for the caregiver's bank account: where Loving Keepers sends their pay from
+ * its Paystack balance (payment mode hold_and_release).
+ */
+export async function createTransferRecipient(input: { name: string; accountNumber: string; bankCode: string; caregiverId: string }): Promise<{ recipientCode: string }> {
+  const data = await call<{ recipient_code: string }>("/transferrecipient", {
+    method: "POST",
+    body: JSON.stringify({
+      type: "nuban",
+      name: input.name,
+      account_number: input.accountNumber,
+      bank_code: input.bankCode,
+      currency: "NGN",
+      metadata: { caregiver_id: input.caregiverId },
+    }),
+  })
+  return { recipientCode: data.recipient_code }
+}
+
+export type TransferResult = { status: string; transferCode: string | null; reason: string | null }
+
+/** Sends a payout from the Loving Keepers balance. The reference makes a retry safe: Paystack refuses a second transfer with it. */
+export async function initiateTransfer(input: { amountKobo: number; recipientCode: string; reference: string; reason: string }): Promise<TransferResult> {
+  const data = await call<{ status: string; transfer_code?: string }>("/transfer", {
+    method: "POST",
+    body: JSON.stringify({
+      source: "balance",
+      amount: input.amountKobo,
+      recipient: input.recipientCode,
+      reference: input.reference,
+      reason: input.reason,
+      currency: "NGN",
+    }),
+  })
+  return { status: data.status, transferCode: data.transfer_code ?? null, reason: null }
+}
+
+/** Where a transfer stands, by our reference; null when Paystack has no transfer with it. */
+export async function verifyTransfer(reference: string): Promise<TransferResult | null> {
+  try {
+    const data = await call<{ status: string; transfer_code?: string; reason?: string; failures?: unknown }>(`/transfer/verify/${encodeURIComponent(reference)}`)
+    return { status: data.status, transferCode: data.transfer_code ?? null, reason: typeof data.reason === "string" ? data.reason : null }
+  } catch (e) {
+    if (e instanceof PaystackError && e.status === 404) return null
+    throw e
+  }
+}

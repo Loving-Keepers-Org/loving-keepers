@@ -158,7 +158,7 @@ export default async function CaregiverHome({ searchParams }: { searchParams: Pr
     ? null
     : !caregiver.agreement_accepted_at
       ? { href: "/caregiver/agreement", label: "Read and accept the agreement", text: "You are approved. Next, accept the provider agreement, then add the bank account we pay you into." }
-      : !caregiver.paystack_subaccount_code
+      : !(caregiver.paystack_subaccount_code || caregiver.paystack_recipient_code)
         ? { href: "/caregiver/payouts", label: "Add my bank account", text: "Add the bank account we pay you into. Then you are ready for offers." }
         : null
 

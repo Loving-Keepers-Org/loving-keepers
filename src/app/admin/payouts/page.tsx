@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { cn } from "cn"
 import { AdminNav } from "@/components/admin/admin-nav"
-import { PayoutQueue, type QueueRow } from "@/components/admin/money-controls"
+import { PayoutQueue, RetryPayout, type QueueRow } from "@/components/admin/money-controls"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { formatNaira } from "@/lib/money"
@@ -15,6 +15,7 @@ const TABS = [
   { key: "due", label: "Due" },
   { key: "on_hold", label: "On hold" },
   { key: "pending", label: "Not yet due" },
+  { key: "failed", label: "Failed" },
   { key: "released", label: "Paid" },
 ] as const
 type Tab = (typeof TABS)[number]["key"]
@@ -32,7 +33,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
     supabase
       .from("payouts")
       .select(
-        "id, booking_id, status, amount_kobo, held_kobo, released_kobo, eligible_at, released_at, bookings(start_at, status, care_recipients(name), booking_requests(services(name))), caregivers(profiles!caregivers_profile_id_fkey(full_name))",
+        "id, booking_id, status, amount_kobo, held_kobo, released_kobo, eligible_at, released_at, hold_reason, bookings(start_at, status, care_recipients(name), booking_requests(services(name))), caregivers(profiles!caregivers_profile_id_fkey(full_name))",
       )
       .order("eligible_at", { ascending: true, nullsFirst: false })
       .limit(500),
@@ -49,8 +50,11 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
     due: all.filter(isDue),
     on_hold: all.filter((p) => p.status === "on_hold"),
     pending: all.filter((p) => p.status === "pending" || (p.status === "eligible" && !isDue(p) && releasable(p) > 0)),
+    failed: all.filter((p) => p.status === "failed"),
     released: all.filter((p) => p.status === "released").reverse().slice(0, 100),
   }
+  // Paying from the Loving Keepers balance, payouts go out by themselves; split mode is marked by hand.
+  const automatic = mode?.value === "hold_and_release"
   const shown = groups[tab]
   const describe = (p: (typeof all)[number]) =>
     `${p.bookings?.booking_requests?.services?.name ?? "Care"} for ${p.bookings?.care_recipients?.name ?? "a client"}, ${p.bookings ? lagosDateTime(p.bookings.start_at) : ""}`
@@ -69,6 +73,11 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
     <>
       <AdminNav current="payouts" />
       <h1 className="text-3xl">Caregiver payouts</h1>
+      {automatic && (
+        <p className="mt-2 text-muted-foreground">
+          Payouts are sent automatically from the Loving Keepers Paystack balance once they are due. A failed transfer shows under Failed.
+        </p>
+      )}
       <nav aria-label="Payout status" className="mt-6">
         <ul className="flex flex-wrap gap-2">
           {TABS.map((t) => (
@@ -96,8 +105,26 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
           </p>
         ) : !shown.length ? (
           <p className="rounded-xl bg-card p-6 text-muted-foreground">Nothing here right now.</p>
-        ) : tab === "due" ? (
+        ) : tab === "due" && !automatic ? (
           <PayoutQueue rows={queue} splitMode={mode?.value === "split_at_payment"} />
+        ) : tab === "failed" ? (
+          <ul className="flex flex-col gap-2">
+            {shown.map((p) => (
+              <li key={p.id} className="flex flex-col gap-2 rounded-lg bg-card p-4 ring-1 ring-border">
+                <span className="flex flex-wrap justify-between gap-x-4 font-bold">
+                  <span>{p.caregivers?.profiles?.full_name ?? "Caregiver"}</span>
+                  <span className="tabular-nums">{formatNaira(releasable(p))}</span>
+                </span>
+                <span className="text-base text-muted-foreground">
+                  {describe(p)}. {p.hold_reason ?? "The transfer failed."}{" "}
+                  <Link href={`/admin/bookings/${p.booking_id}`} className="underline underline-offset-4">
+                    Booking
+                  </Link>
+                </span>
+                <RetryPayout payoutId={p.id} />
+              </li>
+            ))}
+          </ul>
         ) : (
           <ul className="flex flex-col gap-2">
             {shown.map((p) => (

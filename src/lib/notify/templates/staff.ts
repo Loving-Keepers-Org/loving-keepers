@@ -27,6 +27,38 @@ export const staffTemplates = {
     sms: `Loving Keepers: new caregiver application. ${SITE}/admin/caregivers/${p.s("caregiver_id")}`,
   }),
 
+  // Nobody on the list took a booking (or it needed review): find a caregiver, or cancel and refund.
+  booking_needs_caregiver: (p: Payload): Rendered => ({
+    subject: `${isUrgent(p.s("start_at")) ? "Urgent: " : ""}Booking needs a caregiver: ${p.s("service", "Care")}, ${when(p.s("start_at"))}`,
+    text: email(
+      `Nobody on the family's list has taken ${p.s("service", "care")} for ${p.s("recipient", "the family")}, starting ${when(p.s("start_at"))}.${p.b("paid") ? " The family has paid." : " The family has not paid yet."}`,
+      "Replace the caregiver from the booking page, or cancel it with a full refund if nobody can go. Nothing is cancelled automatically.",
+      `${SITE}/admin/bookings/${p.s("booking_id")}`,
+    ),
+    sms: `Loving Keepers: a booking for ${when(p.s("start_at"))} needs a caregiver. ${SITE}/admin/bookings/${p.s("booking_id")}`,
+  }),
+
+  booking_needs_caregiver_urgent: (p: Payload): Rendered => ({
+    subject: `Urgent: still no caregiver for ${when(p.s("start_at"))}`,
+    text: email(
+      `${p.s("service", "Care")} for ${p.s("recipient", "the family")} starts ${when(p.s("start_at"))} and still has no caregiver.`,
+      "Replace the caregiver now, or cancel with a full refund and call the family.",
+      `${SITE}/admin/bookings/${p.s("booking_id")}`,
+    ),
+    sms: `Loving Keepers: URGENT, still no caregiver for ${when(p.s("start_at"))}. ${SITE}/admin/bookings/${p.s("booking_id")}`,
+  }),
+
+  // A transfer from the Loving Keepers balance to a caregiver failed or was reversed.
+  payout_failed_staff: (p: Payload): Rendered => ({
+    subject: `Payout failed: ${naira(p.n("amount_kobo"))}`,
+    text: email(
+      `A transfer of ${naira(p.n("amount_kobo"))} to a caregiver did not go through. Paystack said: ${p.s("reason", "no reason given")}.`,
+      "Check the caregiver's bank details and your Paystack balance, then send it again from Payouts.",
+      `${SITE}/admin/payouts`,
+    ),
+    sms: `Loving Keepers: a caregiver payout of ${naira(p.n("amount_kobo"))} failed. ${SITE}/admin/payouts`,
+  }),
+
   request_new_staff: (p: Payload): Rendered => ({
     subject: `${isUrgent(p.s("start_at")) ? "Urgent: " : ""}New care request: ${p.s("service", "Care")}, ${when(p.s("start_at"))}`,
     text: email(

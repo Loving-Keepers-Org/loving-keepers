@@ -25,7 +25,7 @@ select
 grant select on h_ids to authenticated, service_role;
 
 update public.caregivers c set status = 'approved', travel_radius_km = 10, home_area_id = (select lekki from h_ids), age_groups = '{adult,older_adult}',
-  years_experience = 2, paystack_subaccount_code = 'ACCT_hard', application_submitted_at = now(), photo_path = c.id::text || '/me.jpg', bio = 'Kind and patient'
+  years_experience = 2, paystack_subaccount_code = 'ACCT_hard', paystack_recipient_code = 'RCP_hard', application_submitted_at = now(), photo_path = c.id::text || '/me.jpg', bio = 'Kind and patient'
 where c.id = (select cg from h_ids);
 insert into public.caregiver_services (caregiver_id, service_code, status) select cg, 'companionship', 'approved' from h_ids;
 insert into public.availability (caregiver_id, weekday, start_time, end_time) select cg, d, '07:00', '22:00' from h_ids, generate_series(0, 6) d;

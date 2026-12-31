@@ -2,6 +2,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(16);
+-- Requests here start sooner than the 72 hours reviewed care now needs (offer_rollover.test.sql covers that).
+update public.settings set value = '24' where key = 'review_lead_time_hours';
 
 -- ---------------------------------------------------------------- the packages
 select results_eq(
@@ -55,7 +57,7 @@ where p.user_id::text like '00000000-0000-0000-0000-0000000017c%';
 update public.caregivers c set
   status = 'approved', travel_radius_km = 10, home_area_id = (select lekki from cp_ids),
   age_groups = '{infant,child,teen,adult,older_adult}', years_experience = 2, languages = '{English}',
-  paystack_subaccount_code = 'ACCT_test'
+  paystack_subaccount_code = 'ACCT_test', paystack_recipient_code = 'RCP_test'
 where c.id in (select id from cp_cg);
 insert into public.caregiver_services (caregiver_id, service_code, status)
 select id, 'personal_care', 'approved' from cp_cg where who in ('Both', 'One');

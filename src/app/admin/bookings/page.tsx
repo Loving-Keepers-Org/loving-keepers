@@ -56,6 +56,14 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     if (service) r = r.eq("booking_requests.service_code", service)
     return r
   }
+  // Bookings nobody on the family's list took: the team finds a caregiver, or cancels and refunds.
+  const { data: searching } = await supabase
+    .from("bookings")
+    .select("id, start_at, status, caregiver_search_since, caregiver_search_urgent_at, care_recipients(name), booking_requests(services(name))")
+    .not("caregiver_search_since", "is", null)
+    .in("status", ["awaiting_payment", "confirmed"])
+    .order("start_at")
+    .limit(50)
   const [{ data: rows, error }, { data: areas }, { data: services }, ...counts] = await Promise.all([
     filtered(
       supabase
@@ -84,6 +92,32 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     <>
       <AdminNav current="bookings" />
       <h1 className="text-3xl">Bookings</h1>
+
+      {!!searching?.length && (
+        <section aria-labelledby="searching-heading" className="mt-6 rounded-xl bg-tint-marigold p-5">
+          <h2 id="searching-heading" className="text-xl">
+            Needs a caregiver ({searching.length})
+          </h2>
+          <p className="mt-1 text-base">
+            Nobody on the family&apos;s list took these. Replace the caregiver from the booking, or cancel it with a full refund. Nothing is
+            cancelled automatically.
+          </p>
+          <ul className="mt-3 flex flex-col gap-2">
+            {searching.map((b) => (
+              <li key={b.id}>
+                <Link href={`/admin/bookings/${b.id}`} className="font-bold underline underline-offset-4">
+                  {b.booking_requests?.services?.name ?? "Care"} for {b.care_recipients?.name ?? "a client"}, {lagosDateTime(b.start_at)}
+                </Link>
+                <span className="text-base">
+                  {" "}
+                  · {b.status === "confirmed" ? "paid" : "not paid yet"}
+                  {b.caregiver_search_urgent_at ? " · starts within 3 hours" : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <form method="get" className="mt-6 grid gap-4 rounded-xl bg-card p-5 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
         <input type="hidden" name="status" value={status} />

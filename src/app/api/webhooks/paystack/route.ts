@@ -1,12 +1,13 @@
 import { createAdminClient } from "@/lib/supabase/admin"
 import { kickOutbox } from "@/lib/notify/outbox"
-import { verifyTransaction, verifyWebhookSignature } from "@/lib/paystack/client"
+import { verifyTransaction, verifyTransfer, verifyWebhookSignature } from "@/lib/paystack/client"
 import type { Json } from "@/lib/supabase/database.types"
 
 // Paystack webhook. Order matters (PRD "Payments"):
 // 1. Check the x-paystack-signature header against the raw body.
 // 2. Ignore an event already processed (Paystack retries until it gets a 200).
 // 3. For a charge, ask Paystack's verify API for the real status and amount, and record only that.
+//    Transfers to caregivers (references LKT-...) are checked the same way.
 // The success page a family returns to never confirms a booking; only this does.
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -84,6 +85,19 @@ export async function POST(request: Request) {
         p_raw: (event.data ?? {}) as Json,
       })
       if (error) throw new Error(error.message)
+    } else if ((type === "transfer.success" || type === "transfer.failed" || type === "transfer.reversed") && event.data?.reference?.startsWith("LKT-")) {
+      // A caregiver payout from the Loving Keepers balance. As with charges, ask Paystack for the
+      // real status rather than trusting the event body.
+      const t = await verifyTransfer(event.data.reference)
+      if (t) {
+        const { error } = await db.rpc("record_payout_transfer", {
+          p_reference: event.data.reference,
+          p_status: t.status,
+          p_transfer_code: t.transferCode ?? undefined,
+          p_reason: t.reason ?? undefined,
+        })
+        if (error) throw new Error(error.message)
+      }
     }
   } catch (e) {
     console.error("Paystack webhook failed", type, e instanceof Error ? e.message : e)

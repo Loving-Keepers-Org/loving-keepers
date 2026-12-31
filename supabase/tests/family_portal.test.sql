@@ -2,6 +2,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(43);
+-- Requests here start sooner than the 72 hours reviewed care now needs (offer_rollover.test.sql covers that).
+update public.settings set value = '24' where key = 'review_lead_time_hours';
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000005f1', 'fam.one@example.test',     '{"role":"family","full_name":"Ada Okafor","country":"NG"}'),

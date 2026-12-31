@@ -29,7 +29,7 @@ grant select on d_cg to authenticated;
 update public.caregivers c set
   status = 'approved', travel_radius_km = 10, home_area_id = (select lekki from d_ids),
   age_groups = '{infant,child,teen,adult,older_adult}', years_experience = 2, languages = '{English}',
-  paystack_subaccount_code = 'ACCT_test'
+  paystack_subaccount_code = 'ACCT_test', paystack_recipient_code = 'RCP_test'
 where c.id in (select id from d_cg);
 update public.caregivers set years_experience = 9 where id = (select id from d_cg where who = 'Ada');
 insert into public.caregiver_services (caregiver_id, service_code, status)

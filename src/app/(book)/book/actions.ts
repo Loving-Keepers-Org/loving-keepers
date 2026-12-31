@@ -137,3 +137,58 @@ function rpcError(error: { code?: string; message: string; hint?: string | null 
   const field = error.hint ? RPC_FIELD[error.hint] : undefined
   return field ? { ok: false, reason: "invalid", fieldErrors: { [field]: error.message } } : { ok: false, reason: "invalid", message: error.message }
 }
+
+export type Availability = {
+  free: number
+  /** The team reviews this care first, so the count is a guide rather than the list the family will see. */
+  review: boolean
+  /** When nobody is free: the nearest start times (same day first, then the same time on later days). */
+  alternatives: { date: string; time: string; free: number }[]
+}
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+const UUID = /^[0-9a-f-]{36}$/i
+
+/**
+ * How many caregivers are free for a draft, before it is sent. Works without an account; the
+ * database only returns counts and nearby times, never who. Null when the draft is not far enough
+ * along to check, or the check fails (the flow then just says nothing).
+ */
+export async function checkAvailability(input: {
+  serviceCode: string
+  packageCode: string
+  areaId: string
+  lat: number | null
+  lng: number | null
+  ageBand: string
+  startDate: string
+  startTime: string
+  weekdays: number[]
+}): Promise<Availability | null> {
+  if (!input.serviceCode || !input.packageCode || !UUID.test(input.areaId) || !DATE.test(input.startDate) || !TIME.test(input.startTime)) return null
+  const located = input.lat !== null && input.lng !== null && withinNigeriaBounds(input.lat, input.lng)
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc("caregiver_availability", {
+    p_service_code: input.serviceCode,
+    p_package_code: input.packageCode,
+    p_area_id: input.areaId,
+    p_lat: located ? input.lat! : (null as unknown as number),
+    p_lng: located ? input.lng! : (null as unknown as number),
+    p_age_band: input.ageBand,
+    p_start_date: input.startDate,
+    p_start_time: input.startTime,
+    p_weekdays: input.weekdays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6),
+  })
+  if (error || !data || typeof data !== "object") return null
+  const d = data as { free?: unknown; review?: unknown; alternatives?: unknown }
+  return {
+    free: Number(d.free) || 0,
+    review: d.review === true,
+    alternatives: Array.isArray(d.alternatives)
+      ? d.alternatives
+          .filter((a): a is { date: string; time: string; free: number } => !!a && typeof a === "object" && DATE.test(String(a.date)) && TIME.test(String(a.time)))
+          .map((a) => ({ date: String(a.date), time: String(a.time), free: Number(a.free) || 0 }))
+      : [],
+  }
+}

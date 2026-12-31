@@ -4,6 +4,7 @@ create extension if not exists pgtap with schema extensions;
 select plan(37);
 -- These requests go through the team's shortlist, so direct booking is off here (direct_booking.test.sql covers it).
 update public.settings set value = '0' where key = 'direct_match_count';
+update public.settings set value = '"split_at_payment"' where key = 'payment_mode';
 -- These fixtures use hourly requests, which are switched off on the live site.
 update public.settings set value = 'true' where key = 'hourly_bookings';
 
@@ -30,7 +31,7 @@ grant select on k_ids to authenticated, service_role;
 
 -- Two suitable caregivers in Lekki; the third does not offer the service.
 update public.caregivers c set status = 'approved', travel_radius_km = 10, home_area_id = (select lekki from k_ids),
-  age_groups = '{adult,older_adult}', years_experience = 3, application_submitted_at = now() - interval '30 days', paystack_subaccount_code = 'ACCT_' || left(c.id::text, 8)
+  age_groups = '{adult,older_adult}', years_experience = 3, application_submitted_at = now() - interval '30 days', paystack_subaccount_code = 'ACCT_' || left(c.id::text, 8), paystack_recipient_code = 'RCP_' || left(c.id::text, 8)
 where c.id in (select cg1 from k_ids union all select cg2 from k_ids union all select cg3 from k_ids);
 insert into public.caregiver_services (caregiver_id, service_code, status)
 select c, 'companionship', 'approved' from k_ids, unnest(array[cg1, cg2]) c;
@@ -73,8 +74,8 @@ set local role authenticated;
 select throws_ok($$ update public.settings set value = '0' where key = 'min_hours' $$, 'P0001', 'Between 1 and 24 hours', 'zero minimum hours is refused');
 select throws_ok($$ update public.settings set value = '4.5' where key = 'min_hours' $$, 'P0001', null, 'and fractions');
 select throws_ok($$ update public.settings set value = '"6"' where key = 'min_hours' $$, 'P0001', null, 'and text');
-select throws_ok($$ update public.settings set value = '"hold_and_release"' where key = 'payment_mode' $$, 'P0001',
-  'Hold and release needs the escrow partner, which is not connected yet', 'hold and release cannot be switched on yet');
+select throws_ok($$ update public.settings set value = '"escrow"' where key = 'payment_mode' $$, 'P0001',
+  'Payment mode must be split_at_payment or hold_and_release', 'only the two payment modes are allowed');
 select throws_ok($$ update public.settings set value = '{"hourly": 6000, "shift": 2000, "weekly": 2000, "monthly": 1500}' where key = 'commission_bps' $$,
   'P0001', null, 'commission above 50% is refused');
 select throws_ok($$ update public.settings set value = '{"hourly": 2500, "shift": 2000, "weekly": 2000}' where key = 'commission_bps' $$,

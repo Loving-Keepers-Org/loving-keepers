@@ -28,7 +28,12 @@ export default async function HowItWorksPage() {
             <li>Any mobility, communication or personal care needs</li>
             <li>Anything else that helps us understand the request</li>
           </ul>
-          {rates && <p className="mt-3">Care starts at least {rates.minLeadTimeHours} hours after you ask, so we have time to match properly.</p>}
+          {rates && (
+            <p className="mt-3">
+              Everyday care can start {rates.minLeadTimeHours} hours after you ask. Care our team reviews first needs {rates.reviewLeadTimeHours}{" "}
+              hours, so we have time to talk to you and match properly. You can book up to {rates.maxAdvanceDays} days ahead.
+            </p>
+          )}
         </>
       ),
     },
@@ -42,7 +47,7 @@ export default async function HowItWorksPage() {
     },
     {
       title: "Payment and confirmation",
-      body: "You pay by card or bank transfer through Paystack, and your caregiver confirms the booking in the app. If they cannot take it, our team offers you another suitable caregiver or a full refund.",
+      body: "You pay by card or bank transfer through Paystack, and your caregiver confirms the booking in the app. If they cannot take it, we offer it to the next caregiver on your list. If nobody on your list can, our team finds another suitable caregiver or refunds you in full.",
     },
     {
       title: "Care begins",

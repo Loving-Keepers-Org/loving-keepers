@@ -7,7 +7,7 @@ import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { issueRefund, previewRefund, recordOfferAnswer, releasePayouts, reopenOffer, resolveFlag, resolveIssue, setReviewVisible, type RefundPreview } from "@/app/admin/bookings/actions"
+import { issueRefund, previewRefund, recordOfferAnswer, releasePayouts, reopenOffer, resolveFlag, resolveIssue, retryPayout, setReviewVisible, type RefundPreview } from "@/app/admin/bookings/actions"
 import { formatNaira, nairaToKobo } from "@/lib/money"
 
 type Who = "family" | "caregiver" | "other"
@@ -258,6 +258,31 @@ export function PayoutQueue({ rows, splitMode }: { rows: QueueRow[]; splitMode: 
           records that the money is theirs to keep; it does not move money.
         </p>
       )}
+    </div>
+  )
+}
+
+/** A payout whose transfer failed: send it again once the bank details or balance are sorted out. */
+export function RetryPayout({ payoutId }: { payoutId: string }) {
+  const [message, setMessage] = useState<{ tone: "error" | "info"; text: string } | null>(null)
+  const [pending, start] = useTransition()
+  return (
+    <div className="flex flex-col gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        className="self-start"
+        loading={pending}
+        onClick={() =>
+          start(async () => {
+            const res = await retryPayout(payoutId)
+            setMessage({ tone: res.ok ? "info" : "error", text: res.message ?? (res.ok ? "Queued." : "That did not save.") })
+          })
+        }
+      >
+        Send again
+      </Button>
+      {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
     </div>
   )
 }
