@@ -32,7 +32,7 @@ export default async function PlacementPayPage({ params, searchParams }: { param
             Paid {lagosDateTime(v.paid_at)}. {v.start_on ? `Your caregiver starts on ${day(v.start_on)}. ` : ""}
             {v.guarantee_until ? `If they leave or are not suitable before ${day(v.guarantee_until)}, tell us and we will find a replacement at no extra charge.` : ""}
           </p>
-          <p className="mt-2 text-muted-foreground">A receipt is on its way to {v.email}. Your coordinator will follow up after the start.</p>
+          <p className="mt-2 text-muted-foreground">A receipt is on its way to {v.email}. Our team will follow up after the start.</p>
         </div>
       ) : paying ? (
         <div className="mt-6 rounded-2xl bg-surface p-6 ring-1 ring-line" role="status">
@@ -48,7 +48,7 @@ export default async function PlacementPayPage({ params, searchParams }: { param
           <Link href="/contact" className="underline underline-offset-4">
             contact us
           </Link>{" "}
-          and your coordinator will help.
+          and our team will help.
         </p>
       ) : (
         <>

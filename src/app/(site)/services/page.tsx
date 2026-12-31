@@ -90,7 +90,7 @@ export default async function ServicesPage() {
               <h2 className="mt-5 text-2xl sm:text-3xl">{s.name}</h2>
               {fromLine(rates, s.code) && <p className="mt-2 font-bold">{fromLine(rates, s.code)}</p>}
               <p className="mt-3">{SERVICE_DETAIL[s.code]?.intro ?? s.description}</p>
-              {s.needsReview && <p className="mt-3 text-muted-foreground">A coordinator reviews the request with you before matching.</p>}
+              {s.needsReview && <p className="mt-3 text-muted-foreground">Our team reviews the request with you before matching.</p>}
               <Link href={`/book?service=${s.code}`} className={`${secondaryButton} mt-6`}>
                 Book this service
               </Link>
@@ -135,7 +135,7 @@ export default async function ServicesPage() {
 
       <CallToAction
         title="Need something different?"
-        body="Choose any mix of help, daytime, overnight, live-in or round-the-clock care, on the days and hours that suit you. A coordinator prices it for you."
+        body="Choose any mix of help, daytime, overnight, live-in or round-the-clock care, on the days and hours that suit you. Our team prices it for you."
         href="/build-your-care"
         label="Build your care"
         secondary={{ href: "/pricing", label: "See prices" }}

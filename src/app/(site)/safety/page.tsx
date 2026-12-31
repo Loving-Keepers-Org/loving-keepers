@@ -63,7 +63,7 @@ export default async function SafetyPage() {
             ))}
           </ol>
           <p className="mt-12 max-w-[60ch] text-lg">
-            Caregivers&apos; documents and check results are kept in private storage that only our coordinators can open,
+            Caregivers&apos; documents and check results are kept in private storage that only our team can open,
             through links that expire after a few minutes.
           </p>
         </div>
@@ -74,11 +74,11 @@ export default async function SafetyPage() {
           <div>
             <H2>A person confirms every match</H2>
             <p className="mt-4 max-w-[52ch] text-lg">
-              We never match on availability alone. A coordinator looks at the needs of the person receiving care, checks
+              We never match on availability alone. Our team looks at the needs of the person receiving care, checks
               the caregiver is right for your family and confirms before you see their profile.
             </p>
             <p className="mt-4 max-w-[52ch] text-lg text-muted-foreground">
-              Personal care, mother and baby support and special-needs care always get a conversation with a coordinator first.
+              Personal care, mother and baby support and special-needs care always get a conversation with our team first.
             </p>
           </div>
           <div>
@@ -104,7 +104,7 @@ export default async function SafetyPage() {
           <div>
             <h3 className="text-2xl">An emergency button</h3>
             <p className="mt-3 text-lg text-muted-foreground">
-              It alerts our coordinator and your emergency contact at once, and opens an incident record. In a medical
+              It alerts our team and your emergency contact at once, and opens an incident record. In a medical
               emergency, call {rates?.emergencyNumber ?? "112"} first.
             </p>
           </div>
@@ -129,7 +129,7 @@ export default async function SafetyPage() {
               "The caregiver sees the exact address and care notes only once a booking is confirmed and paid",
               "The Special Needs Support Passport is shared only with the caregiver assigned to that booking",
               "Contacts you add see only the people you choose",
-              "Our coordinators use two-step sign-in, and every change they make is recorded",
+              "Our team uses two-step sign-in, and every change we make is recorded",
               "Card payments are handled by Paystack. We never see or store your card number",
             ]}
           />

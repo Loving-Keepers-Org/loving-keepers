@@ -30,12 +30,12 @@ export const templates = {
 
   alertEmergencyContact(c: AlertContext, contactName: string) {
     const who = c.raisedByRole === "caregiver" ? `${c.caregiverName.split(" ")[0]}, ${c.recipientFirstName}'s caregiver,` : "The family"
-    const call = c.coordinatorPhone ? ` Call the coordinator on ${c.coordinatorPhone}.` : ""
+    const call = c.coordinatorPhone ? ` Call our team on ${c.coordinatorPhone}.` : ""
     return {
       sms:
         c.kind === "emergency"
-          ? `Loving Keepers: ${contactName}, ${who} pressed the emergency button during today's care. A coordinator has been told.${call} If life is at risk call ${c.emergencyNumber}.`
-          : `Loving Keepers: ${contactName}, ${who} reported a problem during ${c.recipientFirstName}'s care. A coordinator has been told and will follow up.${call}`,
+          ? `Loving Keepers: ${contactName}, ${who} pressed the emergency button during today's care. Our team has been told.${call} If life is at risk call ${c.emergencyNumber}.`
+          : `Loving Keepers: ${contactName}, ${who} reported a problem during ${c.recipientFirstName}'s care. Our team has been told and will follow up.${call}`,
     }
   },
 }

@@ -6,7 +6,7 @@ import { Field, FormMessage } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 import { answerOffer } from "@/app/caregiver/shift-actions"
 
-/** Accept, or decline with a reason. Answers cannot be changed in the app; the coordinator can. */
+/** Accept, or decline with a reason. Answers cannot be changed in the app; an admin can. */
 export function OfferAnswer({ offerId }: { offerId: string }) {
   const [declining, setDeclining] = useState(false)
   const [reason, setReason] = useState("")
@@ -31,7 +31,7 @@ export function OfferAnswer({ offerId }: { offerId: string }) {
       {error && <FormMessage tone="error">{error}</FormMessage>}
       {declining ? (
         <>
-          <Field id={`reason-${offerId}`} label="Why can you not take it?" hint="The coordinator reads this." error={reasonError ?? undefined}>
+          <Field id={`reason-${offerId}`} label="Why can you not take it?" hint="Our team reads this." error={reasonError ?? undefined}>
             {(a) => <Textarea {...a} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />}
           </Field>
           <div className="flex flex-wrap gap-3">

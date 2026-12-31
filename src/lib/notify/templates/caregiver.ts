@@ -9,7 +9,7 @@ export const caregiverTemplates = {
     text: email(
       p.hello,
       "Thank you for joining the Loving Keepers caregiver waitlist.",
-      `We're opening in a few areas first. When we start taking applications${p.s("state") ? ` in ${p.s("state")}` : " near you"}, a coordinator will contact you with the next steps: an online application, ID and reference checks, and a short interview.`,
+      `We're opening in a few areas first. When we start taking applications${p.s("state") ? ` in ${p.s("state")}` : " near you"}, our team will contact you with the next steps: an online application, ID and reference checks, and a short interview.`,
       "Applying and the checks are free. We will never ask you to pay to join.",
       `While you wait, you can read how working with us works: ${SITE}/for-caregivers`,
       signOff,
@@ -21,11 +21,11 @@ export const caregiverTemplates = {
     subject: "We have your application",
     text: email(
       p.hello,
-      "Thank you for applying to Loving Keepers. A coordinator will review your application, check your ID, address and references, and contact you about an interview and a practical assessment.",
+      "Thank you for applying to Loving Keepers. Our team will review your application, check your ID, address and references, and contact you about an interview and a practical assessment.",
       `You can see where your application is at any time: ${SITE}/caregiver`,
       signOff,
     ),
-    sms: `Loving Keepers: we have your application. A coordinator will contact you about the next steps. ${SITE}/caregiver`,
+    sms: `Loving Keepers: we have your application. Our team will contact you about the next steps. ${SITE}/caregiver`,
   }),
 
   caregiver_approved: (p: Payload): Rendered => ({
@@ -85,7 +85,7 @@ export const caregiverTemplates = {
       text: email(
         p.hello,
         `${naira(p.n("amount_kobo"))} for ${p.s("service", "care")} on ${when(p.s("start_at"))} is yours.`,
-        held > 0 ? `${naira(held)} is still held while a coordinator looks into an issue the family raised. You will hear when it is decided.` : null,
+        held > 0 ? `${naira(held)} is still held while our team looks into an issue the family raised. You will hear when it is decided.` : null,
         `Paystack sends it to your bank on its settlement schedule. See all your earnings: ${SITE}/caregiver/earnings`,
         signOff,
       ),
@@ -99,11 +99,11 @@ export const caregiverTemplates = {
       subject: `The family raised an issue about ${when(p.s("start_at"))}`,
       text: email(
         p.hello,
-        `The family raised ${disputed > 0 ? "a dispute" : "a complaint"} about the booking on ${when(p.s("start_at"))}. A coordinator will call you to hear your side.`,
-        disputed > 0 ? `${naira(disputed)} of your pay is held until it is decided. The rest is paid as normal.` : "Your pay is not affected unless the coordinator decides otherwise.",
+        `The family raised ${disputed > 0 ? "a dispute" : "a complaint"} about the booking on ${when(p.s("start_at"))}. Our team will call you to hear your side.`,
+        disputed > 0 ? `${naira(disputed)} of your pay is held until it is decided. The rest is paid as normal.` : "Your pay is not affected unless our team decides otherwise.",
         signOff,
       ),
-      sms: `Loving Keepers: the family raised an issue about ${when(p.s("start_at"))}. A coordinator will call you.`,
+      sms: `Loving Keepers: the family raised an issue about ${when(p.s("start_at"))}. Our team will call you.`,
     }
   },
 
@@ -112,11 +112,11 @@ export const caregiverTemplates = {
     text: email(
       p.hello,
       "Good news: your ID, address and reference checks are done. The next step is an interview and a short practical assessment.",
-      "A coordinator will phone you to arrange a time. Please keep your phone close.",
+      "Our team will phone you to arrange a time. Please keep your phone close.",
       `${SITE}/caregiver`,
       signOff,
     ),
-    sms: "Loving Keepers: your checks are done. A coordinator will phone you to arrange your interview.",
+    sms: "Loving Keepers: your checks are done. Our team will phone you to arrange your interview.",
   }),
 
   caregiver_rejected: (p: Payload): Rendered => ({
@@ -134,11 +134,11 @@ export const caregiverTemplates = {
     subject: "Your Loving Keepers account is on hold",
     text: email(
       p.hello,
-      "Your account is on hold while a coordinator reviews it. You will not receive new offers until then.",
-      "A coordinator will contact you. If you have questions, write to hello@lovingkeepers.com.",
+      "Your account is on hold while our team reviews it. You will not receive new offers until then.",
+      "Our team will contact you. If you have questions, write to hello@lovingkeepers.com.",
       signOff,
     ),
-    sms: "Loving Keepers: your account is on hold while a coordinator reviews it. They will contact you.",
+    sms: "Loving Keepers: your account is on hold while our team reviews it. We will contact you.",
   }),
 
   document_rejected: (p: Payload): Rendered => {
@@ -147,7 +147,7 @@ export const caregiverTemplates = {
       subject: `Please upload your ${doc} again`,
       text: email(
         p.hello,
-        `A coordinator could not accept the ${doc} you uploaded.`,
+        `Our team could not accept the ${doc} you uploaded.`,
         p.s("note") ? `Why: ${p.s("note")}` : null,
         `Upload a new one here:\n${SITE}/caregiver/application/documents`,
         signOff,
@@ -178,8 +178,8 @@ export const caregiverTemplates = {
       text: email(
         p.hello,
         ok
-          ? `A coordinator has approved you for ${service}. You can now receive offers for it.`
-          : `A coordinator has not approved you for ${service} for now. Your other services are not affected. A coordinator can tell you why.`,
+          ? `Our team has approved you for ${service}. You can now receive offers for it.`
+          : `Our team has not approved you for ${service} for now. Your other services are not affected. We can tell you why.`,
         `${SITE}/caregiver`,
         signOff,
       ),
@@ -191,7 +191,7 @@ export const caregiverTemplates = {
     subject: "A reliability strike was recorded",
     text: email(
       p.hello,
-      `A coordinator recorded a reliability strike on your account${p.s("start_at") ? ` for the booking on ${when(p.s("start_at"))}` : ""}.`,
+      `Our team recorded a reliability strike on your account${p.s("start_at") ? ` for the booking on ${when(p.s("start_at"))}` : ""}.`,
       p.s("reason") ? `Reason: ${p.s("reason")}` : null,
       "Too many strikes in a short time puts your account on hold. If you think this is wrong, write to hello@lovingkeepers.com.",
       signOff,
@@ -203,7 +203,7 @@ export const caregiverTemplates = {
     subject: `You are no longer on the booking for ${when(p.s("start_at"))}`,
     text: email(
       p.hello,
-      `A coordinator has given the booking for ${p.s("service", "care")} on ${when(p.s("start_at"))} to another caregiver. You do not need to go.`,
+      `Our team has given the booking for ${p.s("service", "care")} on ${when(p.s("start_at"))} to another caregiver. You do not need to go.`,
       "If you have questions, write to hello@lovingkeepers.com.",
       `${SITE}/caregiver`,
       signOff,

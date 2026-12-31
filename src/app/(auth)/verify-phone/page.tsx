@@ -17,7 +17,7 @@ export default async function VerifyPhonePage() {
   return (
     <AuthShell
       title="Verify your phone"
-      intro="We text a 6-digit code to the number below. Coordinators use this number to reach you about bookings."
+      intro="We text a 6-digit code to the number below. Our team uses this number to reach you about bookings."
     >
       <VerifyPhoneForm initialPhone={phone ?? ""} />
     </AuthShell>

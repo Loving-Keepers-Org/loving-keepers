@@ -170,7 +170,7 @@ export default async function HowItWorksPage() {
             <div>
               <h3 className="text-2xl">The caregiver can&apos;t come</h3>
               <p className="mt-3">
-                Our coordinator is alerted straight away and offers you a replacement or a full refund.
+                Our team is alerted straight away and offers you a replacement or a full refund.
               </p>
             </div>
             <div>
@@ -182,7 +182,7 @@ export default async function HowItWorksPage() {
             <div>
               <h3 className="text-2xl">There is an emergency</h3>
               <p className="mt-3">
-                The caregiver or you can press the emergency button in the app, which alerts our coordinator and your emergency
+                The caregiver or you can press the emergency button in the app, which alerts our team and your emergency
                 contact. In a medical emergency, call {rates?.emergencyNumber ?? "112"} first.
               </p>
             </div>

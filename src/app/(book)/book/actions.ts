@@ -79,7 +79,7 @@ export async function sendBooking(input: BookingDraft): Promise<SendResult> {
         area_id: d.areaId,
         emergency_contact_name: d.emergencyContactName,
         emergency_contact_phone: normalisePhone(d.emergencyContactPhone) ?? d.emergencyContactPhone,
-        // From a chosen address suggestion; helps coordinators find caregivers who live near.
+        // From a chosen address suggestion; helps admins find caregivers who live near.
         ...(withinNigeriaBounds(d.lat, d.lng) ? { lat: d.lat, lng: d.lng } : {}),
       })
       .select("id")
@@ -94,7 +94,7 @@ export async function sendBooking(input: BookingDraft): Promise<SendResult> {
   }
 
   // Special-needs care: what they wrote about communication and routines goes into the person's
-  // Support Passport, which coordinators and the matched caregiver read. Fields already filled in
+  // Support Passport, which admins and the matched caregiver read. Fields already filled in
   // (from the family portal) are kept unless something new was written.
   if (includesSpecialNeeds(d.serviceCode) && (d.communication || d.routines)) {
     const { data: passport } = await supabase.from("support_passports").select("communication, routines").eq("care_recipient_id", recipientId).maybeSingle()

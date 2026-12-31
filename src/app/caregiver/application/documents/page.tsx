@@ -26,7 +26,7 @@ export default async function DocumentsStep() {
     <WizardShell
       current="documents"
       missing={missing}
-      intro="Files are kept private. Only Loving Keepers coordinators can open them. PDF, JPG or PNG, up to 10 MB each."
+      intro="Files are kept private. Only the Loving Keepers team can open them. PDF, JPG or PNG, up to 10 MB each."
     >
       <Panel title="Documents">
         <div className="flex flex-col gap-6">
@@ -65,7 +65,7 @@ export default async function DocumentsStep() {
       </Panel>
       <Panel title="Two references">
         <p className="mb-4 text-muted-foreground">
-          People who know your work and agree to a short call from a coordinator. Not family members.
+          People who know your work and agree to a short call from our team. Not family members.
         </p>
         <References references={references ?? []} />
       </Panel>

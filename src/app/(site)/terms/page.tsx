@@ -3,6 +3,8 @@ import { CancellationList, feeSentence } from "@/components/site/blocks"
 import { LegalPage, type LegalSection } from "@/components/site/legal"
 import { COMPANY } from "@/content/company"
 import { formatNaira } from "@/lib/money"
+import { PLACEMENT_FEE_KIND_LABEL, PLACEMENT_FEE_KINDS } from "@/lib/placement-fee"
+import { getPlacementTerms } from "@/lib/public/placement"
 import { disputeSentence, getPublicRates } from "@/lib/public/rates"
 import { pageMetadata } from "@/lib/site/metadata"
 
@@ -11,12 +13,12 @@ export const revalidate = 600
 export const metadata = pageMetadata({
   title: "Terms of use",
   description:
-    "The terms for booking caregivers through Loving Keepers: accounts, booking, prices and fees, cancelling, problems after a visit, and working with caregivers.",
+    "The terms for booking caregivers through Loving Keepers: accounts, booking, prices and fees, cancelling, problems after a visit, custom placements, and working with caregivers.",
   path: "/terms",
 })
 
 export default async function TermsPage() {
-  const rates = await getPublicRates()
+  const [rates, placement] = await Promise.all([getPublicRates(), getPlacementTerms()])
   const contact = COMPANY.email ? <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> : "the contact details at the foot of this page"
 
   const sections: LegalSection[] = [
@@ -67,8 +69,8 @@ export default async function TermsPage() {
       body: (
         <>
           <p>
-            You tell us who needs care, what kind and when. A coordinator checks which caregivers are approved for that service, cover your
-            area and are free for every visit, and sends you a short list to choose from. A coordinator confirms every match.
+            You tell us who needs care, what kind and when. Our team checks which caregivers are approved for that service, cover your
+            area and are free for every visit, and sends you a short list to choose from. Our team confirms every match.
           </p>
           {rates && (
             <p>
@@ -80,7 +82,7 @@ export default async function TermsPage() {
           )}
           <p>
             The caregiver you choose is sent the booking and can accept or decline it. Your booking is confirmed only when your payment has
-            been received. If the caregiver declines or cannot come, a coordinator offers you another suitable caregiver or a full refund.
+            been received. If the caregiver declines or cannot come, our team offers you another suitable caregiver or a full refund.
           </p>
           <p>Any change to hours, duties or price is made in the app and paid for before the extra care happens.</p>
         </>
@@ -143,7 +145,7 @@ export default async function TermsPage() {
           <li>Treat caregivers with respect and give them a safe place to work.</li>
           <li>Do not ask caregivers to do nursing or medical tasks, or work they did not agree to.</li>
           <li>
-            In an emergency, call {rates?.emergencyNumber ?? "112"} first, then press the emergency button in the app so our coordinator is
+            In an emergency, call {rates?.emergencyNumber ?? "112"} first, then press the emergency button in the app so our team is
             alerted.
           </li>
           <li>We can suspend or close an account for abuse, harassment, false details or not paying.</li>
@@ -164,6 +166,41 @@ export default async function TermsPage() {
               {rates.buyoutMonths === 1 ? "month" : "months"} of their pay applies.
             </p>
           ) : null}
+        </>
+      ),
+    },
+    {
+      id: "placements",
+      heading: "Custom placements",
+      body: (
+        <>
+          <p>
+            A <Link href="/custom-placement">custom placement</Link> is for a family who wants a dedicated caregiver to employ directly, for
+            example a long-term, live-in or relocation arrangement. It is different from booking care by the day, week or month.
+          </p>
+          <ul>
+            <li>Sending a placement enquiry does not confirm a placement. Our team reviews your needs and contacts you about the next steps.</li>
+            <li>
+              The placement fee is a one-time fee for each caregiver placed:{" "}
+              {PLACEMENT_FEE_KINDS.map((k) => `${PLACEMENT_FEE_KIND_LABEL[k].toLowerCase()} ${formatNaira(placement.fees[k])}`).join(", ")}, with{" "}
+              {formatNaira(placement.fees.urgent)} added for an urgent start within 7 days. The fee you pay is the one shown on your payment
+              link.
+            </li>
+            <li>The fee is paid in full once you have chosen your caregiver, before they start.</li>
+            <li>
+              If the caregiver leaves or is not suitable within {placement.guaranteeDays} days of their start date, we find you a replacement
+              at no extra charge.
+            </li>
+            <li>The fee is not refunded in cash once a caregiver has been placed.</li>
+            <li>
+              The fee is only for finding, checking and matching the caregiver, and for our follow-up. It does not include the caregiver&apos;s
+              salary or any relocation or transport costs.
+            </li>
+            <li>
+              You employ the caregiver directly and pay their salary yourself. Before the placement begins, you agree the employment terms,
+              duties, working hours, accommodation and rest arrangements with them.
+            </li>
+          </ul>
         </>
       ),
     },

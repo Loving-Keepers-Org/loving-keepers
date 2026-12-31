@@ -44,7 +44,7 @@ export default async function FaqPage() {
       </Section>
       <CallToAction
         title="Still have a question?"
-        body="Create an account and a coordinator can help with your request, or read how booking works."
+        body="Create an account and our team can help with your request, or read how booking works."
         secondary={{ href: "/how-it-works", label: "How booking works" }}
       />
     </>

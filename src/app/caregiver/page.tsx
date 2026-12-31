@@ -11,10 +11,10 @@ import { IdCheckButton } from "@/components/caregiver/id-check"
 export const metadata: Metadata = { title: "Your caregiver dashboard | Loving Keepers" }
 
 const STATUS_TEXT: Record<string, string> = {
-  applied: "A coordinator will review your application and contact you.",
-  checks: "A coordinator is checking your ID, address and references.",
-  interview: "A coordinator will contact you to arrange your interview and practical assessment.",
-  suspended: "Your account is on hold while a coordinator reviews it. They will contact you.",
+  applied: "Our team will review your application and contact you.",
+  checks: "Our team is checking your ID, address and references.",
+  interview: "Our team will contact you to arrange your interview and practical assessment.",
+  suspended: "Your account is on hold while our team reviews it. We will contact you.",
   rejected: "Your application was not successful this time. Contact us if you have questions.",
 }
 
@@ -27,7 +27,7 @@ const textLink = "inline-flex min-h-11 items-center underline underline-offset-4
 const fmtDate = (d: string) =>
   new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "Africa/Lagos" }).format(new Date(d))
 
-/** The online NIN check, while the application is with the coordinators. Null when there is nothing to show. */
+/** The online NIN check, while the application is with the admins. Null when there is nothing to show. */
 async function IdCheckPanel({ returned }: { returned: boolean }) {
   const { caregiver, supabase } = await getMyCaregiver()
   if (!diditConfigured() || !["applied", "checks"].includes(caregiver.status)) return null
@@ -55,14 +55,14 @@ async function IdCheckPanel({ returned }: { returned: boolean }) {
   if (latest === "In Review") {
     return (
       <Panel title="Your NIN check">
-        <p>Your NIN check is being reviewed. A coordinator will contact you if they need anything.</p>
+        <p>Your NIN check is being reviewed. Our team will contact you if we need anything.</p>
       </Panel>
     )
   }
   if (latest === "Declined" && sessions.length >= MAX_ID_CHECK_ATTEMPTS) {
     return (
       <Panel title="Your NIN check">
-        <p>The online check did not work for you. A coordinator will contact you to check your ID another way.</p>
+        <p>The online check did not work for you. Our team will contact you to check your ID another way.</p>
       </Panel>
     )
   }
@@ -110,7 +110,7 @@ export default async function CaregiverHome({ searchParams }: { searchParams: Pr
       <>
         <h1 className="text-3xl">{started ? `Welcome back, ${firstName}` : `Welcome, ${firstName}`}</h1>
         <p className="mt-3 text-muted-foreground">
-          Finish your application so a coordinator can review it. It takes about 15 minutes, and your answers are saved as
+          Finish your application so our team can review it. It takes about 15 minutes, and your answers are saved as
           you go.
         </p>
         <div className="mt-8">

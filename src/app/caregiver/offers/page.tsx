@@ -62,7 +62,7 @@ export default async function OffersPage() {
                 <dt className="font-bold">Who</dt>
                 <dd>{AGE_BAND_LABEL[o.age_band]}. Name and address are shown once the family has paid.</dd>
                 <dt className="font-bold">Duties</dt>
-                <dd className="whitespace-pre-line">{o.duties || "The coordinator will go through them with you."}</dd>
+                <dd className="whitespace-pre-line">{o.duties || "Our team will go through them with you."}</dd>
                 <dt className="font-bold">Transport</dt>
                 <dd>
                   {o.transport_at_cost
@@ -77,10 +77,10 @@ export default async function OffersPage() {
                 <dd>
                   {o.coordinator_phone ? (
                     <a href={`tel:${o.coordinator_phone}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
-                      Call the coordinator on {o.coordinator_phone}
+                      Call our team on {o.coordinator_phone}
                     </a>
                   ) : (
-                    "Reply to the message we sent you and a coordinator will call."
+                    "Reply to the message we sent you and our team will call."
                   )}
                 </dd>
               </dl>

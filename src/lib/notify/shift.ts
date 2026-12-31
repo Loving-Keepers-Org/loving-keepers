@@ -18,9 +18,9 @@ export type AlertResult = {
 }
 
 /**
- * Opens the incident or emergency (the database checks who may) and alerts every active coordinator
+ * Opens the incident or emergency (the database checks who may) and alerts every admin
  * and admin, plus the recipient's emergency contact. What was and was not delivered is stored on the
- * issue so coordinators can phone anyone the messages missed.
+ * issue so admins can phone anyone the messages missed.
  */
 export async function raiseAlert(
   supabase: Client,
@@ -36,7 +36,7 @@ export async function raiseAlert(
     .single()
   if (error || !a) {
     if (error?.code === "P0001") return { ok: false, message: error.message, field: error.hint ?? undefined }
-    return { ok: false, message: "That did not go through. Call the coordinator, and in danger call 112." }
+    return { ok: false, message: "That did not go through. Call our team, and in danger call 112." }
   }
 
   const ctx: AlertContext = {
@@ -63,7 +63,7 @@ export async function raiseAlert(
 }
 
 /**
- * Messages every active coordinator and admin (email and text) and, when given, texts the emergency
+ * Messages every admin (email and text) and, when given, texts the emergency
  * contact. Stores what was and was not delivered on the issue.
  */
 async function sendAlerts(issueId: string, ctx: AlertContext, contact: { name: string; phone: string } | null) {
@@ -96,7 +96,7 @@ async function sendAlerts(issueId: string, ctx: AlertContext, contact: { name: s
 
 /**
  * Files a caregiver's structured incident report (the database checks who may and what is required),
- * then alerts coordinators at once. The emergency contact is texted only when it is serious; the
+ * then alerts admins at once. The emergency contact is texted only when it is serious; the
  * family side always gets a message from the database queue.
  */
 export async function fileIncident(
@@ -123,7 +123,7 @@ export async function fileIncident(
     .single()
   if (error || !a) {
     if (error?.code === "P0001") return { ok: false, message: error.message, field: error.hint ?? undefined }
-    return { ok: false, message: "That did not go through. Call the coordinator, and in danger call 112." }
+    return { ok: false, message: "That did not go through. Call our team, and in danger call 112." }
   }
 
   const serious = a.severity === "high" || a.severity === "critical"

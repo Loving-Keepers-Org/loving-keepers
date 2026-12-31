@@ -26,7 +26,7 @@ export default async function PayoutsPage() {
         <p>
           We pay you into your <strong>{caregiver.bank_name}</strong> account ending <strong>{caregiver.account_last4}</strong>.
         </p>
-        <p className="mt-3 text-muted-foreground">To change it, contact a coordinator. We check changes by phone to keep your pay safe.</p>
+        <p className="mt-3 text-muted-foreground">To change it, contact our team. We check changes by phone to keep your pay safe.</p>
       </>
     )
   } else if (!paystackConfigured()) {

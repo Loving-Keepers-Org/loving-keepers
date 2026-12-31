@@ -26,7 +26,7 @@ export const PAYMENT_STATUS_LABEL: Record<Database["public"]["Enums"]["payment_s
 export const REFUND_STATUS_LABEL: Record<Database["public"]["Enums"]["refund_status"], string> = {
   pending: "Being sent",
   processed: "Sent back",
-  failed: "Failed, a coordinator is fixing it",
+  failed: "Failed, our team is fixing it",
 }
 
 /** Everything the family booking and receipt pages show. Row level security decides what comes back. */

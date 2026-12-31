@@ -10,14 +10,14 @@ export const revalidate = 600
 export const metadata = pageMetadata({
   title: "Build your care",
   description:
-    "Describe the care you need in your own way: any mix of services, daytime, overnight, live-in or round-the-clock, on the days and hours that suit you. A Loving Keepers coordinator prices it for you.",
+    "Describe the care you need in your own way: any mix of services, daytime, overnight, live-in or round-the-clock, on the days and hours that suit you. The Loving Keepers team prices it for you.",
   path: "/build-your-care",
 })
 
 const STEPS = [
   "Tell us who the care is for, the help they need and when.",
   "If it fits one of our standard plans, we show you, so you can book it straight away.",
-  "Otherwise a coordinator reviews it, may call you to talk it through, and emails you a quote.",
+  "Otherwise our team reviews it, may call you to talk it through, and emails you a quote.",
   "Accept the quote and we match you with a checked caregiver. You pay only when you choose one.",
 ]
 

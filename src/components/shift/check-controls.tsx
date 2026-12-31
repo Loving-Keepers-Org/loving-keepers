@@ -11,7 +11,7 @@ import { CheckGroup, RadioGroup, YesNo } from "./choice"
 import { IncidentForm } from "./incident-form"
 import { getPosition } from "./location"
 
-const LOCATION_NOTE = "Your phone asks to share your location. It is saved with the time so the family and coordinator know you arrived."
+const LOCATION_NOTE = "Your phone asks to share your location. It is saved with the time so the family and our team know you arrived."
 
 export function CheckInButton({ bookingId, slotStart }: { bookingId: string; slotStart: string }) {
   const [error, setError] = useState<string | null>(null)

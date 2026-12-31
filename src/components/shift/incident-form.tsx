@@ -27,7 +27,7 @@ function localNow() {
 }
 
 /**
- * The caregiver's structured incident report. Coordinators are alerted the moment it is sent; the family
+ * The caregiver's structured incident report. Admins are alerted the moment it is sent; the family
  * side gets a message; the emergency contact is texted only when it is serious.
  */
 export function IncidentForm({
@@ -96,7 +96,7 @@ export function IncidentForm({
       <div>
         <p className="text-lg font-bold">Incident report</p>
         <p className="text-base text-muted-foreground">
-          Write down exactly what happened, in your own words, while it is fresh. Only facts: what you saw, heard and did. A coordinator reads it straight away. If
+          Write down exactly what happened, in your own words, while it is fresh. Only facts: what you saw, heard and did. Our team reads it straight away. If
           someone is in danger, use the Emergency button or call 112 first.
         </p>
       </div>
@@ -140,7 +140,7 @@ export function IncidentForm({
       </Field>
 
       {forcedSerious ? (
-        <p className="rounded-md bg-mist p-3 text-base">This is recorded as serious. The coordinators and {recipientFirstName}&apos;s emergency contact are told at once.</p>
+        <p className="rounded-md bg-mist p-3 text-base">This is recorded as serious. Our team and {recipientFirstName}&apos;s emergency contact are told at once.</p>
       ) : (
         <RadioGroup name={id("severity")} legend="How serious is it?" options={INCIDENT_SEVERITY} value={severity} onChange={setSeverity} error={errors.severity} />
       )}

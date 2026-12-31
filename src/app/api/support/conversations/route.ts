@@ -64,7 +64,7 @@ export async function POST(request: Request) {
       conversation_id: created.id,
       sender: "system",
       created_at: new Date(sentAt + 1).toISOString(),
-      body: `Thanks${name ? `, ${name}` : ""}. A Loving Keepers coordinator has your message. ${followUp}`,
+      body: `Thanks${name ? `, ${name}` : ""}. The Loving Keepers team has your message. ${followUp}`,
     },
   ])
   if (sendError) {

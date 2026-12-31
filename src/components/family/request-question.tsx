@@ -7,7 +7,7 @@ import { Field, FormMessage } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 import { useActionForm } from "@/hooks/use-action-form"
 
-/** The family's answer to a coordinator's question about their request. */
+/** The family's answer to our team's question about their request. */
 export function AnswerQuestionForm({ questionId }: { questionId: string }) {
   const form = useForm<{ answer: string }>({ defaultValues: { answer: "" } })
   const { pending, result, onSubmit } = useActionForm(form, (v) => answerQuestion(questionId, v.answer))

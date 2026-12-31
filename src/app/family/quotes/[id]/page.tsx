@@ -105,7 +105,7 @@ export default async function FamilyQuotePage({ params }: { params: Promise<{ id
             )}
           </dl>
           <p className="mt-4 max-w-prose text-muted-foreground">
-            You pay nothing now. After you accept, a coordinator matches you with checked caregivers, and you pay when you choose one.
+            You pay nothing now. After you accept, our team matches you with checked caregivers, and you pay when you choose one.
             {rates?.careAssessmentFeeKobo
               ? ` For a first booking from abroad, or for special needs support, a one-off care assessment fee of ${formatNaira(rates.careAssessmentFeeKobo)} is added.`
               : ""}

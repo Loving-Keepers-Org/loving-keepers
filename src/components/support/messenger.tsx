@@ -175,7 +175,7 @@ export function Messenger({ help, links, initialOpen, initialTab }: MessengerPro
     if (!body || sending || !token) return
     if (thread?.kind === "new" && !topic) return
     if (thread?.kind === "new" && !signedIn && !guest.name.trim()) {
-      setError("Tell us your name, so the coordinator knows who they're talking to")
+      setError("Tell us your name, so we know who we're talking to")
       return
     }
     setSending(true)
@@ -211,7 +211,7 @@ export function Messenger({ help, links, initialOpen, initialTab }: MessengerPro
   }
 
   function downloadTranscript() {
-    const who = (m: VisitorMessage) => (m.sender === "visitor" ? "You" : m.sender === "staff" ? `${m.staffName ?? "Coordinator"} (Loving Keepers)` : "Loving Keepers")
+    const who = (m: VisitorMessage) => (m.sender === "visitor" ? "You" : m.sender === "staff" ? `${m.staffName ?? "Our team"} (Loving Keepers)` : "Loving Keepers")
     const text = messages.map((m) => `[${new Date(m.createdAt).toLocaleString("en-GB")}] ${who(m)}:\n${m.body}`).join("\n\n")
     const url = URL.createObjectURL(new Blob([text || "No messages yet."], { type: "text/plain;charset=utf-8" }))
     const a = document.createElement("a")
@@ -713,7 +713,7 @@ function ThreadView({
                 <VisitorBubble>{TOPIC_CHOICE[topic]}</VisitorBubble>
                 <TeamBubble>
                   {signedIn
-                    ? "Got it. Write your question below and a coordinator will reply here."
+                    ? "Got it. Write your question below and our team will reply here."
                     : "Got it. Tell us your name and your question, and add your email if you'd like the answer there too."}
                 </TeamBubble>
               </>
@@ -732,7 +732,7 @@ function ThreadView({
                 ) : m.sender === "visitor" ? (
                   <VisitorBubble meta={lastOfRun ? ago(m.createdAt) : undefined}>{m.body}</VisitorBubble>
                 ) : (
-                  <TeamBubble meta={lastOfRun ? `${m.staffName ?? "Coordinator"} · Loving Keepers · ${ago(m.createdAt)}` : undefined}>{m.body}</TeamBubble>
+                  <TeamBubble meta={lastOfRun ? `${m.staffName ?? "Our team"} · Loving Keepers · ${ago(m.createdAt)}` : undefined}>{m.body}</TeamBubble>
                 )}
               </li>
             )
@@ -953,7 +953,7 @@ function HelpTab({
             <div className="px-5 py-8 text-center">
               <p className="font-bold">No answers match &ldquo;{query.trim()}&rdquo;</p>
               <button type="button" onClick={onStart} className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-accent underline underline-offset-4">
-                Ask a coordinator instead
+                Ask our team instead
               </button>
             </div>
           )

@@ -170,7 +170,7 @@ export const CARE_PACKAGE_DETAIL: Record<string, CarePackageDetail> = {
       "Shopping or errands, where agreed",
       "Company and support through the day",
     ],
-    note: "A coordinator reviews personal care requests with you before matching.",
+    note: "Our team reviews personal care requests with you before matching.",
   },
   new_baby_bundle: {
     summary: "Practical support for mother and baby, plus help around the home, from one caregiver.",

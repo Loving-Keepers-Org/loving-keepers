@@ -31,7 +31,7 @@ function CallLinks({ numbers }: { numbers: { label: string; phone: string }[] })
 
 /**
  * Incident and emergency buttons for one booking. The emergency button asks once, then sends at once:
- * coordinators (email and SMS) and the recipient's emergency contact (SMS). The result says who was
+ * admins (email and SMS) and the recipient's emergency contact (SMS). The result says who was
  * reached, with call buttons for anyone who was not.
  */
 export function AlertButtons({
@@ -84,7 +84,7 @@ export function AlertButtons({
 
   const numbers = [
     { label: `Call ${emergencyNumber}`, phone: emergencyNumber },
-    ...(coordinatorPhone ? [{ label: "Call the coordinator", phone: coordinatorPhone }] : []),
+    ...(coordinatorPhone ? [{ label: "Call our team", phone: coordinatorPhone }] : []),
     ...(emergencyContact ? [{ label: `Call ${emergencyContact.name}`, phone: emergencyContact.phone }] : []),
   ]
 
@@ -95,7 +95,7 @@ export function AlertButtons({
       <div className="flex flex-col gap-4" role="status">
         <p className="text-lg font-bold">Your alert is recorded.</p>
         <ul className="flex flex-col gap-1">
-          <li>{reachedStaff ? "Coordinators have been sent a message." : "We could not message a coordinator. Please call them now."}</li>
+          <li>{reachedStaff ? "Our team has been sent a message." : "We could not message our team. Please call us now."}</li>
           {contact && (
             <li>
               {contact.ok
@@ -137,7 +137,7 @@ export function AlertButtons({
       {mode === "emergency" && (
         <div className="flex flex-col gap-4" role="group" aria-labelledby={`emergency-q-${bookingId}`}>
           <p id={`emergency-q-${bookingId}`} className="font-bold">
-            Send an emergency alert to the coordinators{emergencyContact || side === "caregiver" ? " and the emergency contact" : ""}? If someone is in danger or badly hurt, call{" "}
+            Send an emergency alert to our team{emergencyContact || side === "caregiver" ? " and the emergency contact" : ""}? If someone is in danger or badly hurt, call{" "}
             {emergencyNumber} first.
           </p>
           <CallLinks numbers={[{ label: `Call ${emergencyNumber}`, phone: emergencyNumber }]} />
@@ -173,14 +173,14 @@ export function AlertButtons({
           <Field
             id={`incident-text-${bookingId}`}
             label="What happened?"
-            hint="For example: a fall with no injury, something broken, a disagreement. A coordinator reads it and calls you."
+            hint="For example: a fall with no injury, something broken, a disagreement. Our team reads it and calls you."
             error={fieldError ?? undefined}
           >
             {(a) => <Textarea {...a} rows={4} value={text} onChange={(e) => setText(e.target.value)} />}
           </Field>
           <div className="flex flex-wrap gap-3">
             <Button type="button" variant="outline" loading={pending} onClick={() => send("incident")}>
-              Send to the coordinator
+              Send to our team
             </Button>
             <Button type="button" variant="ghost" disabled={pending} onClick={() => setMode("idle")}>
               Cancel

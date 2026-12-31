@@ -71,7 +71,7 @@ export type PassportInput = z.input<typeof passportSchema>
 export const contactSchema = z
   .object({
     // Email is how an invitation is matched to an account, so it is required for now. Phone is kept
-    // for coordinators and for text invitations once an SMS provider is chosen.
+    // for admins and for text invitations once an SMS provider is chosen.
     email: z.string().trim().toLowerCase().pipe(z.email({ error: "Enter their email address, like name@example.com" })),
     phone: z.string().trim(),
     canManage: z.boolean(),

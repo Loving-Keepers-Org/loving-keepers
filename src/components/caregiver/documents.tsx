@@ -14,7 +14,7 @@ type DocType = (typeof DOCUMENT_TYPES)[number]
 type Doc = { id: string; type: DocType | "reference"; status: "uploaded" | "verified" | "rejected" | "expired"; review_note: string; created_at: string }
 
 const STATUS_TEXT: Record<Doc["status"], string> = {
-  uploaded: "Waiting for a coordinator to check",
+  uploaded: "Waiting for our team to check",
   verified: "Checked",
   rejected: "Not accepted",
   expired: "Expired: upload a new one",

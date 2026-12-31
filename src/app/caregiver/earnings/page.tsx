@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "Your earnings | Loving Keepers" }
 const PAYOUT = {
   pending: "Due 24 hours after your last check-out",
   eligible: "Due to you",
-  on_hold: "Part held while a coordinator looks into an issue",
+  on_hold: "Part held while our team looks into an issue",
   released: "Paid",
-  failed: "Payment failed: a coordinator is fixing it",
+  failed: "Payment failed: our team is fixing it",
 } as const
 
 export default async function EarningsPage() {

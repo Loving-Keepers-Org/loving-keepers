@@ -14,7 +14,7 @@ export function Refused({ role, reason }: { role: Role; reason: "wrong-role" | "
         {reason === "inactive" ? (
           <>
             <h1 className="text-3xl">Your account is paused</h1>
-            <p className="mt-3">Contact Loving Keepers and a coordinator will help you.</p>
+            <p className="mt-3">Contact Loving Keepers and our team will help you.</p>
             <div className="mt-8">
               <SignOutButton />
             </div>

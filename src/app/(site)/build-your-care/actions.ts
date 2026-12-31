@@ -24,7 +24,7 @@ const label = <T extends readonly (readonly [string, string, ...string[]])[]>(li
 
 /**
  * Sends a Build your care request to the admin Inbox, where the team replies, and keeps it in
- * Admin, Custom care, where a coordinator writes the quote.
+ * Admin, Custom care, where our team writes the quote.
  */
 export async function sendCustomCareRequest(input: CustomCareInput): Promise<CustomCareResult> {
   const parsed = customCareSchema.safeParse(input)
@@ -88,7 +88,7 @@ export async function sendCustomCareRequest(input: CustomCareInput): Promise<Cus
       topic: "booking",
       startedOn: "/build-your-care",
       body,
-      note: `Thank you, ${firstName}. A coordinator will review your request and contact you. Nothing is booked or charged until you accept a quote.`,
+      note: `Thank you, ${firstName}. Our team will review your request and contact you. Nothing is booked or charged until you accept a quote.`,
       ack: { template: "custom_care_received", payload: {} },
     })
     if (!conversationId) return FAILED

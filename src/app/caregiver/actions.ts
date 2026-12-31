@@ -268,7 +268,7 @@ export async function removeDocument(id: string): Promise<ActionResult> {
     .eq("caregiver_id", caregiver.id)
     .maybeSingle()
   if (!doc) return { ok: false, message: "That document was not found" }
-  if (doc.status !== "uploaded") return { ok: false, message: "A coordinator has already checked this document" }
+  if (doc.status !== "uploaded") return { ok: false, message: "Our team has already checked this document" }
   const { error } = await supabase.from("caregiver_documents").delete().eq("id", doc.id)
   if (error) return SAVE_FAILED
   await supabase.storage.from("caregiver-documents").remove([doc.storage_path])
@@ -393,7 +393,7 @@ export async function saveBankDetails(input: BankDetailsInput): Promise<ActionRe
   if (!caregiver.agreement_accepted_at) return { ok: false, message: "Accept the provider agreement first" }
   if (caregiver.paystack_subaccount_code) {
     // Changing where money goes is checked by a person, to stop account takeovers redirecting pay.
-    return { ok: false, message: "To change your bank details, contact a coordinator." }
+    return { ok: false, message: "To change your bank details, contact our team." }
   }
   if (!paystackConfigured()) return { ok: false, message: "Payouts are not set up yet. Try again later." }
 

@@ -128,7 +128,7 @@ export function CustomCareForm({ offer, today }: { offer: CustomCareOffer; today
         </span>
         <h2 className="mt-4 text-2xl">Thank you, {done}</h2>
         <p className="mt-2 text-lg">
-          Your request has reached our team. A coordinator will review it and contact you by {CONTACT_METHODS.find((c) => c[0] === f.contactMethod)?.[1].toLowerCase()}. If
+          Your request has reached our team. We will review it and contact you by {CONTACT_METHODS.find((c) => c[0] === f.contactMethod)?.[1].toLowerCase()}. If
           it needs a custom price, we will email a quote to {f.email} for you to accept or decline. Nothing is booked or charged until you accept.
         </p>
       </div>
@@ -185,7 +185,7 @@ export function CustomCareForm({ offer, today }: { offer: CustomCareOffer; today
           <RadioGroup name="arrangement" legend="Kind of arrangement" options={ARRANGEMENTS} value={f.arrangement} onChange={(v) => set("arrangement", v)} error={errors.arrangement} />
         </div>
         {f.arrangement && !scheduled && (
-          <p className="rounded-xl bg-mist p-4">A coordinator works out the shifts, rest time and number of caregivers with you. Tell us anything you already know below.</p>
+          <p className="rounded-xl bg-mist p-4">Our team works out the shifts, rest time and number of caregivers with you. Tell us anything you already know below.</p>
         )}
         <div id="cc-weekdays" tabIndex={-1} className={group}>
           <CheckGroup

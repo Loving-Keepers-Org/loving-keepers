@@ -126,8 +126,8 @@ export const percent = (bps: number) => `${(bps / 100).toLocaleString("en-NG", {
 /** What happens to the caregiver's pay when a family raises a problem. Only promises a hold when the money is actually held. */
 export function disputeSentence(rates: PublicRates | null): string {
   return rates?.paymentMode === "hold_and_release"
-    ? "The caregiver's pay for the part in question is held while a coordinator looks into it and records a decision. The rest is paid as normal."
-    : "A coordinator looks into it, talks to you and the caregiver, and records a decision. If part of the price should come back to you, we refund it."
+    ? "The caregiver's pay for the part in question is held while our team looks into it and records a decision. The rest is paid as normal."
+    : "Our team looks into it, talks to you and the caregiver, and records a decision. If part of the price should come back to you, we refund it."
 }
 
 type PublicPackage = PublicRates["packages"][number]

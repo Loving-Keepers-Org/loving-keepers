@@ -18,7 +18,7 @@ export async function startIdCheck(): Promise<StartIdCheckResult> {
     return { ok: false, message: "The NIN check opens once your application has been sent." }
   }
   if (!diditConfigured()) {
-    return { ok: false, message: "The online NIN check is not available yet. A coordinator will check your ID with you." }
+    return { ok: false, message: "The online NIN check is not available yet. Our team will check your ID with you." }
   }
 
   const { data: past } = await supabase
@@ -29,14 +29,14 @@ export async function startIdCheck(): Promise<StartIdCheckResult> {
   const sessions = past ?? []
   if (sessions.some((s) => s.status === "Approved")) return { ok: false, message: "Your NIN has already been checked." }
   if (sessions.some((s) => s.status === "In Review")) {
-    return { ok: false, message: "Your NIN check is being reviewed. A coordinator will contact you." }
+    return { ok: false, message: "Your NIN check is being reviewed. Our team will contact you." }
   }
   const latest = sessions[0]
   if (latest && OPEN.includes(latest.status) && Date.now() - new Date(latest.created_at).getTime() < REUSE_HOURS * 3600_000) {
     return { ok: true, url: latest.url }
   }
   if (sessions.length >= MAX_ID_CHECK_ATTEMPTS) {
-    return { ok: false, message: "The online check did not work for you. A coordinator will contact you to check your ID another way." }
+    return { ok: false, message: "The online check did not work for you. Our team will contact you to check your ID another way." }
   }
 
   try {

@@ -1,4 +1,4 @@
-// Messages to coordinators and admins (email only).
+// Messages to admins (email only).
 import { TOPIC_LABEL, type Topic } from "@/lib/support/shared"
 import { isUrgent } from "@/lib/urgency"
 import { visitLogFlags } from "@/lib/validation/visit-log"
@@ -36,7 +36,7 @@ export const staffTemplates = {
     sms: `Loving Keepers: new care request for ${when(p.s("start_at"))}. ${SITE}/admin/requests/${p.s("request_id")}`,
   }),
 
-  // A visit log that needs a coordinator's eye: poor eating or drinking, unwell or upset, medicines not taken, a change, an incident.
+  // A visit log that needs our team's eye: poor eating or drinking, unwell or upset, medicines not taken, a change, an incident.
   visit_log_flagged_staff: (p: Payload): Rendered => {
     const flags = visitLogFlags({
       ate: p.s("ate"),

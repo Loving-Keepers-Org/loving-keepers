@@ -62,7 +62,7 @@ export function BlockedDates({ blocks }: { blocks: { id: string; starts_on: stri
             {(a) => <Input {...a} type="date" min={today} {...form.register("endsOn")} />}
           </Field>
         </div>
-        <Field id="reason" label="Reason (optional)" hint="Only coordinators see this.">
+        <Field id="reason" label="Reason (optional)" hint="Only our team sees this.">
           {(a) => <Input {...a} maxLength={200} {...form.register("reason")} />}
         </Field>
         <Button type="submit" variant="outline" className="self-start" loading={pending}>

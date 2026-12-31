@@ -283,7 +283,7 @@ function Thanks({ name, again }: { name: string; again: boolean }) {
       </span>
       <h2 className="text-3xl">{again ? `Thanks, ${name}. We've updated your details.` : `You're on the list, ${name}!`}</h2>
       <p className="text-lg text-muted-foreground">
-        When we open applications in your area, a coordinator will contact you with the next steps. We never ask caregivers to pay
+        When we open applications in your area, our team will contact you with the next steps. We never ask caregivers to pay
         anything.
       </p>
       <div className="mt-2 w-full rounded-2xl bg-mist p-5">

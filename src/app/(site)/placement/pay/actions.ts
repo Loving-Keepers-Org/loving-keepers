@@ -12,7 +12,7 @@ const TOKEN = /^[0-9a-f]{64}$/
  * enquiry in the database; the placement is confirmed later, only by the verified webhook.
  */
 export async function startPlacementCheckout(token: string, acceptedTerms: boolean): Promise<ActionResult> {
-  if (!TOKEN.test(token)) return { ok: false, message: "This payment link is not valid. Ask the coordinator for a new one." }
+  if (!TOKEN.test(token)) return { ok: false, message: "This payment link is not valid. Ask our team for a new one." }
   if (!acceptedTerms) return { ok: false, fieldErrors: { terms: "Tick the box to agree to the placement terms" } }
   if (!paystackConfigured()) return { ok: false, message: "Payments are not switched on yet. Please try again later." }
   const db = createAdminClient()

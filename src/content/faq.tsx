@@ -83,7 +83,7 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
     },
     {
       q: "What if the caregiver can't come?",
-      a: "Our coordinator is alerted straight away and offers you a replacement caregiver or a full refund.",
+      a: "Our team is alerted straight away and offers you a replacement caregiver or a full refund.",
     },
     ...(rates?.familyCancellation.length ? [{ q: "What if I need to cancel?", a: <CancellationList rules={rates.familyCancellation} /> }] : []),
     ...(rates
@@ -92,8 +92,8 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
             q: "What if something goes wrong on a visit?",
             a:
               rates.paymentMode === "hold_and_release"
-                ? `You have ${rates.reviewWindowHours} hours after each visit to confirm it or tell us about a problem. If you raise a problem, the caregiver's pay for the part in question is held while a coordinator looks into it, and the rest is paid as normal.`
-                : `You have ${rates.reviewWindowHours} hours after each visit to confirm it or tell us about a problem. A coordinator looks into it, talks to you and the caregiver, and decides. If part of the price should come back to you, we refund it to the card or account you paid with.`,
+                ? `You have ${rates.reviewWindowHours} hours after each visit to confirm it or tell us about a problem. If you raise a problem, the caregiver's pay for the part in question is held while our team looks into it, and the rest is paid as normal.`
+                : `You have ${rates.reviewWindowHours} hours after each visit to confirm it or tell us about a problem. Our team looks into it, talks to you and the caregiver, and decides. If part of the price should come back to you, we refund it to the card or account you paid with.`,
           },
         ]
       : []),
@@ -119,7 +119,7 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
     },
     {
       q: "Who sees my family's details?",
-      a: "Only our coordinators and the caregiver you book. The caregiver sees the exact address and care notes only once the booking is confirmed and paid, and the Special Needs Support Passport only for bookings they are assigned to.",
+      a: "Only our team and the caregiver you book. The caregiver sees the exact address and care notes only once the booking is confirmed and paid, and the Special Needs Support Passport only for bookings they are assigned to.",
     },
   ]
 
@@ -215,7 +215,7 @@ export function caregiverQuestions(rates: PublicRates | null): QA[] {
     },
     {
       q: "What do I see before accepting a booking?",
-      a: "The area, the duties, the hours, what you will be paid, the cancellation terms and the coordinator's contact. You decide with all of that in front of you.",
+      a: "The area, the duties, the hours, what you will be paid, the cancellation terms and our team's contact. You decide with all of that in front of you.",
     },
     {
       q: "What if a family cancels late?",
@@ -223,7 +223,7 @@ export function caregiverQuestions(rates: PublicRates | null): QA[] {
     },
     {
       q: "What if I can't make a booking?",
-      a: "Tell your coordinator as early as possible so they can find a replacement. Late cancellations and missed visits count against your reliability, and repeated ones lead to a review of your account.",
+      a: "Tell our team as early as possible so we can find a replacement. Late cancellations and missed visits count against your reliability, and repeated ones lead to a review of your account.",
     },
   ]
 }

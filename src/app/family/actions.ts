@@ -319,7 +319,7 @@ export async function releaseUnpaidBooking(bookingId: string): Promise<ActionRes
 // ---------------------------------------------------------------------------
 // Problems during care
 // ---------------------------------------------------------------------------
-/** The family side's incident or emergency button: opens an issue and alerts coordinators and the emergency contact. */
+/** The family side's incident or emergency button: opens an issue and alerts admins and the emergency contact. */
 export async function familyAlert(
   bookingId: string,
   kind: "incident" | "emergency",
@@ -423,7 +423,7 @@ export async function declineQuote(quoteId: string, reason: string): Promise<Act
 }
 
 // ---------------------------------------------------------------------------
-// Questions from a coordinator about a request
+// Questions from our team about a request
 // ---------------------------------------------------------------------------
 export async function answerQuestion(questionId: string, answer: string): Promise<ActionResult> {
   if (!uuid.safeParse(questionId).success) return SAVE_FAILED
@@ -434,5 +434,5 @@ export async function answerQuestion(questionId: string, answer: string): Promis
   const { error } = await supabase.rpc("answer_request_question", { p_question_id: questionId, p_answer: text })
   if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
   refresh()
-  return { ok: true, message: "Thank you. The coordinator has your answer." }
+  return { ok: true, message: "Thank you. Our team has your answer." }
 }

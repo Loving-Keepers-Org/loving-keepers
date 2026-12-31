@@ -1063,7 +1063,7 @@ export function BookingFlow({
                     </h2>
                     <ol className="mt-4 flex flex-col gap-4">
                       {[
-                        `A coordinator reads your request and sends you up to 3 checked caregivers${area ? ` near ${area.name}` : ""}.`,
+                        `Our team reads your request and sends you up to 3 checked caregivers${area ? ` near ${area.name}` : ""}.`,
                         "You choose who you like, then pay by card or bank transfer. Nothing is charged before that.",
                         `Care starts${draft.startDate ? ` on ${formatDate(draft.startDate)}` : ""}, and you can follow every visit in your account.`,
                       ].map((t, i) => (

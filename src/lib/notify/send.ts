@@ -7,7 +7,7 @@ export type Delivery = { channel: "email" | "sms"; to: string; who: string; ok: 
 
 /**
  * Sends one message and records it in `notifications` (service role). Never throws: an alert that
- * fails to send must not stop the others, and the failure is shown to coordinators.
+ * fails to send must not stop the others, and the failure is shown to admins.
  */
 export async function deliver(input: {
   channel: "email" | "sms"

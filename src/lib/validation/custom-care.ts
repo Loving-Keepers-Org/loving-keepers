@@ -3,7 +3,7 @@ import { normalisePhone } from "@/lib/phone"
 import { AGE_BANDS } from "./caregiver"
 
 // Build your care (/build-your-care): families describe the care they need in their own way. Care
-// that fits a standard plan is pointed to the booking flow; the rest goes to a coordinator for a
+// that fits a standard plan is pointed to the booking flow; the rest goes to our team for a
 // custom quote. The database checks the same codes (migration 20261231000018).
 
 export const RECIPIENTS = [
@@ -55,7 +55,7 @@ export const STATUS_LABEL: Record<CustomCareStatus, string> = {
   closed: "Closed",
 }
 
-/** Arrangements with set days and hours. The others are worked out with a coordinator. */
+/** Arrangements with set days and hours. The others are worked out with our team. */
 const SCHEDULED: readonly CareArrangement[] = ["day", "overnight"]
 export const isScheduled = (a: string) => (SCHEDULED as readonly string[]).includes(a)
 
@@ -143,7 +143,7 @@ type Offer = {
 /**
  * Does the care fit a standard plan? Daytime care of up to a plan's hours, for one service or for
  * exactly the services in a care package: one day, or 5 days a week for weeks or months. Returns
- * the service (or package) to book, or null when a coordinator should quote it.
+ * the service (or package) to book, or null when our team should quote it.
  */
 export function standardFit(
   d: Pick<CustomCareInput, "services" | "arrangement" | "weekdays" | "hoursPerDay" | "duration">,

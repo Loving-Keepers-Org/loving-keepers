@@ -142,10 +142,10 @@ export default async function ForCaregiversPage() {
           items={[
             "You are an independent provider, not an employee",
             "You choose your services, the areas you travel to and when you are free",
-            "Before accepting an offer you see the area, duties, hours, your pay, cancellation terms and the coordinator's contact",
+            "Before accepting an offer you see the area, duties, hours, your pay, cancellation terms and our team's contact",
             "You cover your own journey to and from the place of work; travel during the care is agreed in advance",
             "You check in and out of each visit in the app",
-            "A coordinator is there to help on every booking, and the emergency button alerts them at once",
+            "Our team is there to help on every booking, and the emergency button alerts us at once",
           ]}
         />
       </Section>

@@ -15,7 +15,7 @@ export default async function NewRecipient() {
       </Link>
       <h1 className="mt-2 text-3xl">Add someone who needs care</h1>
       <p className="mt-3 text-muted-foreground">
-        These details help a coordinator choose the right caregiver. After this, you record their consent.
+        These details help our team choose the right caregiver. After this, you record their consent.
       </p>
       <div className="mt-8">
         <Panel>

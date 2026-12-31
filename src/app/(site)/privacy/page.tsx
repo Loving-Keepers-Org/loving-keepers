@@ -48,7 +48,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             <strong>If you message us in the help chat:</strong> your messages, the name and email you give us (or your account, if you are
-            signed in) and the page you started from. Coordinators read them to answer you.
+            signed in) and the page you started from. Our team reads them to answer you.
           </p>
           <p>
             <strong>During a visit:</strong> the time and place of each check-in and check-out, notes the caregiver leaves, and the location
@@ -106,7 +106,7 @@ export default function PrivacyPage() {
               bank details.
             </li>
             <li>
-              <strong>Our coordinators and admins</strong> see what they need to run bookings. They sign in with two-step verification, and their
+              <strong>Our team</strong> sees what we need to run bookings. We sign in with two-step verification, and our
               changes are recorded.
             </li>
           </ul>

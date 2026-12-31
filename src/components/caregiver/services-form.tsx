@@ -49,13 +49,13 @@ export function ServicesForm({
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 font-bold">Services you can offer</legend>
         <p className="mb-2 text-base text-muted-foreground">
-          A coordinator approves each service separately. Families can only book you for approved services.
+          Our team approves each service separately. Families can only book you for approved services.
         </p>
         {services.map((s) => (
           <CheckboxRow
             key={s.code}
             value={s.code}
-            // Approved and rejected services are decided; only coordinators change them.
+            // Approved and rejected services are decided; only admins change them.
             disabled={s.status === "approved" || s.status === "rejected"}
             label={
               <>

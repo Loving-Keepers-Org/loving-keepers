@@ -104,7 +104,7 @@ export default async function TodayPage() {
                     </>
                   )}
                   <dt className="font-bold">Duties</dt>
-                  <dd className="whitespace-pre-line">{s.duties || "Ask the coordinator."}</dd>
+                  <dd className="whitespace-pre-line">{s.duties || "Ask our team."}</dd>
                   {s.emergency_contact_phone && (
                     <>
                       <dt className="font-bold">Emergency contact</dt>

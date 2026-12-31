@@ -232,7 +232,7 @@ export function PackagesTable({ rates }: { rates: PublicRates }) {
               <tr key={p.code} className="border-b border-border">
                 <th scope="row" className="py-3 pr-4 font-normal">
                   {p.name}
-                  {p.needsReview && <span className="block text-base text-muted-foreground">Agreed with a coordinator first</span>}
+                  {p.needsReview && <span className="block text-base text-muted-foreground">Agreed with our team first</span>}
                 </th>
                 <td className="py-3 text-right align-top font-bold whitespace-nowrap tabular-nums">{formatNaira(p.priceKobo)}</td>
               </tr>

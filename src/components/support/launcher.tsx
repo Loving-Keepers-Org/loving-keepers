@@ -13,7 +13,7 @@ const Messenger = dynamic(load, { ssr: false, loading: () => <LauncherButton bus
 /**
  * The round chat button in the corner. The messenger itself loads only when someone opens it (or
  * hovers the button), so it stays off the first page load. Browsers that already have a
- * conversation load it straight away, so a coordinator's reply shows as a badge.
+ * conversation load it straight away, so our team's reply shows as a badge.
  */
 export function SupportLauncher(props: Omit<MessengerProps, "initialOpen" | "initialTab">) {
   const [start, setStart] = useState<{ open: boolean; tab: SupportTab } | null>(null)

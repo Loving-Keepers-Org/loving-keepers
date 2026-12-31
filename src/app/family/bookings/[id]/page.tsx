@@ -19,7 +19,7 @@ const NEXT_STEP: Record<keyof typeof BOOKING_STATUS_LABEL, string> = {
   confirmed: "Your caregiver is booked. They check in and out at each visit, and you can see it here.",
   in_progress: "Care has started.",
   review_window: "Care has finished. Tell us it went well, or what was wrong, before the time below runs out.",
-  issue_raised: "A coordinator is looking into the issue you raised and will contact you. The caregiver is paid only the part that is not disputed until it is decided.",
+  issue_raised: "Our team is looking into the issue you raised and will contact you. The caregiver is paid only the part that is not disputed until it is decided.",
   completed: "This booking is complete. Thank you.",
   cancelled: "This booking was cancelled. Any refund is shown below.",
 }
@@ -200,7 +200,7 @@ export default async function BookingPage({
         {view.incidentReports.length > 0 && (
           <Panel title="Incident reports">
             <p className="mb-4 text-muted-foreground">
-              Written by {caregiver?.firstName ?? "the caregiver"} at the time. A coordinator follows up on every report. Call them if you have questions.
+              Written by {caregiver?.firstName ?? "the caregiver"} at the time. Our team follows up on every report. Call us if you have questions.
             </p>
             <ul className="flex flex-col gap-6">
               {view.incidentReports.map((r) => (
@@ -215,8 +215,8 @@ export default async function BookingPage({
         {live && (
           <Panel title="If something goes wrong">
             <p className="mb-4 text-muted-foreground">
-              The emergency button alerts our coordinators and {view.recipientName}&apos;s emergency contact. Report a problem for anything a
-              coordinator should look into.
+              The emergency button alerts our team and {view.recipientName}&apos;s emergency contact. Report a problem for anything our
+              team should look into.
             </p>
             <AlertButtons bookingId={b.id} side="family" emergencyNumber={view.emergencyNumber} coordinatorPhone={view.coordinatorPhone} />
           </Panel>

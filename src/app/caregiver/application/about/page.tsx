@@ -16,7 +16,7 @@ export default async function AboutStep() {
     signedUrl("caregiver-photos", caregiver.photo_path),
   ])
   return (
-    <WizardShell current="about" missing={missing} intro="Families and coordinators see this when you are suggested for a booking.">
+    <WizardShell current="about" missing={missing} intro="Families and our team see this when you are suggested for a booking.">
       <Panel>
         <PhotoUpload currentUrl={photoUrl} />
       </Panel>

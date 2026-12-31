@@ -32,7 +32,7 @@ export function PhotoUpload({ currentUrl }: { currentUrl: string | null }) {
     <div className="flex flex-col gap-3">
       <p className="font-bold">Your photo</p>
       <p className="text-base text-muted-foreground">
-        A clear, recent photo of your face. Families see it when a coordinator suggests you.
+        A clear, recent photo of your face. Families see it when we suggest you.
       </p>
       <div className="flex flex-wrap items-center gap-4">
         {currentUrl ? (

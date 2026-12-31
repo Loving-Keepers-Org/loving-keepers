@@ -11,7 +11,7 @@ const FAILED = { ok: false as const, message: "Your message did not send. Check 
 
 /**
  * Sends a contact form message to the team. It becomes a help chat conversation, so it shows in the
- * admin Inbox, emails the coordinators, and the reply reaches the sender by email (and in their help
+ * admin Inbox, emails the admins, and the reply reaches the sender by email (and in their help
  * chat on this device). Visitors may not be signed in, so this writes with the service role.
  */
 export async function sendContact(input: ContactInput): Promise<ContactResult> {

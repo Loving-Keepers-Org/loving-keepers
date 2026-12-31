@@ -419,7 +419,7 @@ function FamiliesAnywhere() {
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
         <Image
           src={careCoordination}
-          alt="A care coordinator on the phone with a family, at a desk with a laptop"
+          alt="A member of the Loving Keepers team on the phone with a family, at a desk with a laptop"
           placeholder="blur"
           sizes="(min-width: 1024px) 480px, 100vw"
           className="aspect-[4/3] w-full rounded-[20px] object-cover object-[50%_30%] lg:aspect-[4/5]"

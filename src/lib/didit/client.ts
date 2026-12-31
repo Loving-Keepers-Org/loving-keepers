@@ -9,7 +9,7 @@ const BASE_URL = "https://verification.didit.me"
 /** The "NIN verification" workflow in the Didit console. Configuration, not a secret. */
 export const DIDIT_NIN_WORKFLOW_ID = "40789384-439d-4e65-b5b1-31e9142417ff"
 
-/** Each Didit attempt is paid for, so an applicant gets this many before a coordinator steps in. */
+/** Each Didit attempt is paid for, so an applicant gets this many before our team steps in. */
 export const MAX_ID_CHECK_ATTEMPTS = 3
 
 /** Webhooks older than this (by their signed timestamp) are refused, so a captured one cannot be replayed. */

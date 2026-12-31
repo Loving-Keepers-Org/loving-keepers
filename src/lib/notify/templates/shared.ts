@@ -48,13 +48,13 @@ export const sharedTemplates = {
     text: email(
       p.hello,
       `You asked us to tell you when we could arrange care near you. We now work in ${p.s("area", "your area")}.`,
-      `Send a care request and a coordinator will match you with checked caregivers nearby: ${SITE}/book`,
+      `Send a care request and our team will match you with checked caregivers nearby: ${SITE}/book`,
       "You are receiving this because you joined our waitlist. You will not get any more emails about it.",
       signOff,
     ),
     sms: `Loving Keepers now arranges care in ${p.s("area", "your area")}. ${SITE}/book`,
   }),
-  // A coordinator priced care by hand. The family may not have an account yet, so the email says
+  // Our team priced care by hand. The family may not have an account yet, so the email says
   // which address to sign in with.
   quote_sent: (p: Payload): Rendered => ({
     subject: `Your care quote from Loving Keepers: ${p.s("title", p.s("service", "care"))}`,
@@ -62,7 +62,7 @@ export const sharedTemplates = {
       p.hello,
       `We have prepared a quote for ${p.s("title", p.s("service", "the care you asked about"))}. The care price is ${naira(p.n("price_kobo"))}, starting ${onDay(p.s("start_date"))}.`,
       `See the full quote and accept or decline it here: ${SITE}/family/quotes/${p.s("quote_id")}`,
-      "Sign in, or create an account, with this email address to open it. Once you accept, a coordinator matches you with a checked caregiver and you pay when you choose one.",
+      "Sign in, or create an account, with this email address to open it. Once you accept, our team matches you with a checked caregiver and you pay when you choose one.",
       `This quote is open until the end of ${onDay(p.s("expires_on"))}.`,
       signOff,
     ),
@@ -84,10 +84,10 @@ export const sharedTemplates = {
     text: email(
       p.hello,
       "Thank you for telling us about the care you need.",
-      "A coordinator will review it and contact you. If it needs a custom price, we will email you a quote to accept or decline. Nothing is booked or charged until you accept.",
+      "Our team will review it and contact you. If it needs a custom price, we will email you a quote to accept or decline. Nothing is booked or charged until you accept.",
       signOff,
     ),
-    sms: "Loving Keepers: we have your care request. A coordinator will review it and contact you.",
+    sms: "Loving Keepers: we have your care request. Our team will review it and contact you.",
   }),
 
   // The family chose a caregiver from the candidates shared: the placement fee, with a link to pay.
@@ -116,26 +116,26 @@ export const sharedTemplates = {
       p.s("guarantee_until")
         ? `If the caregiver leaves or is not suitable before ${onDay(p.s("guarantee_until"))}, tell us and we will find a replacement at no extra charge.`
         : null,
-      "Your coordinator will be in touch to follow up after the start.",
+      "Our team will be in touch to follow up after the start.",
       signOff,
     ),
     sms: `Loving Keepers: placement fee received, ref ${p.s("reference")}. Thank you.`,
   }),
 
-  // A coordinator answered in the help chat. Guests have no account, so they go back to the chat on
+  // Our team answered in the help chat. Guests have no account, so they go back to the chat on
   // the device they used.
   support_reply: (p: Payload): Rendered => ({
-    subject: "A coordinator replied to your message",
+    subject: "Our team replied to your message",
     text: email(
       p.hello,
-      "A Loving Keepers coordinator replied to your message:",
+      "The Loving Keepers team replied to your message:",
       p.s("preview"),
       p.b("guest")
         ? `To answer, open ${SITE}/?help=messages on the phone or computer you messaged us from.`
         : `To answer, open the help chat: ${SITE}/?help=messages`,
       signOff,
     ),
-    sms: `Loving Keepers: a coordinator replied to your message. ${SITE}/?help=messages`,
+    sms: `Loving Keepers: our team replied to your message. ${SITE}/?help=messages`,
   }),
 
   reminder_24h: (p: Payload) => reminder(p, "Tomorrow"),
@@ -147,7 +147,7 @@ export const sharedTemplates = {
       subject: `Decision on the issue about ${when(p.s("start_at"))}`,
       text: email(
         p.hello,
-        `A coordinator has decided the issue about ${p.care} on ${when(p.s("start_at"))}.`,
+        `Our team has decided the issue about ${p.care} on ${when(p.s("start_at"))}.`,
         `Decision: ${p.s("outcome")}`,
         cg ? `Your pay for this booking is now ${naira(p.n("net_kobo"))}. ${SITE}/caregiver/earnings` : `${SITE}/family/bookings/${p.s("booking_id")}`,
         signOff,
@@ -164,7 +164,7 @@ export const sharedTemplates = {
         p.hello,
         cg
           ? "Welcome, and thank you for wanting to care with us. Your next step is the application: about you, your services and hours, and your documents and references. It takes about 15 minutes and saves as you go."
-          : "Welcome. When you are ready, tell us who needs care and when. A coordinator finds caregivers who are free, checked and suited to them, and you choose who comes.",
+          : "Welcome. When you are ready, tell us who needs care and when. Our team finds caregivers who are free, checked and suited to them, and you choose who comes.",
         cg ? `${SITE}/caregiver/application` : `${SITE}/family/requests/new`,
         "If you have questions, write to hello@lovingkeepers.com.",
         signOff,

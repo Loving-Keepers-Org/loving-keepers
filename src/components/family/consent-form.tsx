@@ -56,7 +56,7 @@ export function ConsentForm({
       </Field>
       <div>
         <CheckboxRow
-          label="This is true. I understand Loving Keepers will share their care details only with their caregiver and the coordinators who arrange it."
+          label="This is true. I understand Loving Keepers will share their care details only with their caregiver and our team."
           aria-invalid={e.confirm ? true : undefined}
           aria-describedby={e.confirm ? "confirm-error" : undefined}
           {...form.register("confirm")}

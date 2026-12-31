@@ -5,7 +5,7 @@ import { includesSpecialNeeds } from "@/lib/care-packages"
 export const ARRANGEMENTS = ["day", "overnight", "live_in"] as const
 export type Arrangement = (typeof ARRANGEMENTS)[number]
 
-/** The kinds of help a family can tick; stored on the request so coordinators can match at a glance. */
+/** The kinds of help a family can tick; stored on the request so admins can match at a glance. */
 export const CARE_NEEDS = ["mobility", "personal_care", "communication", "training"] as const
 export type CareNeed = (typeof CARE_NEEDS)[number]
 export const CARE_NEED_LABEL: Record<CareNeed, string> = {

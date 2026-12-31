@@ -5,7 +5,7 @@ import { PageIntro, Section } from "./blocks"
 
 export type LegalSection = { id: string; heading: string; body: React.ReactNode }
 
-export const LEGAL_UPDATED = "16 December 2026"
+export const LEGAL_UPDATED = "31 December 2026"
 
 export function LegalPage({ title, intro, sections }: { title: string; intro: React.ReactNode; sections: LegalSection[] }) {
   return (

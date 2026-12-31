@@ -104,7 +104,7 @@ export const visitLogSchema = z
   })
 export type VisitLogInput = z.infer<typeof visitLogSchema>
 
-/** Why a coordinator should look at this visit log; empty when nothing stands out. */
+/** Why our team should look at this visit log; empty when nothing stands out. */
 export function visitLogFlags(log: { ate: string; drank: string; mood: string; medicine: string; changed: boolean; had_incident?: boolean }) {
   const flags: string[] = []
   if (log.had_incident) flags.push("An incident was reported")
@@ -138,7 +138,7 @@ export const INCIDENT_CATEGORY_LABEL = labels(INCIDENT_CATEGORY)
 
 export const INCIDENT_SEVERITY = [
   ["low", "Minor", "Nobody was hurt and nothing is urgent."],
-  ["medium", "Needs attention soon", "A coordinator should follow up today."],
+  ["medium", "Needs attention soon", "Our team should follow up today."],
   ["high", "Serious", "Someone was hurt, or someone is at risk."],
 ] as const
 export type IncidentSeverity = (typeof INCIDENT_SEVERITY)[number][0]
@@ -147,7 +147,7 @@ export const INCIDENT_TOLD = [
   ["family", "The family or emergency contact"],
   ["emergency_services", "Emergency services (112, ambulance, police)"],
   ["doctor", "A doctor, nurse or hospital"],
-  ["coordinator", "A coordinator, by phone"],
+  ["coordinator", "Our team, by phone"],
 ] as const satisfies Choice<string>
 export type IncidentTold = (typeof INCIDENT_TOLD)[number][0]
 export const INCIDENT_TOLD_LABEL = labels(INCIDENT_TOLD)

@@ -29,7 +29,7 @@ export function CountryAndPhone({
       <Field id="country" label="Country you live in" error={errors.country}>
         {(a) => <Dropdown {...a} value={country} onChange={onCountry} options={COUNTRIES.map(([value, label]) => ({ value, label }))} />}
       </Field>
-      <Field id="phone" label="Mobile number" hint="Coordinators use it to reach you about bookings." error={errors.phone}>
+      <Field id="phone" label="Mobile number" hint="Our team uses it to reach you about bookings." error={errors.phone}>
         {(a) => <PhoneField key={phone ? "typed" : dialCountry} {...a} value={phone} onChange={onPhone} defaultCountry={dialCountry} />}
       </Field>
     </>

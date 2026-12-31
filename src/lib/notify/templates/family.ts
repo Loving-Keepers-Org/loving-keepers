@@ -4,12 +4,12 @@ import { SITE, at, email, naira, signOff, when, type Payload, type Rendered } fr
 const booking = (p: Payload) => `${SITE}/family/bookings/${p.s("booking_id")}`
 
 export const familyTemplates = {
-  // A coordinator needs more information. The email carries the question; the text does not.
+  // Our team needs more information. The email carries the question; the text does not.
   request_info_needed: (p: Payload): Rendered => ({
     subject: `A question about your care request for ${p.s("recipient", "your relative")}`,
     text: email(
       p.hello,
-      `Before we can match a caregiver for ${p.s("recipient", "your relative")}, a coordinator needs a little more information:`,
+      `Before we can match a caregiver for ${p.s("recipient", "your relative")}, our team needs a little more information:`,
       p.s("question"),
       `Answer here: ${SITE}/family/requests/${p.s("request_id")}`,
       signOff,
@@ -23,7 +23,7 @@ export const familyTemplates = {
       subject: `Choose a caregiver for ${p.s("recipient", "your relative")}`,
       text: email(
         p.hello,
-        `A coordinator has phoned ${n === 1 ? "a caregiver who is" : `${n} caregivers who are`} free for ${p.care} from ${when(p.s("start_at"))}. Read ${n === 1 ? "their profile" : "their profiles"} and choose who you would like.`,
+        `Our team has phoned ${n === 1 ? "a caregiver who is" : `${n} caregivers who are`} free for ${p.care} from ${when(p.s("start_at"))}. Read ${n === 1 ? "their profile" : "their profiles"} and choose who you would like.`,
         `${SITE}/family/requests/${p.s("request_id")}`,
         "Nothing is charged until you choose and pay.",
         signOff,
@@ -78,11 +78,11 @@ export const familyTemplates = {
     text: email(
       p.hello,
       `${p.s("caregiver_first")} filled in an incident report during ${p.care}.`,
-      p.b("serious") ? "They marked it as serious. A coordinator will call you today." : "A coordinator has been told and will follow up with you.",
+      p.b("serious") ? "They marked it as serious. Our team will call you today." : "Our team has been told and will follow up with you.",
       `Read the report on the booking page: ${booking(p)}`,
       signOff,
     ),
-    sms: `Loving Keepers: ${p.s("caregiver_first")} reported an incident during ${p.s("recipient", "your relative")}'s care. A coordinator will follow up. ${booking(p)}`,
+    sms: `Loving Keepers: ${p.s("caregiver_first")} reported an incident during ${p.s("recipient", "your relative")}'s care. Our team will follow up. ${booking(p)}`,
   }),
 
   checked_out: (p: Payload): Rendered => {
@@ -168,7 +168,7 @@ export const familyTemplates = {
     text: email(
       p.hello,
       `Thank you. We have your request for ${p.care} from ${when(p.s("start_at"))}.`,
-      "A coordinator will phone suitable caregivers to check they are free, then send you 1 to 3 profiles to choose from. Nothing is charged until you choose and pay.",
+      "Our team will phone suitable caregivers to check they are free, then send you 1 to 3 profiles to choose from. Nothing is charged until you choose and pay.",
       `${SITE}/family/requests/${p.s("request_id")}`,
       signOff,
     ),

@@ -129,7 +129,7 @@ export default async function RequestPage({
         </Panel>
 
         {open && openQuestion && (
-          <Panel title="A question from your coordinator">
+          <Panel title="A question from our team">
             <p className="mb-4 rounded-xl bg-mist p-4 whitespace-pre-line">{openQuestion.question}</p>
             <AnswerQuestionForm questionId={openQuestion.id} />
           </Panel>

@@ -7,7 +7,7 @@ import { isGuestToken, type Topic } from "./shared"
 import { hashGuestToken } from "./visitor"
 
 // Forms on the public site (contact, custom placement) arrive in the admin Inbox as help chat
-// conversations: the coordinators are emailed, can assign and close them, and their reply reaches
+// conversations: the admins are emailed, can assign and close them, and their reply reaches
 // the sender by email. The sender gets an acknowledgement email straight away.
 
 /** The signed-in, active profile, if any. */

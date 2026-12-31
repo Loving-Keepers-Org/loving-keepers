@@ -36,7 +36,7 @@ export default async function ReviewStep() {
           <>
             <h2 className="text-xl">Everything is ready</h2>
             <p className="mt-2 text-muted-foreground">
-              A coordinator will check your ID, address and references, then contact you to arrange an interview and a
+              Our team will check your ID, address and references, then contact you to arrange an interview and a
               practical assessment. You can still update your working times and add documents after sending.
             </p>
           </>

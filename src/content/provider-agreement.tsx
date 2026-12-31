@@ -48,14 +48,14 @@ export const AGREEMENTS: Record<string, { draft: boolean; sections: (t: Agreemen
         body: [
           `Loving Keepers keeps ${t.commissionShortPercent}% of the service amount for hourly, shift and weekly bookings, and ${t.commissionMonthlyPercent}% for monthly packages. You receive the rest.`,
           "Families pay a separate payment and protection fee. Nothing is taken from you for it, and registering is free.",
-          `Your pay is released ${payoutWindow(t.payoutDelayHours)} after you check out of the booking's last visit (for weekly and monthly bookings, the last visit of the week or month), unless the family raises an issue. If they do, only the amount in dispute is held while a coordinator decides.`,
+          `Your pay is released ${payoutWindow(t.payoutDelayHours)} after you check out of the booking's last visit (for weekly and monthly bookings, the last visit of the week or month), unless the family raises an issue. If they do, only the amount in dispute is held while our team decides.`,
         ],
       },
       {
         heading: "Cancellations and reliability",
         body: [
           cancellationSentence(t.cancellation),
-          `If you cancel or do not arrive, you get a reliability strike. ${t.strikesToSuspend} strikes in ${t.strikeWindowDays} days pause your account until a coordinator reviews it.`,
+          `If you cancel or do not arrive, you get a reliability strike. ${t.strikesToSuspend} strikes in ${t.strikeWindowDays} days pause your account until our team reviews it.`,
         ],
       },
       {

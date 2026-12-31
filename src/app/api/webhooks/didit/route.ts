@@ -4,7 +4,7 @@ import { verifyWebhook } from "@/lib/didit/client"
 // Didit webhook: the only place a NIN check result is decided. Order matters:
 // 1. Check X-Signature-V2 and the signed timestamp (refuse replays older than 5 minutes).
 // 2. Ignore an event already processed (Didit keeps the same event_id when it retries).
-// 3. Record the session status; a final status becomes an "id" check for the coordinators.
+// 3. Record the session status; a final status becomes an "id" check for the admins.
 // The decision payload holds the NIN, so it is never stored or logged.
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"

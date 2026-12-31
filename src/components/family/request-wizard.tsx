@@ -325,7 +325,7 @@ export function RequestWizard({
             <Field
               id="notes"
               label="Anything else (optional)"
-              hint="Gate codes, pets, languages spoken at home. Coordinators read this; caregivers see it once booked."
+              hint="Gate codes, pets, languages spoken at home. Our team reads this; caregivers see it once booked."
               error={e.notes?.message}
             >
               {(a) => <Textarea {...a} rows={3} {...form.register("notes")} />}
@@ -383,7 +383,7 @@ export function RequestWizard({
         </div>
         {step === STEPS.length - 1 && (
           <p className="text-base text-muted-foreground">
-            Sending this does not charge you. A coordinator checks the request and sends you up to 3 caregivers to choose
+            Sending this does not charge you. Our team checks the request and sends you up to 3 caregivers to choose
             from. You pay when you confirm one.
           </p>
         )}
@@ -416,7 +416,7 @@ function QuotePanel({ quote, loading }: { quote: Quote | null; loading: boolean 
             {quote.international && <li>The fee is higher for cards issued outside Nigeria.</li>}
             {quote.assessmentFee && <li>A one-time care assessment fee of {quote.assessmentFee} is paid before your first booking and taken off its price.</li>}
             {quote.transportAtCost && <li>Transport to and from appointments is charged at cost, on top of this.</li>}
-            {quote.needsReview && <li>A coordinator confirms this price before you pay.</li>}
+            {quote.needsReview && <li>Our team confirms this price before you pay.</li>}
             {loading && <li>Updating…</li>}
           </ul>
         </>

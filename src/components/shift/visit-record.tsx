@@ -15,7 +15,7 @@ import {
   type VisitTask,
 } from "@/lib/validation/visit-log"
 
-// Read-only views of a visit log and an incident report, for the family and coordinators.
+// Read-only views of a visit log and an incident report, for the family and admins.
 
 export type VisitLogRow = {
   visit_id: string

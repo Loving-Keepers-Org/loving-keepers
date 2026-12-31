@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { nairaToKobo } from "@/lib/money"
 
-// Custom quotes: care a coordinator prices by hand, for needs the daily, weekly and monthly plans
+// Custom quotes: care our team prices by hand, for needs the daily, weekly and monthly plans
 // don't fit. Checked here for clear messages, and again by the database.
 
 export const QUOTE_STATUSES = ["draft", "sent", "accepted", "declined", "withdrawn"] as const

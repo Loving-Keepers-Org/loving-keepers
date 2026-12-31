@@ -1,7 +1,7 @@
 import type { Database } from "@/lib/supabase/database.types"
 
 // One progress line for a care request, from the moment it is sent to the end of the booking.
-// The database keeps the request and the booking apart; families and coordinators see this.
+// The database keeps the request and the booking apart; families and admins see this.
 
 type RequestStatus = Database["public"]["Enums"]["request_status"]
 type BookingStatus = Database["public"]["Enums"]["booking_status"]
@@ -37,17 +37,17 @@ export const STAGE_LABEL: Record<Stage, string> = {
 
 /** What happens next, for the family. */
 export const STAGE_NEXT: Record<Stage, string> = {
-  received: "We have your request. A coordinator will read it and contact you about the next steps. You have not been charged.",
+  received: "We have your request. Our team will read it and contact you about the next steps. You have not been charged.",
   under_review:
-    "A coordinator is checking which caregivers are free and suitable, and phoning them to confirm. You then get 1 to 3 caregiver profiles to choose from.",
-  info_needed: "A coordinator needs a little more information before they can match a caregiver. Answer their question below.",
+    "Our team is checking which caregivers are free and suitable, and phoning them to confirm. You then get 1 to 3 caregiver profiles to choose from.",
+  info_needed: "Our team needs a little more information before we can match a caregiver. Answer the question below.",
   choose:
-    "A coordinator rang each of these caregivers and they are free for your times. Choose the one you would like. Their surname and phone number are shared once the booking is paid.",
+    "Our team rang each of these caregivers and they are free for your times. Choose the one you would like. Their surname and phone number are shared once the booking is paid.",
   awaiting_payment: "You chose your caregiver. Pay to confirm the booking.",
   confirmed: "Your booking is paid and confirmed.",
   in_progress: "Care is under way.",
   care_finished: "The care has finished. Tell us within the review window if anything went wrong.",
-  issue: "You raised a problem with this booking. A coordinator is looking into it.",
+  issue: "You raised a problem with this booking. Our team is looking into it.",
   completed: "This booking is complete. Thank you for choosing Loving Keepers.",
   no_match: "We could not find a suitable caregiver for this request.",
   cancelled: "This request was cancelled.",

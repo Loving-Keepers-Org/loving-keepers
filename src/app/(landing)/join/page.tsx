@@ -20,7 +20,7 @@ export const metadata = pageMetadata({
 
 const STEPS = [
   { title: "Join the waitlist", body: "Two minutes, on your phone. No documents yet." },
-  { title: "We contact you", body: "When we open in your area, a coordinator calls or messages you." },
+  { title: "We contact you", body: "When we open in your area, our team calls or messages you." },
   { title: "Apply and get checked", body: "Upload your ID, add two references, and meet us for a short interview." },
   { title: "Start getting offers", body: "Accept the bookings that suit you. You're paid after each visit." },
 ]
@@ -32,7 +32,7 @@ export default async function JoinPage() {
     { icon: HandCoins, title: "Fair, clear pay", body: "See exactly what you'll earn before you accept a booking. The family's fee never comes out of your pay." },
     { icon: CalendarClock, title: "Your hours, your areas", body: "Choose the services you offer, where you travel to and when you're free. Say yes only to what suits you." },
     { icon: BadgeCheck, title: "Paid within 24–48 hours", body: "Straight to your own bank account after you check out. Weekly and monthly bookings are paid after your last visit." },
-    { icon: ShieldCheck, title: "Never on your own", body: "A coordinator supports you on every booking, and the emergency button reaches them at once." },
+    { icon: ShieldCheck, title: "Never on your own", body: "Our team supports you on every booking, and the emergency button reaches us at once." },
   ]
 
   return (

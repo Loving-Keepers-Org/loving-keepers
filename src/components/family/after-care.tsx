@@ -51,7 +51,7 @@ export function ReviewWindow({ bookingId, canConfirm, careText }: { bookingId: s
         <legend className="mb-1 font-bold">What would you like us to do?</legend>
         {(
           [
-            ["complaint", "Look into it", "A coordinator calls you. The caregiver is paid as normal unless they decide otherwise."],
+            ["complaint", "Look into it", "Our team calls you. The caregiver is paid as normal unless we decide otherwise."],
             ["dispute", "Hold back part of the payment", `Say how much of the ${careText} care price should not go to the caregiver. Only that part is held while we look into it.`],
           ] as const
         ).map(([value, label, hint]) => (
@@ -90,7 +90,7 @@ export function ReviewWindow({ bookingId, canConfirm, careText }: { bookingId: s
             })
           }
         >
-          Send to a coordinator
+          Send to our team
         </Button>
         <Button type="button" variant="ghost" disabled={pending} onClick={() => setMode("choose")}>
           Cancel
@@ -129,7 +129,7 @@ export function ReviewForm({ bookingId, caregiverFirstName }: { bookingId: strin
           </p>
         )}
       </fieldset>
-      <Field id={`review-${bookingId}`} label="A few words for other families (optional)" hint="The caregiver and our coordinators can read it. Your name is not shown to the caregiver.">
+      <Field id={`review-${bookingId}`} label="A few words for other families (optional)" hint="The caregiver and our team can read it. Your name is not shown to the caregiver.">
         {(a) => <Textarea {...a} rows={3} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />}
       </Field>
       <Button
