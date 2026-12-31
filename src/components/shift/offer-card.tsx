@@ -48,11 +48,11 @@ export function OfferAnswer({ offerId }: { offerId: string }) {
           </div>
         </>
       ) : (
-        <div className="flex flex-wrap gap-3">
-          <Button type="button" loading={pending} onClick={() => answer(true)}>
-            Accept this offer
+        <div className="grid grid-cols-[2fr_1fr] gap-3 sm:flex">
+          <Button type="button" className="min-h-12 text-lg sm:px-10" loading={pending} onClick={() => answer(true)}>
+            Accept
           </Button>
-          <Button type="button" variant="outline" disabled={pending} onClick={() => setDeclining(true)}>
+          <Button type="button" className="min-h-12 text-lg" variant="outline" disabled={pending} onClick={() => setDeclining(true)}>
             Decline
           </Button>
         </div>

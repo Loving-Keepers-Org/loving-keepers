@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { Panel } from "@/components/caregiver/wizard-shell"
+import { ChevronDown, Star, Wallet } from "lucide-react"
 import { getMyCaregiver } from "@/lib/caregiver/data"
 import { lagosDate, lagosDateTime } from "@/lib/dates"
 import { formatNaira } from "@/lib/money"
@@ -31,21 +31,23 @@ export default async function EarningsPage() {
   const list = (rows ?? []).flatMap((b) => (b.payouts ? [{ ...b, p: b.payouts }] : []))
   const paid = list.reduce((t, b) => t + b.p.released_kobo, 0)
   const owed = list.reduce((t, b) => (b.p.status !== "released" && b.p.status !== "failed" ? t + b.p.amount_kobo - b.p.released_kobo : t), 0)
+  const month = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year: "numeric", month: "2-digit" })
+  const thisMonth = month.format(new Date())
+  const paidThisMonth = list.reduce((t, b) => (b.p.released_at && month.format(new Date(b.p.released_at)) === thisMonth ? t + b.p.released_kobo : t), 0)
   const rated = reviews ?? []
-  const avg = rated.length ? (rated.reduce((t, r) => t + r.rating, 0) / rated.length).toFixed(1) : null
+  const avgNum = rated.length ? rated.reduce((t, r) => t + r.rating, 0) / rated.length : null
+  const avg = avgNum !== null ? avgNum.toFixed(1) : null
 
   return (
     <>
-      <h1 className="text-3xl">Your earnings</h1>
-      <dl className="mt-6 grid grid-cols-2 gap-4">
-        <div className="rounded-xl bg-card p-5 ring-1 ring-border">
-          <dt className="text-muted-foreground">Paid to you</dt>
-          <dd className="text-2xl font-bold tabular-nums">{formatNaira(paid)}</dd>
-        </div>
-        <div className="rounded-xl bg-card p-5 ring-1 ring-border">
-          <dt className="text-muted-foreground">Still to come</dt>
-          <dd className="text-2xl font-bold tabular-nums">{formatNaira(owed)}</dd>
-        </div>
+      <h1 className="text-3xl">Earnings</h1>
+      <p className="mt-1 text-muted-foreground">Pay goes to your bank 24 to 48 hours after you check out of your last visit.</p>
+
+      <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Paid to you" value={formatNaira(paid)} strong />
+        <Stat label="Still to come" value={formatNaira(owed)} />
+        <Stat label={`Paid in ${new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", month: "long" }).format(new Date())}`} value={formatNaira(paidThisMonth)} />
+        <Stat label={rated.length ? `Rating from ${rated.length} ${rated.length === 1 ? "family" : "families"}` : "Rating"} value={avg ? `${avg} / 5` : "None yet"} />
       </dl>
 
       {error && (
@@ -53,36 +55,57 @@ export default async function EarningsPage() {
           Your earnings could not be loaded. Refresh the page.
         </p>
       )}
-      {!error && list.length === 0 && <p className="mt-6 rounded-xl bg-card p-6 text-muted-foreground">No paid bookings yet.</p>}
+      {!error && list.length === 0 && (
+        <div className="mt-6 flex flex-col items-center rounded-2xl bg-card p-8 text-center ring-1 ring-line">
+          <span aria-hidden className="inline-flex size-14 items-center justify-center rounded-full bg-tint-sky">
+            <Wallet className="size-7" />
+          </span>
+          <p className="mt-3 text-lg font-bold">No paid bookings yet</p>
+          <p className="mt-1 max-w-sm text-muted-foreground">Your pay for each booking appears here once the family has paid.</p>
+        </div>
+      )}
 
       {list.length > 0 && (
         <section aria-labelledby="bookings-heading" className="mt-8">
-          <h2 id="bookings-heading" className="text-2xl">
+          <h2 id="bookings-heading" className="text-xl">
             By booking
           </h2>
-          <ul className="mt-4 flex flex-col gap-3">
+          <ul className="mt-3 flex flex-col divide-y divide-line rounded-2xl bg-card ring-1 ring-line">
             {list.map((b) => {
               const p = b.p
               return (
-                <li key={b.id} className="rounded-xl bg-card p-5 ring-1 ring-border">
-                  <p className="font-bold">
-                    {b.booking_requests?.services?.name ?? "Care"}, {lagosDate(b.start_at)}
-                  </p>
-                  <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-6 gap-y-1">
-                    <dt>Care price</dt>
-                    <dd className="text-right tabular-nums">{formatNaira(b.service_kobo)}</dd>
-                    <dt>Loving Keepers commission ({b.commission_bps / 100}%)</dt>
-                    <dd className="text-right tabular-nums">−{formatNaira(b.commission_kobo)}</dd>
-                    <dt className="font-bold">Your pay</dt>
-                    <dd className="text-right font-bold tabular-nums">{formatNaira(p.amount_kobo)}</dd>
-                  </dl>
-                  <p className="mt-2 text-base text-muted-foreground">
-                    {b.status === "cancelled" ? "Booking cancelled. " : ""}
-                    {PAYOUT[p.status]}
-                    {p.status === "released" && p.released_at ? ` on ${lagosDateTime(p.released_at)}` : ""}
-                    {p.status !== "released" && p.released_kobo > 0 ? `. ${formatNaira(p.released_kobo)} paid so far` : ""}
-                    {p.amount_kobo !== b.caregiver_net_kobo ? `. Changed from ${formatNaira(b.caregiver_net_kobo)} by a cancellation or issue decision` : ""}
-                  </p>
+                <li key={b.id}>
+                  <details className="group">
+                    <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3 [&::-webkit-details-marker]:hidden">
+                      <span className="min-w-0 basis-full sm:flex-1 sm:basis-auto">
+                        <span className="block font-bold">{b.booking_requests?.services?.name ?? "Care"}</span>
+                        <span className="block text-base text-muted-foreground">{lagosDate(b.start_at)}</span>
+                      </span>
+                      <span className="flex w-full items-center gap-3 sm:w-auto">
+                        <span className={`mr-auto rounded-full px-2.5 py-0.5 text-sm font-bold whitespace-nowrap ${b.status === "cancelled" ? "bg-mist text-muted-foreground" : TONE[p.status]}`}>
+                          {b.status === "cancelled" ? "Cancelled" : LABEL[p.status]}
+                        </span>
+                        <span className="text-lg font-bold tabular-nums">{formatNaira(p.amount_kobo)}</span>
+                        <ChevronDown aria-hidden className="size-5 text-muted-foreground transition-transform group-open:rotate-180" />
+                      </span>
+                    </summary>
+                    <div className="px-5 pb-4">
+                      <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 rounded-xl bg-mist p-4">
+                        <dt>Care price</dt>
+                        <dd className="text-right tabular-nums">{formatNaira(b.service_kobo)}</dd>
+                        <dt>Loving Keepers commission ({b.commission_bps / 100}%)</dt>
+                        <dd className="text-right tabular-nums">−{formatNaira(b.commission_kobo)}</dd>
+                        <dt className="border-t border-line pt-1 font-bold">Your pay</dt>
+                        <dd className="border-t border-line pt-1 text-right font-bold tabular-nums">{formatNaira(p.amount_kobo)}</dd>
+                      </dl>
+                      <p className="mt-2 text-base text-muted-foreground">
+                        {PAYOUT[p.status]}
+                        {p.status === "released" && p.released_at ? ` on ${lagosDateTime(p.released_at)}` : ""}
+                        {p.status !== "released" && p.released_kobo > 0 ? `. ${formatNaira(p.released_kobo)} paid so far` : ""}
+                        {p.amount_kobo !== b.caregiver_net_kobo ? `. Changed from ${formatNaira(b.caregiver_net_kobo)} by a cancellation or issue decision` : ""}
+                      </p>
+                    </div>
+                  </details>
                 </li>
               )
             })}
@@ -90,24 +113,58 @@ export default async function EarningsPage() {
         </section>
       )}
 
-      <div className="mt-8">
-        <Panel title={avg ? `Rated ${avg} out of 5 by ${rated.length} ${rated.length === 1 ? "family" : "families"}` : "Ratings"}>
-          {rated.length === 0 ? (
-            <p className="text-muted-foreground">Families can rate you after each completed booking. Ratings appear here.</p>
-          ) : (
-            <ul className="flex flex-col gap-3">
-              {rated.slice(0, 20).map((r, i) => (
-                <li key={i}>
-                  <span className="font-bold">
-                    {r.rating} out of 5, {r.service_name}, {lagosDate(r.created_at)}
-                  </span>
-                  {r.comment && <span className="block">{r.comment}</span>}
-                </li>
-              ))}
-            </ul>
+      <section aria-labelledby="ratings-heading" className="mt-8 rounded-2xl bg-card p-5 ring-1 ring-line sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="ratings-heading" className="text-xl">
+            Ratings
+          </h2>
+          {avgNum !== null && (
+            <span className="flex items-center gap-2">
+              <Stars value={avgNum} />
+              <span className="font-bold">{avg}</span>
+            </span>
           )}
-        </Panel>
-      </div>
+        </div>
+        {rated.length === 0 ? (
+          <p className="mt-2 text-muted-foreground">Families can rate you after each completed booking. Ratings appear here.</p>
+        ) : (
+          <ul className="mt-3 flex flex-col divide-y divide-line">
+            {rated.slice(0, 20).map((r, i) => (
+              <li key={i} className="py-3">
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <Stars value={r.rating} />
+                  <span className="text-base text-muted-foreground">
+                    {r.service_name}, {lagosDate(r.created_at)}
+                  </span>
+                </span>
+                {r.comment && <span className="mt-1 block">“{r.comment}”</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </>
+  )
+}
+
+const LABEL = { pending: "Not due yet", eligible: "Due", on_hold: "On hold", released: "Paid", failed: "Failed" } as const
+const TONE = { pending: "bg-mist", eligible: "bg-tint-marigold", on_hold: "bg-tint-coral", released: "bg-tint-sky", failed: "bg-tint-coral" } as const
+
+function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className={`rounded-2xl p-4 sm:p-5 ${strong ? "bg-accent text-white" : "bg-card ring-1 ring-line"}`}>
+      <dt className={strong ? "text-white/80" : "text-muted-foreground"}>{label}</dt>
+      <dd className="mt-1 text-2xl font-bold tabular-nums">{value}</dd>
+    </div>
+  )
+}
+
+function Stars({ value }: { value: number }) {
+  return (
+    <span className="flex" role="img" aria-label={`${value % 1 ? value.toFixed(1) : value} out of 5`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star key={n} aria-hidden className={`size-5 ${n <= Math.round(value) ? "fill-tint-marigold text-[#b7791f]" : "text-line"}`} />
+      ))}
+    </span>
   )
 }
