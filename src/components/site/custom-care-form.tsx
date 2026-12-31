@@ -7,6 +7,7 @@ import { sendCustomCareRequest } from "@/app/(site)/build-your-care/actions"
 import { RadioGroup } from "@/components/shift/choice"
 import { Button } from "@/components/ui/button"
 import { CheckboxRow } from "@/components/ui/checkbox-row"
+import { Chips } from "@/components/ui/chips"
 import { Field, FieldRow } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { PhoneField } from "@/components/ui/phone-field"
@@ -15,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { formatNaira } from "@/lib/money"
 import { PACKAGE_PER } from "@/lib/packages"
 import { guestToken } from "@/lib/support/shared"
-import { AGE_BANDS, AGE_BAND_LABEL } from "@/lib/validation/caregiver"
+import { AGE_BANDS, AGE_BAND_LABEL, LANGUAGES } from "@/lib/validation/caregiver"
 import {
   ARRANGEMENTS,
   CONTACT_METHODS,
@@ -70,6 +71,14 @@ const EMPTY: Form = {
   website: "",
 }
 
+const HOURS = Array.from({ length: 24 }, (_, i) => ({ value: String(i + 1), label: `${i + 1} ${i ? "hours" : "hour"}` }))
+const EXPERIENCE = ["Dementia", "Stroke recovery", "Limited mobility", "Autism or special needs", "Newborns and new mothers"] as const
+const PER = [
+  { value: "a day", label: "a day" },
+  { value: "a week", label: "a week" },
+  { value: "a month", label: "a month" },
+]
+
 const TIMES = Array.from({ length: 48 }, (_, i) => {
   const h = Math.floor(i / 2)
   const m = i % 2 ? "30" : "00"
@@ -85,6 +94,29 @@ export function CustomCareForm({ offer, today }: { offer: CustomCareOffer; today
   const [message, setMessage] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
   const [pending, start] = useTransition()
+  const [langs, setLangs] = useState<string[]>([])
+  const [langOther, setLangOther] = useState("")
+  const [exp, setExp] = useState<string[]>([])
+  const [expMore, setExpMore] = useState("")
+  const [budgetAmount, setBudgetAmount] = useState("")
+  const [budgetPer, setBudgetPer] = useState("a month")
+
+  const setLanguages = (picked: string[], other: string) => {
+    setLangs(picked)
+    setLangOther(other)
+    set("languages", [...picked, other.trim()].filter(Boolean).join(", "))
+  }
+  const setExperience = (picked: string[], more: string) => {
+    setExp(picked)
+    setExpMore(more)
+    set("experience", [...picked, more.trim()].filter(Boolean).join("; "))
+  }
+  const setBudget = (amount: string, per: string) => {
+    const digits = amount.replace(/[^\d]/g, "")
+    setBudgetAmount(digits ? Number(digits).toLocaleString("en-NG") : "")
+    setBudgetPer(per)
+    set("budget", digits ? `₦${Number(digits).toLocaleString("en-NG")} ${per}` : "")
+  }
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     setF((v) => ({ ...v, [key]: value }))
@@ -195,8 +227,8 @@ export function CustomCareForm({ offer, today }: { offer: CustomCareOffer; today
             <Field aligned id="cc-startTime" label="Start time" hint="Local time in Nigeria" error={errors.startTime}>
               {(a) => <Dropdown {...a} value={f.startTime} onChange={(v) => set("startTime", v)} options={TIMES} />}
             </Field>
-            <Field aligned id="cc-hoursPerDay" label="Hours each day" hint="For example 8, or 12 for a night" error={errors.hoursPerDay}>
-              {(a) => <Input {...a} inputMode="decimal" maxLength={4} value={f.hoursPerDay} onChange={(e) => set("hoursPerDay", e.target.value)} />}
+            <Field aligned id="cc-hoursPerDay" label="Hours each day" hint="12 is usual for a night" error={errors.hoursPerDay}>
+              {(a) => <Dropdown {...a} value={f.hoursPerDay} onChange={(v) => set("hoursPerDay", v)} options={HOURS} />}
             </Field>
           </FieldRow>
         )}
@@ -220,17 +252,43 @@ export function CustomCareForm({ offer, today }: { offer: CustomCareOffer; today
 
       <Step n={4} id="cc-h-caregiver" title="Your caregiver">
         <Chips type="radio" name="caregiverGender" legend="Do you prefer a female or male caregiver?" options={GENDERS} value={[f.caregiverGender]} onChange={([v]) => set("caregiverGender", v)} />
-        <FieldRow>
-          <Field aligned id="cc-languages" label="Languages spoken at home (optional)" hint="For example English and Yoruba" error={errors.languages}>
-            {(a) => <Input {...a} maxLength={200} value={f.languages} onChange={(e) => set("languages", e.target.value)} />}
-          </Field>
-          <Field aligned id="cc-budget" label="Your budget (optional)" hint="A month, a week or a day" error={errors.budget}>
-            {(a) => <Input {...a} maxLength={120} value={f.budget} onChange={(e) => set("budget", e.target.value)} />}
-          </Field>
-        </FieldRow>
-        <Field id="cc-experience" label="Experience or training you would like them to have (optional)" hint="For example dementia experience, or caring for a child with autism" error={errors.experience}>
-          {(a) => <Input {...a} maxLength={500} value={f.experience} onChange={(e) => set("experience", e.target.value)} />}
-        </Field>
+        <div id="cc-languages" tabIndex={-1} className={group}>
+          <Chips type="checkbox" name="languages" legend="Languages spoken at home (optional)" options={LANGUAGES.map((l) => [l, l] as const)} value={langs} onChange={(v) => setLanguages(v, langOther)} error={errors.languages} />
+          <div className="mt-3 max-w-md">
+            <Field id="cc-languages-other" label="Another language (optional)">
+              {(a) => <Input {...a} maxLength={60} value={langOther} onChange={(e) => setLanguages(langs, e.target.value)} />}
+            </Field>
+          </div>
+        </div>
+        <div id="cc-experience" tabIndex={-1} className={group}>
+          <Chips
+            type="checkbox"
+            name="experience"
+            legend="Experience you would like them to have (optional)"
+            options={EXPERIENCE.map((x) => [x, x] as const)}
+            value={exp}
+            onChange={(v) => setExperience(v, expMore)}
+            error={errors.experience}
+          />
+          <div className="mt-3">
+            <Field id="cc-experience-more" label="Other experience or training (optional)" hint="For example, a first aid certificate">
+              {(a) => <Input {...a} maxLength={300} value={expMore} onChange={(e) => setExperience(exp, e.target.value)} />}
+            </Field>
+          </div>
+        </div>
+        <fieldset id="cc-budget" tabIndex={-1} className={group}>
+          <legend className="mb-1 font-bold">Your budget, if you have one (optional)</legend>
+          <div className="mt-2 grid max-w-md grid-cols-[minmax(0,1fr)_9rem] gap-2">
+            <div className="relative">
+              <span aria-hidden className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground">
+                ₦
+              </span>
+              <Input aria-label="Amount in naira" inputMode="numeric" className="pl-8" maxLength={13} value={budgetAmount} onChange={(e) => setBudget(e.target.value, budgetPer)} />
+            </div>
+            <Dropdown id="cc-budget-per" aria-label="How often" value={budgetPer} onChange={(v) => setBudget(budgetAmount, v)} options={PER} />
+          </div>
+          {errors.budget && <p className="mt-1.5 text-base font-bold text-destructive">{errors.budget}</p>}
+        </fieldset>
         <Field id="cc-other" label="Anything else we should know? (optional)" hint="Pets in the home, stairs, a hospital name, transport" error={errors.other}>
           {(a) => <Textarea {...a} rows={3} maxLength={1000} value={f.other} onChange={(e) => set("other", e.target.value)} />}
         </Field>
@@ -305,67 +363,5 @@ function Step({ n, id, title, children }: { n: number; id: string; title: string
       </h2>
       {children}
     </section>
-  )
-}
-
-/** Short choices as pills that wrap, for radio (one) or checkbox (many). An option may carry a full label for screen readers. */
-function Chips<T extends string>({
-  type,
-  name,
-  legend,
-  hint,
-  options,
-  value,
-  onChange,
-  error,
-}: {
-  type: "radio" | "checkbox"
-  name: string
-  legend: string
-  hint?: string
-  options: readonly (readonly [T, string] | readonly [T, string, string])[]
-  value: T[]
-  onChange: (v: T[]) => void
-  error?: string
-}) {
-  const errorId = error ? `${name}-error` : undefined
-  return (
-    <fieldset aria-describedby={errorId} aria-invalid={error ? true : undefined}>
-      <legend className="mb-1 font-bold">{legend}</legend>
-      {hint && <p className="mb-2 text-base text-muted-foreground">{hint}</p>}
-      <div className="mt-2 flex flex-wrap gap-2">
-        {options.map(([v, label, full]) => {
-          const on = value.includes(v)
-          return (
-            <label
-              key={v}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-surface px-4 py-2 ring-1 ring-line transition-colors hover:ring-foreground has-[:checked]:bg-accent has-[:checked]:text-accent-foreground has-[:checked]:ring-accent has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
-            >
-              <input
-                type={type}
-                name={name}
-                className="sr-only"
-                checked={on}
-                onChange={(e) => onChange(type === "radio" ? [v] : e.target.checked ? [...value, v] : value.filter((x) => x !== v))}
-              />
-              {on && <Check aria-hidden className="-ml-1 size-4" />}
-              {full ? (
-                <>
-                  <span aria-hidden>{label}</span>
-                  <span className="sr-only">{full}</span>
-                </>
-              ) : (
-                label
-              )}
-            </label>
-          )
-        })}
-      </div>
-      {error && (
-        <p id={errorId} className="mt-1.5 text-base font-bold text-destructive">
-          {error}
-        </p>
-      )}
-    </fieldset>
   )
 }

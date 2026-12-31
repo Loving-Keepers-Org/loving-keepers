@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { DateFilter } from "@/components/ui/pickers"
 import { Select } from "@/components/ui/select"
 import {
   ENTITY_GROUPS,
@@ -106,11 +106,11 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="from">From</Label>
-          <Input id="from" name="from" type="date" defaultValue={f.from ?? ""} />
+          <DateFilter id="from" name="from" defaultValue={f.from ?? ""} min="2026-01-01" max={new Date().toISOString().slice(0, 10)} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="to">To</Label>
-          <Input id="to" name="to" type="date" defaultValue={f.to ?? ""} />
+          <DateFilter id="to" name="to" defaultValue={f.to ?? ""} min="2026-01-01" max={new Date().toISOString().slice(0, 10)} />
         </div>
         <Button type="submit" variant="outline">
           Show entries

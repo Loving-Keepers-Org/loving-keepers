@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { cn } from "cn"
+import { Badge, Row, RowHead, RowList, StatusTabs, byDay, lagosTime } from "@/components/admin/list-ui"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { createClient } from "@/lib/supabase/server"
 import { isUrgent } from "@/lib/urgency"
 import { STAGE_LABEL, requestStage } from "@/lib/family/stage"
+import { AGE_BAND_LABEL } from "@/lib/validation/caregiver"
 
 export const metadata: Metadata = { title: "Requests | Loving Keepers admin" }
 
@@ -43,28 +43,20 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
     : { data: [] as { request_id: string }[] }
   const asked = new Set((waiting ?? []).map((w) => w.request_id))
 
+  const groups = open ? byDay(rows ?? [], (r) => r.start_at) : [{ label: "", rows: rows ?? [] }]
+
   return (
     <>
-      <h1 className="text-3xl">Care requests</h1>
-      <nav aria-label="Request status" className="mt-6">
-        <ul className="flex flex-wrap gap-2">
-          {FILTERS.map((f, i) => (
-            <li key={f.key}>
-              <Link
-                href={`/admin/requests?status=${f.key}`}
-                aria-current={f.key === status ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-bold",
-                  f.key === status ? "border-foreground bg-foreground text-background" : "border-input bg-surface hover:bg-mist",
-                )}
-              >
-                {f.label}
-                <span className="font-normal">({counts[i].count ?? 0})</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="text-3xl">Care requests</h1>
+        <p className="text-muted-foreground">{open ? "Grouped by start day, soonest first" : "Newest first"}</p>
+      </div>
+      <div className="mt-6">
+        <StatusTabs
+          label="Request status"
+          tabs={FILTERS.map((f, i) => ({ href: `/admin/requests?status=${f.key}`, label: f.label, count: counts[i].count ?? 0, current: f.key === status, alert: f.key === "requested" }))}
+        />
+      </div>
 
       {error ? (
         <p role="alert" className="mt-6 font-bold text-destructive">
@@ -73,42 +65,68 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
       ) : !rows?.length ? (
         <p className="mt-6 rounded-xl bg-card p-6 text-muted-foreground">Nothing here right now.</p>
       ) : (
-        <ul className="mt-6 flex flex-col gap-3">
-          {rows.map((r) => {
-            const sent = r.shortlists.filter((s) => s.sent_to_family_at).length
-            return (
-              <li key={r.id}>
-                <Link
-                  href={`/admin/requests/${r.id}`}
-                  className="flex flex-col gap-1 rounded-xl bg-card p-5 ring-1 ring-border hover:ring-foreground focus-visible:outline-3 focus-visible:outline-ring"
-                >
-                  <span className="text-lg font-bold">
-                    {r.services?.name}
-                    {r.packages?.name ? `, ${r.packages.name}` : ""} for {r.care_recipients?.name}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {isUrgent(r.start_at, r.created_at) && <span className="mr-2 rounded-full bg-destructive px-2.5 py-0.5 text-sm font-bold text-white">Urgent</span>}
-                    Starts {lagosDateTime(r.start_at)} · {r.service_areas?.name ?? "No area"}
-                  </span>
-                  {open && (
-                    <span className="font-bold">
-                      {STAGE_LABEL[
-                        requestStage({ status: r.status, reviewStartedAt: r.review_started_at, openQuestion: asked.has(r.id) })
-                      ].replace("Choose your caregiver", "Waiting for the family to choose")}
-                    </span>
-                  )}
-                  {open && (
-                    <span className={r.needs_review && !r.reviewed_at ? "font-bold" : "text-muted-foreground"}>
-                      {r.needs_review ? (r.reviewed_at ? "Sensitive, reviewed" : "Sensitive: needs your review") : "Standard"}
-                      {` · ${r.shortlists.length} shortlisted, ${sent} sent`}
-                    </span>
-                  )}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="mt-6 flex flex-col gap-6">
+          {groups.map((g) => (
+            <section key={g.label || "all"} aria-label={g.label || undefined}>
+              {g.label && (
+                <h2 className="mb-2 text-lg">
+                  {g.label} <span className="font-normal text-muted-foreground">({g.rows.length})</span>
+                </h2>
+              )}
+              <RowHead cols={COLS}>
+                <span>Request</span>
+                <span>Starts</span>
+                <span>Area</span>
+                <span>Where it is</span>
+              </RowHead>
+              <RowList>
+                {g.rows.map((r) => {
+                  const sent = r.shortlists.filter((x) => x.sent_to_family_at).length
+                  const urgent = open && isUrgent(r.start_at, r.created_at)
+                  const toReview = r.needs_review && !r.reviewed_at
+                  const stage = STAGE_LABEL[requestStage({ status: r.status, reviewStartedAt: r.review_started_at, openQuestion: asked.has(r.id) })].replace(
+                    "Choose your caregiver",
+                    "Waiting for the family to choose",
+                  )
+                  return (
+                    <Row key={r.id} href={`/admin/requests/${r.id}`} cols={COLS}>
+                      <span className="min-w-0">
+                        <span className="block font-bold">
+                          {r.services?.name}
+                          {r.packages?.name ? `, ${r.packages.name}` : ""}
+                        </span>
+                        <span className="block text-muted-foreground">
+                          for {r.care_recipients?.name}
+                          {r.care_recipients?.age_band ? ` (${AGE_BAND_LABEL[r.care_recipients.age_band as keyof typeof AGE_BAND_LABEL] ?? r.care_recipients.age_band})` : ""}
+                        </span>
+                      </span>
+                      <span className="tabular-nums">
+                        {open ? lagosTime(r.start_at) : lagosDateTime(r.start_at)}
+                        {r.hours ? <span className="text-muted-foreground">, {r.hours} h</span> : null}
+                      </span>
+                      <span className="text-muted-foreground lg:text-foreground">{r.service_areas?.name ?? "No area"}</span>
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        {urgent && <Badge tone="urgent">Urgent</Badge>}
+                        {open && toReview && <Badge tone="warn">Needs your review</Badge>}
+                        {open && asked.has(r.id) && <Badge tone="info">Question for the family</Badge>}
+                        {open && <span className="text-base">{stage}</span>}
+                        {open && r.shortlists.length > 0 && (
+                          <span className="text-base text-muted-foreground">
+                            · {r.shortlists.length} shortlisted, {sent} sent
+                          </span>
+                        )}
+                        {!open && <Badge>{FILTERS.find((f) => f.key === r.status)?.label ?? r.status}</Badge>}
+                      </span>
+                    </Row>
+                  )
+                })}
+              </RowList>
+            </section>
+          ))}
+        </div>
       )}
     </>
   )
 }
+
+const COLS = "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,2.2fr)]"

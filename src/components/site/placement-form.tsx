@@ -169,8 +169,8 @@ export function PlacementForm() {
       {text("accommodation", "Accommodation arrangements (optional)", "If the caregiver will live in")}
       <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
         {text("salary", "Expected salary range (optional)", "If known")}
-        <Field id="pl-caregivers" label="Number of caregivers required" error={err("caregivers")}>
-          {(a) => <Input {...a} inputMode="numeric" value={f.caregivers} onChange={(e) => set("caregivers", e.target.value)} />}
+        <Field id="pl-caregivers" label="Number of caregivers required" hint="For more than 10, tell us below." error={err("caregivers")}>
+          {(a) => <Dropdown {...a} value={f.caregivers} onChange={(v) => set("caregivers", v)} options={Array.from({ length: 10 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))} />}
         </Field>
       </div>
       <Field id="pl-other" label="Any other important requirements (optional)" error={err("other")}>

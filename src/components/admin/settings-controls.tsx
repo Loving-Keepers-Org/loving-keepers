@@ -7,7 +7,7 @@ import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Dropdown } from "@/components/ui/pickers"
+import { DatePicker, Dropdown } from "@/components/ui/pickers"
 import { NIGERIAN_STATES } from "@/lib/nigeria"
 import {
   addHoliday,
@@ -445,7 +445,7 @@ export function HolidayList({ holidays }: { holidays: { id: string; day: string;
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="holiday-day" label="Date" error={errors.day}>
-            {(a) => <Input {...a} type="date" value={v.day} onChange={(e) => setV({ ...v, day: e.target.value })} />}
+            {(a) => <DatePicker {...a} value={v.day} onChange={(day) => setV({ ...v, day })} min={new Date().toISOString().slice(0, 10)} max={`${new Date().getUTCFullYear() + 2}-12-31`} />}
           </Field>
           <Field id="holiday-name" label="Name" hint="For example, Eid al-Fitr" error={errors.name}>
             {(a) => <Input {...a} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />}

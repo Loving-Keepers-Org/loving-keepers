@@ -1,11 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { useForm, useWatch, type Path } from "react-hook-form"
+import { Controller, useForm, useWatch, type Path } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Field, FormMessage } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { DatePicker, TimePicker } from "@/components/ui/pickers"
 import { Select } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { useActionForm } from "@/hooks/use-action-form"
@@ -272,10 +272,10 @@ export function RequestWizard({
                 hint={`At least ${leadHours} hours from now, so we can match a caregiver.`}
                 error={e.startDate?.message}
               >
-                {(a) => <Input {...a} type="date" min={minDate} max={maxDate} {...form.register("startDate")} />}
+                {(a) => <Controller control={form.control} name="startDate" render={({ field }) => <DatePicker {...a} value={field.value} onChange={field.onChange} min={minDate} max={maxDate} />} />}
               </Field>
               <Field id="startTime" label="Start time" hint="Local time in Nigeria (WAT)." error={e.startTime?.message}>
-                {(a) => <Input {...a} type="time" step={900} {...form.register("startTime")} />}
+                {(a) => <Controller control={form.control} name="startTime" render={({ field }) => <TimePicker {...a} value={field.value} onChange={field.onChange} />} />}
               </Field>
             </div>
             {pkg && <p>{pkg.hours} hours each day.</p>}

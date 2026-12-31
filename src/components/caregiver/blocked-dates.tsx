@@ -1,14 +1,16 @@
 "use client"
 
 import { useTransition } from "react"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Field, FormMessage } from "@/components/ui/field"
+import { DatePicker } from "@/components/ui/pickers"
 import { useActionForm } from "@/hooks/use-action-form"
 import { addBlockedDates, removeBlockedDates } from "@/app/caregiver/actions"
 import { blockSchema, lagosToday, type BlockInput } from "@/lib/validation/caregiver"
+import { addDays } from "@/lib/validation/quote"
 
 const fmt = (d: string) =>
   new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(d))
@@ -54,12 +56,12 @@ export function BlockedDates({ blocks }: { blocks: { id: string; starts_on: stri
 
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {result?.message && <FormMessage tone="error">{result.message}</FormMessage>}
-        <div className="flex flex-wrap gap-4">
+        <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
           <Field id="startsOn" label="First day off" error={errors.startsOn?.message}>
-            {(a) => <Input {...a} type="date" min={today} {...form.register("startsOn")} />}
+            {(a) => <Controller control={form.control} name="startsOn" render={({ field }) => <DatePicker {...a} value={field.value} onChange={field.onChange} min={today} max={addDays(today, 365)} />} />}
           </Field>
           <Field id="endsOn" label="Last day off" error={errors.endsOn?.message}>
-            {(a) => <Input {...a} type="date" min={today} {...form.register("endsOn")} />}
+            {(a) => <Controller control={form.control} name="endsOn" render={({ field }) => <DatePicker {...a} value={field.value} onChange={field.onChange} min={today} max={addDays(today, 365)} />} />}
           </Field>
         </div>
         <Field id="reason" label="Reason (optional)" hint="Only our team sees this.">

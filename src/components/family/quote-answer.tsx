@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Dropdown } from "@/components/ui/pickers"
-import { Textarea } from "@/components/ui/textarea"
+import { ReasonPicker } from "@/components/ui/chips"
 import type { ActionResult } from "@/lib/validation/auth"
 
 /** Accept (for one of the people the family cares for) or decline a quote. */
@@ -33,9 +33,12 @@ export function QuoteAnswer({ quoteId, recipients }: { quoteId: string; recipien
           start(async () => setResult(await declineQuote(quoteId, reason)))
         }}
       >
-        <Field id="decline-reason" label="Why doesn't this quote work for you? (optional)" hint="It helps us offer something that does.">
-          {(a) => <Textarea {...a} rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />}
-        </Field>
+        <ReasonPicker
+          id="decline-reason"
+          legend="Why doesn't this quote work for you? (optional)"
+          reasons={["The price is too high", "Our dates or needs changed", "We found care elsewhere", "Something else"]}
+          onChange={setReason}
+        />
         {result && !result.ok && <FormMessage tone="error">{result.message}</FormMessage>}
         <div className="flex flex-wrap gap-3">
           <Button type="submit" variant="outline" loading={pending}>

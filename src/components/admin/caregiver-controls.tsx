@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { DatePicker } from "@/components/ui/pickers"
 import { Select } from "@/components/ui/select"
 import { Field, FormMessage } from "@/components/ui/field"
 import {
@@ -167,7 +168,7 @@ export function DocumentReview({
           {(a) => <Input {...a} value={note} onChange={(e) => setNote(e.target.value)} />}
         </Field>
         <Field id={`expires-${documentId}`} label="Expires on (if it has a date)">
-          {(a) => <Input {...a} type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />}
+          {(a) => <DatePicker {...a} value={expires} onChange={setExpires} min={new Date().toISOString().slice(0, 10)} max={`${new Date().getUTCFullYear() + 15}-12-31`} placeholder="No expiry date" />}
         </Field>
       </div>
       <div className="flex flex-wrap gap-3">

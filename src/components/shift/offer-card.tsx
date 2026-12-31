@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
-import { Field, FormMessage } from "@/components/ui/field"
-import { Textarea } from "@/components/ui/textarea"
+import { FormMessage } from "@/components/ui/field"
+import { ReasonPicker } from "@/components/ui/chips"
 import { answerOffer } from "@/app/caregiver/shift-actions"
 
 /** Accept, or decline with a reason. Answers cannot be changed in the app; an admin can. */
@@ -31,9 +31,13 @@ export function OfferAnswer({ offerId }: { offerId: string }) {
       {error && <FormMessage tone="error">{error}</FormMessage>}
       {declining ? (
         <>
-          <Field id={`reason-${offerId}`} label="Why can you not take it?" hint="Our team reads this." error={reasonError ?? undefined}>
-            {(a) => <Textarea {...a} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />}
-          </Field>
+          <ReasonPicker
+            id={`reason-${offerId}`}
+            legend="Why can you not take it?"
+            reasons={["I'm not free then", "It's too far for me", "It's not care I can give", "Something else"]}
+            onChange={setReason}
+            error={reasonError ?? undefined}
+          />
           <div className="flex flex-wrap gap-3">
             <Button type="button" variant="outline" loading={pending} onClick={() => answer(false)}>
               Decline this offer

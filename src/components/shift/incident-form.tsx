@@ -4,6 +4,7 @@ import { useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { DatePicker, TimePicker } from "@/components/ui/pickers"
 import { Textarea } from "@/components/ui/textarea"
 import { reportIncident } from "@/app/caregiver/shift-actions"
 import type { AlertResult } from "@/lib/notify/shift"
@@ -19,7 +20,13 @@ import {
 import { CheckGroup, RadioGroup, YesNo } from "./choice"
 import { getPosition } from "./location"
 
-// "2026-12-31T14:05" in the phone's own time zone, for a datetime-local input.
+// "2026-12-31T14:05" in the phone's own time zone: the date and time pickers each take one half.
+function addDaysIso(iso: string, n: number) {
+  const d = new Date(`${iso}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
 function localNow() {
   const d = new Date()
   d.setSeconds(0, 0)
@@ -106,7 +113,20 @@ export function IncidentForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id={id("when")} label="When did it happen?" error={errors.occurredAt}>
-          {(a) => <Input {...a} type="datetime-local" max={localNow()} value={occurred} onChange={(e) => setOccurred(e.target.value)} />}
+          {(a) => (
+            <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+              <DatePicker {...a} value={occurred.slice(0, 10)} onChange={(d) => setOccurred(`${d}T${occurred.slice(11, 16)}`)} min={addDaysIso(localNow().slice(0, 10), -30)} max={localNow().slice(0, 10)} />
+              <TimePicker
+                id={`${a.id}-time`}
+                aria-describedby={a["aria-describedby"]}
+                aria-invalid={a["aria-invalid"]}
+                value={occurred.slice(11, 16)}
+                onChange={(t) => setOccurred(`${occurred.slice(0, 10)}T${t}`)}
+                from="00:00"
+                to="23:30"
+              />
+            </div>
+          )}
         </Field>
         <Field id={id("where")} label="Where did it happen?" hint="For example: the bathroom, the stairs, outside the house." error={errors.where}>
           {(a) => <Input {...a} value={where} onChange={(e) => setWhere(e.target.value)} maxLength={200} />}

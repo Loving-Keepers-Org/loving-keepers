@@ -1,10 +1,11 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { DateOfBirthPicker } from "@/components/ui/pickers"
 import { Select } from "@/components/ui/select"
 import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { Field, FormMessage } from "@/components/ui/field"
@@ -50,7 +51,7 @@ export function AboutForm({
         {(a) => <Input {...a} autoComplete="name" {...form.register("fullName")} />}
       </Field>
       <Field id="dateOfBirth" label="Date of birth" error={errors.dateOfBirth?.message}>
-        {(a) => <Input {...a} type="date" autoComplete="bday" className="max-w-xs" {...form.register("dateOfBirth")} />}
+        {(a) => <Controller control={form.control} name="dateOfBirth" render={({ field }) => <DateOfBirthPicker {...a} value={field.value ?? ""} onChange={field.onChange} />} />}
       </Field>
       <Field id="homeAreaId" label="Area you live in" error={errors.homeAreaId?.message}>
         {(a) => (
@@ -79,7 +80,17 @@ export function AboutForm({
       </fieldset>
 
       <Field id="yearsExperience" label="Years of paid caring experience" error={errors.yearsExperience?.message}>
-        {(a) => <Input {...a} type="number" inputMode="numeric" min={0} max={60} className="max-w-[8rem]" {...form.register("yearsExperience")} />}
+        {(a) => (
+          <Select {...a} className="max-w-xs" {...form.register("yearsExperience")}>
+            <option value="0">Less than a year</option>
+            {Array.from({ length: 29 }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>
+                {n} {n === 1 ? "year" : "years"}
+              </option>
+            ))}
+            <option value="30">30 years or more</option>
+          </Select>
+        )}
       </Field>
 
       <fieldset className="flex flex-col gap-1">

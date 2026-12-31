@@ -12,14 +12,14 @@ import { cn } from "cn"
 
 type FieldAria = { id: string; "aria-describedby"?: string; "aria-invalid"?: boolean }
 
-const trigger =
+export const trigger =
   "flex min-h-12 w-full items-center gap-3 rounded-xl border border-input bg-surface px-4 text-left text-base text-foreground transition-colors hover:border-foreground focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-ring aria-invalid:border-destructive data-popup-open:border-foreground data-popup-open:ring-1 data-popup-open:ring-foreground"
 
 /** A small rounded button, for "More dates" and "Other time" next to quick choices. */
 const pillTrigger =
   "inline-flex min-h-11 items-center gap-2 rounded-full bg-mist px-4 text-base font-bold text-foreground transition-colors hover:bg-line focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-ring data-popup-open:bg-line"
 
-const popup =
+export const popup =
   "origin-(--transform-origin) rounded-2xl bg-surface p-1.5 text-foreground shadow-[0_16px_40px_rgb(31_38_41/0.16)] ring-1 ring-line outline-none transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-starting-style:scale-[0.97] data-starting-style:opacity-0"
 
 export type DropdownOption = { value: string; label: string; hint?: string }
@@ -302,5 +302,47 @@ export function DatePicker({
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  )
+}
+
+// ---- Date of birth and plain-form dates ----------------------------------------------------
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+/** A date of birth as day, month and year lists: quicker than paging a calendar back decades. Emits "YYYY-MM-DD", or "" until all three are chosen. */
+export function DateOfBirthPicker({ value, onChange, minAge = 18, maxAge = 80, ...aria }: FieldAria & { value: string; onChange: (value: string) => void; minAge?: number; maxAge?: number }) {
+  const [parts, setParts] = React.useState(() => {
+    const [y = "", m = "", d = ""] = value ? value.split("-") : []
+    return { y, m, d }
+  })
+  const thisYear = new Date().getUTCFullYear()
+  const years = Array.from({ length: maxAge - minAge + 1 }, (_, i) => String(thisYear - minAge - i))
+  const daysIn = parts.y && parts.m ? new Date(Date.UTC(Number(parts.y), Number(parts.m), 0)).getUTCDate() : 31
+
+  function set(key: "y" | "m" | "d", v: string) {
+    const next = { ...parts, [key]: v }
+    const max = next.y && next.m ? new Date(Date.UTC(Number(next.y), Number(next.m), 0)).getUTCDate() : 31
+    if (next.d && Number(next.d) > max) next.d = ""
+    setParts(next)
+    onChange(next.y && next.m && next.d ? `${next.y}-${next.m}-${next.d}` : "")
+  }
+
+  return (
+    <div className="grid grid-cols-[5rem_1fr_6.5rem] gap-2 sm:max-w-md">
+      <Dropdown {...aria} value={parts.d} onChange={(v) => set("d", v)} placeholder="Day" options={Array.from({ length: daysIn }, (_, i) => ({ value: String(i + 1).padStart(2, "0"), label: String(i + 1) }))} />
+      <Dropdown id={`${aria.id}-month`} aria-describedby={aria["aria-describedby"]} aria-invalid={aria["aria-invalid"]} value={parts.m} onChange={(v) => set("m", v)} placeholder="Month" options={MONTHS.map((m, i) => ({ value: String(i + 1).padStart(2, "0"), label: m }))} />
+      <Dropdown id={`${aria.id}-year`} aria-describedby={aria["aria-describedby"]} aria-invalid={aria["aria-invalid"]} value={parts.y} onChange={(v) => set("y", v)} placeholder="Year" options={years.map((y) => ({ value: y, label: y }))} />
+    </div>
+  )
+}
+
+/** A calendar for a plain GET form: keeps its value in a hidden input under `name`. */
+export function DateFilter({ name, defaultValue, min, max, placeholder = "Any date", ...aria }: FieldAria & { name: string; defaultValue?: string; min: string; max: string; placeholder?: string }) {
+  const [value, setValue] = React.useState(defaultValue ?? "")
+  return (
+    <>
+      <input type="hidden" name={name} value={value} />
+      <DatePicker {...aria} value={value} onChange={setValue} min={min} max={max} placeholder={placeholder} />
+    </>
   )
 }
