@@ -58,6 +58,11 @@ export function SiteFooter() {
               Book care
             </Link>
           </li>
+          <li>
+            <Link href="/build-your-care" className={footLink}>
+              Build your care
+            </Link>
+          </li>
         </Column>
 
         <Column title="Caregivers">

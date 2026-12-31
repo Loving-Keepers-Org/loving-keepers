@@ -84,6 +84,8 @@ export const quoteSchema = z
     expiresOn: date("Choose when the quote expires"),
     staffNote: z.string().trim().max(2000),
     conversationId: z.uuid().nullable(),
+    /** The Build your care request the quote answers, if any. */
+    customCareRequestId: z.uuid().nullable().optional(),
   })
   .superRefine((v, ctx) => {
     if (v.endDate < v.startDate) ctx.addIssue({ code: "custom", path: ["endDate"], message: "The last day must be on or after the start" })
@@ -115,6 +117,7 @@ export function quoteRow(v: z.output<typeof quoteSchema>) {
     expires_on: v.expiresOn,
     staff_note: v.staffNote,
     conversation_id: v.conversationId,
+    custom_care_request_id: v.customCareRequestId ?? null,
   }
 }
 

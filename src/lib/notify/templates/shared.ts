@@ -79,6 +79,17 @@ export const sharedTemplates = {
     sms: "Loving Keepers: we have your placement enquiry. It does not confirm a placement; we will contact you about next steps.",
   }),
 
+  custom_care_received: (p: Payload): Rendered => ({
+    subject: "We have your care request",
+    text: email(
+      p.hello,
+      "Thank you for telling us about the care you need.",
+      "A coordinator will review it and contact you. If it needs a custom price, we will email you a quote to accept or decline. Nothing is booked or charged until you accept.",
+      signOff,
+    ),
+    sms: "Loving Keepers: we have your care request. A coordinator will review it and contact you.",
+  }),
+
   // The family chose a caregiver from the candidates shared: the placement fee, with a link to pay.
   placement_payment_requested: (p: Payload): Rendered => {
     const kind = isPlacementFeeKind(p.s("fee_kind")) ? PLACEMENT_FEE_KIND_LABEL[p.s("fee_kind") as PlacementFeeKind].toLowerCase() : "placement"

@@ -53,6 +53,11 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
         {q.sent_at && ` · sent ${lagosDateTime(q.sent_at)}`}
         {q.responded_at && ` · answered ${lagosDateTime(q.responded_at)}`}
       </p>
+      {q.custom_care_request_id && (
+        <Link href={`/admin/custom-care/${q.custom_care_request_id}`} className="mt-1 inline-flex min-h-11 items-center underline underline-offset-4">
+          See the Build your care request it answers
+        </Link>
+      )}
 
       <div className="mt-6 flex flex-col gap-8">
         {q.status === "draft" ? (
@@ -85,6 +90,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
                   expiresOn: q.expires_on,
                   staffNote: q.staff_note,
                   conversationId: q.conversation_id,
+                  customCareRequestId: q.custom_care_request_id,
                 }}
               />
             </Panel>

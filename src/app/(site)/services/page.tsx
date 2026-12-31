@@ -134,8 +134,10 @@ export default async function ServicesPage() {
       </div>
 
       <CallToAction
-        title="Not sure which service fits?"
-        body="Tell us about the person who needs care and what would help. We will review it and suggest the right support."
+        title="Need something different?"
+        body="Choose any mix of help, daytime, overnight, live-in or round-the-clock care, on the days and hours that suit you. A coordinator prices it for you."
+        href="/build-your-care"
+        label="Build your care"
         secondary={{ href: "/pricing", label: "See prices" }}
       />
     </>

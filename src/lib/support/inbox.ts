@@ -37,7 +37,7 @@ export async function sendToInbox(m: {
   body: string
   /** The note shown under the message in the help chat. */
   note: string
-  ack: { template: "contact_received" | "placement_enquiry_received"; payload: Record<string, string> }
+  ack: { template: "contact_received" | "placement_enquiry_received" | "custom_care_received"; payload: Record<string, string> }
 }): Promise<string | null> {
   const db = createAdminClient()
   const { data: created, error } = await db

@@ -547,8 +547,8 @@ export function BookingFlow({
                             {draft.arrangement === "overnight" && (
                               <p className="mt-4 rounded-xl bg-mist p-4">
                                 Overnight care isn&apos;t part of our standard prices. Tell us what you need and we will assess it and send you a quote.{" "}
-                                <Link href="/contact?reason=quote" className="font-bold underline underline-offset-4">
-                                  Ask for a quote
+                                <Link href="/build-your-care" className="font-bold underline underline-offset-4">
+                                  Build your care
                                 </Link>
                               </p>
                             )}

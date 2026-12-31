@@ -1818,6 +1818,108 @@ export type Database = {
         }
         Relationships: []
       }
+      custom_care_requests: {
+        Row: {
+          abroad: boolean
+          age_band: Database["public"]["Enums"]["age_band"] | null
+          arrangement: string
+          budget: string
+          care_needs: string
+          caregiver_gender: string
+          closed_reason: string
+          contact_method: string
+          conversation_id: string | null
+          created_at: string
+          duration: string
+          email: string
+          experience: string
+          full_name: string
+          hours_per_day: number | null
+          id: string
+          languages: string
+          location: string
+          other: string
+          owner_id: string | null
+          phone: string
+          profile_id: string | null
+          recipient: string
+          services: string[]
+          staff_note: string
+          start_on: string | null
+          start_time: string | null
+          status: Database["public"]["Enums"]["custom_care_status"]
+          status_changed_at: string
+          updated_at: string
+          weekdays: number[]
+        }
+        Insert: {
+          abroad?: boolean
+          age_band?: Database["public"]["Enums"]["age_band"] | null
+          arrangement: string
+          budget?: string
+          care_needs: string
+          caregiver_gender?: string
+          closed_reason?: string
+          contact_method?: string
+          conversation_id?: string | null
+          created_at?: string
+          duration: string
+          email: string
+          experience?: string
+          full_name: string
+          hours_per_day?: number | null
+          id?: string
+          languages?: string
+          location: string
+          other?: string
+          owner_id?: string | null
+          phone?: string
+          profile_id?: string | null
+          recipient: string
+          services: string[]
+          staff_note?: string
+          start_on?: string | null
+          start_time?: string | null
+          status?: Database["public"]["Enums"]["custom_care_status"]
+          status_changed_at?: string
+          updated_at?: string
+          weekdays?: number[]
+        }
+        Update: {
+          abroad?: boolean
+          age_band?: Database["public"]["Enums"]["age_band"] | null
+          arrangement?: string
+          budget?: string
+          care_needs?: string
+          caregiver_gender?: string
+          closed_reason?: string
+          contact_method?: string
+          conversation_id?: string | null
+          created_at?: string
+          duration?: string
+          email?: string
+          experience?: string
+          full_name?: string
+          hours_per_day?: number | null
+          id?: string
+          languages?: string
+          location?: string
+          other?: string
+          owner_id?: string | null
+          phone?: string
+          profile_id?: string | null
+          recipient?: string
+          services?: string[]
+          staff_note?: string
+          start_on?: string | null
+          start_time?: string | null
+          status?: Database["public"]["Enums"]["custom_care_status"]
+          status_changed_at?: string
+          updated_at?: string
+          weekdays?: number[]
+        }
+        Relationships: []
+      }
       placement_enquiries: {
         Row: {
           fee_caregivers: number | null
@@ -2080,6 +2182,7 @@ export type Database = {
           conversation_id: string | null
           created_at: string
           created_by: string | null
+          custom_care_request_id: string | null
           decline_reason: string | null
           description: string
           email: string
@@ -2107,6 +2210,7 @@ export type Database = {
           conversation_id?: string | null
           created_at?: string
           created_by?: string | null
+          custom_care_request_id?: string | null
           decline_reason?: string | null
           description?: string
           email: string
@@ -2134,6 +2238,7 @@ export type Database = {
           conversation_id?: string | null
           created_at?: string
           created_by?: string | null
+          custom_care_request_id?: string | null
           decline_reason?: string | null
           description?: string
           email?: string
@@ -3762,6 +3867,7 @@ export type Database = {
       waitlist_status: "new" | "contacted" | "invited" | "not_suitable"
       care_waitlist_status: "waiting" | "notified" | "closed"
       quote_status: "draft" | "sent" | "accepted" | "declined" | "withdrawn"
+      custom_care_status: "new" | "under_review" | "quote_sent" | "accepted" | "declined" | "closed"
       placement_status: "new" | "under_review" | "info_needed" | "quote_sent" | "sourcing" | "candidates_shared" | "placed" | "follow_up" | "completed" | "closed"
     }
     CompositeTypes: {
@@ -3977,6 +4083,7 @@ export const Constants = {
       waitlist_status: ["new", "contacted", "invited", "not_suitable"],
       care_waitlist_status: ["waiting", "notified", "closed"],
       quote_status: ["draft", "sent", "accepted", "declined", "withdrawn"],
+      custom_care_status: ["new", "under_review", "quote_sent", "accepted", "declined", "closed"],
       placement_status: ["new", "under_review", "info_needed", "quote_sent", "sourcing", "candidates_shared", "placed", "follow_up", "completed", "closed"],
     },
   },

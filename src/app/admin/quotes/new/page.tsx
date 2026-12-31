@@ -6,15 +6,16 @@ import { QuoteForm } from "@/components/admin/quote-controls"
 import { requireArea } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 import type { QuoteInput } from "@/lib/validation/quote"
+import { customCareQuoteDraft } from "@/lib/admin/custom-care"
 import { quoteFormData } from "../data"
 
 export const metadata: Metadata = { title: "Write a quote | Loving Keepers admin" }
 
-export default async function NewQuotePage({ searchParams }: { searchParams: Promise<{ conversation?: string }> }) {
+export default async function NewQuotePage({ searchParams }: { searchParams: Promise<{ conversation?: string; care?: string }> }) {
   const access = await requireArea("admin")
   if (!access.allowed) return null
   if (access.session.profile.role !== "admin") return <AdminsOnly />
-  const { conversation } = await searchParams
+  const { conversation, care } = await searchParams
   const supabase = await createClient()
 
   // Started from an inbox conversation: fill in who it is for.
@@ -29,7 +30,11 @@ export default async function NewQuotePage({ searchParams }: { searchParams: Pro
   }
   const { services, familyFeeBps } = await quoteFormData()
 
-  const initial: QuoteInput = {
+  // Started from a Build your care request: fill in what the family asked for.
+  const fromCare = care && /^[0-9a-f-]{36}$/i.test(care) ? await supabase.from("custom_care_requests").select("*").eq("id", care).maybeSingle() : null
+  const careRequest = fromCare?.data ?? null
+
+  const blank: QuoteInput = {
     email: from?.email ?? "",
     fullName: from?.name ?? "",
     serviceCode: "",
@@ -46,12 +51,18 @@ export default async function NewQuotePage({ searchParams }: { searchParams: Pro
     staffNote: "",
     conversationId: from?.id ?? null,
   }
+  const initial: QuoteInput = careRequest ? { ...blank, ...customCareQuoteDraft(careRequest, services) } : blank
+  const back = careRequest
+    ? { href: `/admin/custom-care/${careRequest.id}`, label: "Back to the request" }
+    : from
+      ? { href: `/admin/inbox/${from.id}`, label: "Back to the conversation" }
+      : { href: "/admin/quotes", label: "Back to quotes" }
 
   return (
     <>
       <AdminNav current="quotes" />
-      <Link href={from ? `/admin/inbox/${from.id}` : "/admin/quotes"} className="inline-flex min-h-11 items-center underline underline-offset-4">
-        {from ? "Back to the conversation" : "Back to quotes"}
+      <Link href={back.href} className="inline-flex min-h-11 items-center underline underline-offset-4">
+        {back.label}
       </Link>
       <h1 className="mt-2 text-3xl">Write a quote</h1>
       <p className="mt-2 mb-6 max-w-prose">
