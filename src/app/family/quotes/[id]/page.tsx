@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { BackLink } from "@/components/family/page-ui"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Panel } from "@/components/caregiver/wizard-shell"
@@ -63,10 +64,8 @@ export default async function FamilyQuotePage({ params }: { params: Promise<{ id
 
   return (
     <>
-      <Link href="/family" className="inline-flex min-h-11 items-center underline underline-offset-4">
-        Back to your dashboard
-      </Link>
-      <h1 className="mt-2 text-3xl">{q.title}</h1>
+      <BackLink href="/family">Home</BackLink>
+      <h1 className="mt-1 text-3xl">{q.title}</h1>
       <p className="mt-2 text-lg">
         Your quote for {q.services?.name.toLowerCase() ?? "care"} · <span className="font-bold">{shown === "sent" ? `Open until ${day(q.expires_on)}` : QUOTE_STATUS_LABEL[shown]}</span>
       </p>

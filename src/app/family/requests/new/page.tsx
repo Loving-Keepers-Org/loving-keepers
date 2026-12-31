@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { BackLink } from "@/components/family/page-ui"
 import Link from "next/link"
 import { RequestWizard, type WizardPackage } from "@/components/family/request-wizard"
 import { buttonVariants } from "@/components/ui/button"
@@ -56,10 +57,8 @@ export default async function NewRequest({ searchParams }: { searchParams: Promi
   const maxDays = Number(lead.data?.find((r) => r.key === "max_advance_days")?.value ?? 90)
   return (
     <>
-      <Link href="/family" className="inline-flex min-h-11 items-center underline underline-offset-4">
-        Back to your dashboard
-      </Link>
-      <h1 className="mt-2 text-3xl">Request care</h1>
+      <BackLink href="/family">Home</BackLink>
+      <h1 className="mt-1 text-3xl">Request care</h1>
       <p className="mt-3 text-muted-foreground">
         The price updates as you go. Nothing is charged until you choose a caregiver.
       </p>

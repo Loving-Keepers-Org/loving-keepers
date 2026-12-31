@@ -1,9 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { buttonVariants } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { ClipboardList, MessageCircleQuestion, MessagesSquare } from "lucide-react"
 import { notFound } from "next/navigation"
-import { Panel } from "@/components/caregiver/wizard-shell"
+import { BackLink, Card, Fact, Facts, Hero, HeroLink, PageTitle, Pill, Stepper, TwoCol } from "@/components/family/page-ui"
 import { CancelRequest } from "@/components/family/request-actions"
 import { Shortlist, type ShortlistProfile } from "@/components/family/shortlist"
 import { SIGNED_URL_SECONDS } from "@/lib/caregiver/data"
@@ -79,14 +77,17 @@ export default async function RequestPage({
     )
   }
 
+  const act = stage === "info_needed" || stage === "choose" || stage === "awaiting_payment"
+  const who = recipientName ?? "your relative"
+
   return (
     <>
-      <Link href="/family" className="inline-flex min-h-11 items-center underline underline-offset-4">
-        Back to your dashboard
-      </Link>
-      <h1 className="mt-2 text-3xl">
-        {r.services?.name ?? r.service_code} for {recipientName ?? "your relative"}
-      </h1>
+      <BackLink href="/family">Home</BackLink>
+      <PageTitle
+        eyebrow="Care request"
+        title={`${r.services?.name ?? r.service_code} for ${who}`}
+        badge={<Pill tone={act ? "act" : stage === "no_match" || stage === "cancelled" ? "quiet" : "ok"}>{STAGE_LABEL[stage]}</Pill>}
+      />
       {sent && (
         <div className="mt-4">
           <FormMessage tone="info">
@@ -97,115 +98,89 @@ export default async function RequestPage({
         </div>
       )}
 
-      <div className="mt-8 flex flex-col gap-8">
-        <Panel title={STAGE_LABEL[stage]}>
-          {step >= 0 && (
-            <ol aria-label="Progress" className="mb-5 flex flex-wrap gap-x-2 gap-y-2">
-              {STAGE_STEPS.map((s, i) => (
-                <li
-                  key={s.stage}
-                  aria-current={i === step ? "step" : undefined}
-                  className={cn(
-                    "rounded-full px-3 py-1 text-base",
-                    i < step && "bg-mist text-muted-foreground",
-                    i === step && "bg-primary font-bold text-primary-foreground",
-                    i > step && "ring-1 ring-line text-muted-foreground",
-                  )}
-                >
-                  {i < step && <span className="sr-only">Done: </span>}
-                  {i === step && stage === "info_needed" ? "More information needed" : s.label}
-                </li>
-              ))}
-            </ol>
-          )}
-          <p>{stage === "no_match" && r.no_match_reason ? `${STAGE_NEXT.no_match} ${r.no_match_reason}` : STAGE_NEXT[stage]}</p>
-          {booking && (
-            <Link
-              href={`/family/bookings/${booking.id}`}
-              className={cn(buttonVariants(), "mt-4")}
-            >
-              {booking.status === "awaiting_payment" ? "Review and pay" : "See the booking"}
-            </Link>
-          )}
-        </Panel>
+      {step >= 0 && (
+        <div className="mt-6 rounded-2xl bg-card p-5 ring-1 ring-line sm:p-6">
+          <Stepper steps={STAGE_STEPS.map((x, i) => (i === step && stage === "info_needed" ? "More information needed" : x.label))} current={step} />
+        </div>
+      )}
 
-        {open && openQuestion && (
-          <Panel title="A question from our team">
-            <p className="mb-4 rounded-xl bg-mist p-4 whitespace-pre-line">{openQuestion.question}</p>
-            <AnswerQuestionForm questionId={openQuestion.id} />
-          </Panel>
-        )}
+      <TwoCol
+        main={
+          <>
+            <Hero eyebrow="What happens next" title={STAGE_LABEL[stage]} tone={act ? "act" : "calm"}>
+              <p>{stage === "no_match" && r.no_match_reason ? `${STAGE_NEXT.no_match} ${r.no_match_reason}` : STAGE_NEXT[stage]}</p>
+              {booking && (
+                <HeroLink href={`/family/bookings/${booking.id}`} tone={act ? "act" : "calm"}>
+                  {booking.status === "awaiting_payment" ? "Review and pay" : "See the booking"}
+                </HeroLink>
+              )}
+            </Hero>
 
-        {profiles.length > 0 && (
-          <section aria-labelledby="shortlist-heading">
-            <h2 id="shortlist-heading" className="mb-4 text-2xl">
-              {r.status === "shortlisted" ? `Caregivers for ${recipientName ?? "your relative"}` : "Your caregiver"}
-            </h2>
-            <Shortlist profiles={profiles} open={r.status === "shortlisted"} />
-          </section>
-        )}
-
-        <Panel title="What you asked for">
-          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr]">
-            {r.packages?.name && (
-              <>
-                <dt className="font-bold">Package</dt>
-                <dd>{r.packages.name}</dd>
-              </>
+            {open && openQuestion && (
+              <Card title="A question from our team" icon={MessageCircleQuestion} className="ring-2 ring-tint-marigold">
+                <p className="mb-4 rounded-xl bg-mist p-4 whitespace-pre-line">{openQuestion.question}</p>
+                <AnswerQuestionForm questionId={openQuestion.id} />
+              </Card>
             )}
-            <dt className="font-bold">Starts</dt>
-            <dd>{lagosDateTime(r.start_at)}</dd>
-            <dt className="font-bold">Until</dt>
-            <dd>{lagosDateTime(r.end_at)}</dd>
-            {days.length > 0 ? (
-              <>
-                <dt className="font-bold">Days</dt>
-                <dd>
-                  {days.join(", ")}, {rule?.hours_per_day} hours a day
-                </dd>
-              </>
-            ) : (
-              <>
-                <dt className="font-bold">Hours</dt>
-                <dd>{Number(r.hours)}</dd>
-              </>
-            )}
-            <dt className="font-bold">Care price</dt>
-            <dd>
-              {formatNaira(Number(r.quoted_service_kobo))}
-              <span className="block text-base text-muted-foreground">
-                The payment and protection fee is added when you pay. The final amount is shown before you pay.
-              </span>
-            </dd>
-            <dt className="font-bold">Help with</dt>
-            <dd className="whitespace-pre-line">{r.duties || "Not given"}</dd>
-            {r.notes && (
-              <>
-                <dt className="font-bold">Notes</dt>
-                <dd className="whitespace-pre-line">{r.notes}</dd>
-              </>
-            )}
-          </dl>
-        </Panel>
 
-        {(questions ?? []).some((q) => q.answered_at) && (
-          <Panel title="Questions and answers">
-            <dl className="flex flex-col gap-4">
-              {questions!
-                .filter((q) => q.answered_at)
-                .map((q) => (
-                  <div key={q.id}>
-                    <dt className="font-bold whitespace-pre-line">{q.question}</dt>
-                    <dd className="mt-1 whitespace-pre-line">{q.answer}</dd>
-                    <dd className="text-base text-muted-foreground">Answered {lagosDateTime(q.answered_at!)}</dd>
-                  </div>
-                ))}
-            </dl>
-          </Panel>
-        )}
+            {profiles.length > 0 && (
+              <section aria-labelledby="shortlist-heading">
+                <h2 id="shortlist-heading" className="mb-4 text-2xl">
+                  {r.status === "shortlisted" ? `Caregivers for ${who}` : "Your caregiver"}
+                </h2>
+                <Shortlist profiles={profiles} open={r.status === "shortlisted"} />
+              </section>
+            )}
 
-        {open && <CancelRequest id={r.id} />}
-      </div>
+            {(questions ?? []).some((q) => q.answered_at) && (
+              <Card title="Questions and answers" icon={MessagesSquare}>
+                <dl className="flex flex-col divide-y divide-line">
+                  {questions!
+                    .filter((q) => q.answered_at)
+                    .map((q) => (
+                      <div key={q.id} className="py-3 first:pt-0 last:pb-0">
+                        <dt className="font-bold whitespace-pre-line">{q.question}</dt>
+                        <dd className="mt-1 whitespace-pre-line">{q.answer}</dd>
+                        <dd className="text-base text-muted-foreground">Answered {lagosDateTime(q.answered_at!)}</dd>
+                      </div>
+                    ))}
+                </dl>
+              </Card>
+            )}
+          </>
+        }
+        side={
+          <>
+            <Card title="What you asked for" icon={ClipboardList}>
+              <Facts>
+                {r.packages?.name && <Fact label="Package">{r.packages.name}</Fact>}
+                <Fact label="Starts">{lagosDateTime(r.start_at)}</Fact>
+                <Fact label="Until">{lagosDateTime(r.end_at)}</Fact>
+                {days.length > 0 ? (
+                  <Fact label="Days">
+                    {days.join(", ")}, {rule?.hours_per_day} hours a day
+                  </Fact>
+                ) : (
+                  <Fact label="Hours">{Number(r.hours)}</Fact>
+                )}
+                <Fact label="Care price">
+                  <span className="text-xl font-bold">{formatNaira(Number(r.quoted_service_kobo))}</span>
+                  <span className="block text-base text-muted-foreground">The payment and protection fee is added when you pay. The final amount is shown before you pay.</span>
+                </Fact>
+                <Fact label="Help with">
+                  <span className="whitespace-pre-line">{r.duties || "Not given"}</span>
+                </Fact>
+                {r.notes && (
+                  <Fact label="Notes">
+                    <span className="whitespace-pre-line">{r.notes}</span>
+                  </Fact>
+                )}
+              </Facts>
+            </Card>
+            {open && <CancelRequest id={r.id} />}
+          </>
+        }
+      />
     </>
   )
 }

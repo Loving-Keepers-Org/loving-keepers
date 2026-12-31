@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { Panel } from "@/components/caregiver/wizard-shell"
+import { BackLink, Card, PageTitle } from "@/components/family/page-ui"
 import { RecipientForm } from "@/components/family/recipient-form"
 import { getActiveAreas } from "@/lib/family/data"
 
@@ -10,15 +9,13 @@ export default async function NewRecipient() {
   const areas = await getActiveAreas()
   return (
     <>
-      <Link href="/family" className="inline-flex min-h-11 items-center underline underline-offset-4">
-        Back to your dashboard
-      </Link>
-      <h1 className="mt-2 text-3xl">Add someone who needs care</h1>
-      <p className="mt-3 text-muted-foreground">
+      <BackLink href="/family">Home</BackLink>
+      <PageTitle title="Add someone who needs care" />
+      <p className="mt-2 max-w-prose text-muted-foreground">
         These details help our team choose the right caregiver. After this, you record their consent.
       </p>
-      <div className="mt-8">
-        <Panel>
+      <div className="mt-6 max-w-3xl">
+        <Card>
           {areas.length === 0 ? (
             <p>We are not taking bookings in any area yet. Please check back soon.</p>
           ) : (
@@ -39,7 +36,7 @@ export default async function NewRecipient() {
               }}
             />
           )}
-        </Panel>
+        </Card>
       </div>
     </>
   )

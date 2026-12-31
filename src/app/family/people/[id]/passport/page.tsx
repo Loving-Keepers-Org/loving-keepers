@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { BackLink } from "@/components/family/page-ui"
 import { notFound } from "next/navigation"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { PassportForm } from "@/components/family/passport-form"
@@ -25,10 +25,8 @@ export default async function PassportPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <Link href={`/family/people/${r.id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
-        Back to {first}
-      </Link>
-      <h1 className="mt-2 text-3xl">{first}&apos;s Support Passport</h1>
+      <BackLink href={`/family/people/${r.id}`}>{first}</BackLink>
+      <h1 className="mt-1 text-3xl">{first}&apos;s Support Passport</h1>
       <p className="mt-3 text-muted-foreground">
         Write it the way you would explain {first} to someone new. Each save gets a new version number, and their caregiver
         sees the latest one once a booking is confirmed.

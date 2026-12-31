@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react"
 import { cn } from "cn"
 
 // Every control: hover, pressed, focus-visible, disabled and loading states; 44px tap target.
-const buttonVariants = cva(
+const variants = cva(
   "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-transparent px-5 text-base font-bold whitespace-nowrap transition-[background-color,transform] duration-150 outline-none select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
@@ -25,7 +25,7 @@ const buttonVariants = cva(
 )
 
 type ButtonProps = ButtonPrimitive.Props &
-  VariantProps<typeof buttonVariants> & {
+  VariantProps<typeof variants> & {
     /** Shows a spinner, sets aria-busy and blocks a second press. */
     loading?: boolean
   }
@@ -43,6 +43,11 @@ function Button({ className, variant, size, loading = false, disabled, children,
       {children}
     </ButtonPrimitive>
   )
+}
+
+/** The button classes, merged so a variant's border or colour wins over the base (also for links styled as buttons). */
+function buttonVariants(props?: Parameters<typeof variants>[0]) {
+  return cn(variants(props))
 }
 
 export { Button, buttonVariants }
