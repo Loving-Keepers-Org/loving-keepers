@@ -12,9 +12,17 @@ import { PhoneField } from "@/components/ui/phone-field"
 import { Dropdown } from "@/components/ui/pickers"
 import { Textarea } from "@/components/ui/textarea"
 import { NIGERIAN_STATES } from "@/lib/nigeria"
-import { AVAILABILITY, EXPERIENCE, waitlistSchema, type WaitlistInput } from "@/lib/validation/waitlist"
+import { RadioGroup } from "@/components/shift/choice"
+import { AVAILABILITY, CERTIFICATES, CERT_ANSWERS, EXPERIENCE, waitlistSchema, type CertAnswer, type WaitlistInput } from "@/lib/validation/waitlist"
 
-type Form = Omit<WaitlistInput, "consent" | "experience" | "state"> & { consent: boolean; experience: string; state: string }
+type Form = Omit<WaitlistInput, "consent" | "experience" | "state" | "caregiverCertificate" | "blsCertificate" | "policeCertificate"> & {
+  consent: boolean
+  experience: string
+  state: string
+  caregiverCertificate: CertAnswer | null
+  blsCertificate: CertAnswer | null
+  policeCertificate: CertAnswer | null
+}
 
 const EMPTY: Form = {
   fullName: "",
@@ -26,6 +34,9 @@ const EMPTY: Form = {
   services: [],
   experience: "",
   availability: [],
+  caregiverCertificate: null,
+  blsCertificate: null,
+  policeCertificate: null,
   note: "",
   consent: false,
   website: "",
@@ -151,6 +162,30 @@ export function WaitlistForm({ services }: { services: { code: string; name: str
         )}
       </Field>
 
+      <section className="flex flex-col gap-4" aria-labelledby="wl-certs-title">
+        <div>
+          <h3 id="wl-certs-title" className="text-xl">
+            Your certificates
+          </h3>
+          <p className="mt-1 text-muted-foreground">We ask so we know who is ready to start. You can still join the waitlist if you don&apos;t have them yet.</p>
+        </div>
+        {CERTIFICATES.map((c) => (
+          <div key={c.key} id={`wl-${c.key}`} tabIndex={-1} className="scroll-mt-24 outline-none">
+            <RadioGroup name={c.key} legend={c.label} hint={c.hint} options={CERT_ANSWERS} value={f[c.key]} onChange={(v) => set(c.key, v)} error={err(c.key)} />
+            {c.key === "policeCertificate" && f.policeCertificate === "willing" && (
+              <p className="mt-2 rounded-xl bg-mist p-4 text-base">
+                Apply on the Nigeria Police Force&apos;s official portal,{" "}
+                <a href="https://possap.gov.ng" target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-2">
+                  POSSAP
+                </a>
+                : choose &ldquo;Request a Service&rdquo;, then &ldquo;Individual&rdquo;, then &ldquo;Police Character Certificate&rdquo;. Only pay on the official portal,
+                never through an agent.
+              </p>
+            )}
+          </div>
+        ))}
+      </section>
+
       <fieldset className="min-w-0" aria-describedby={err("availability") ? "wl-availability-error" : undefined}>
         <legend className="font-bold">When you can work</legend>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -185,7 +220,7 @@ export function WaitlistForm({ services }: { services: { code: string; name: str
               {...a}
               rows={3}
               maxLength={1000}
-              placeholder="Languages you speak, training such as first aid, the age groups you prefer"
+              placeholder="Languages you speak, other training, the age groups you prefer"
               value={f.note}
               onChange={(e) => set("note", e.target.value)}
             />

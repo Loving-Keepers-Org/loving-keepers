@@ -19,6 +19,30 @@ export const AVAILABILITY = {
   live_in: "Live-in",
 } as const
 
+/** Has the certificate, or is willing to get one. */
+export const CERT_ANSWERS = [
+  ["has", "Yes, I have one"],
+  ["willing", "No, but I'm willing to get one"],
+  ["no", "No, and I don't plan to"],
+] as const
+export type CertAnswer = (typeof CERT_ANSWERS)[number][0]
+/** Short labels for the admin list. */
+export const CERT_ANSWER_SHORT: Record<CertAnswer, string> = { has: "Has it", willing: "Willing", no: "No" }
+
+export const CERTIFICATES = [
+  { key: "caregiverCertificate", column: "caregiver_certificate", label: "Caregiver certificate", short: "Caregiver cert.", hint: "A certificate from a caregiving or care assistant course." },
+  {
+    key: "blsCertificate",
+    column: "bls_certificate",
+    label: "Basic Life Support (BLS) certificate",
+    short: "BLS",
+    hint: "From a first aid or BLS course, such as one run by the Red Cross or a hospital.",
+  },
+  { key: "policeCertificate", column: "police_certificate", label: "Police character certificate", short: "Police cert.", hint: "From the Nigeria Police Force." },
+] as const
+
+const certAnswer = (label: string) => z.enum(["has", "willing", "no"], { error: `Answer the question about the ${label}` })
+
 export const waitlistSchema = z.object({
   fullName: z.string().trim().min(2, { error: "Enter your full name" }).max(120),
   phone: z
@@ -33,6 +57,9 @@ export const waitlistSchema = z.object({
   services: z.array(z.string().regex(/^[a-z_]{2,40}$/)).min(1, { error: "Choose at least one kind of care" }).max(12),
   experience: z.enum(Object.keys(EXPERIENCE) as [keyof typeof EXPERIENCE], { error: "Choose your experience" }),
   availability: z.array(z.enum(Object.keys(AVAILABILITY) as [keyof typeof AVAILABILITY])).min(1, { error: "Choose when you can work" }),
+  caregiverCertificate: certAnswer("caregiver certificate"),
+  blsCertificate: certAnswer("BLS certificate"),
+  policeCertificate: certAnswer("police character certificate"),
   note: z.string().trim().max(1000, { error: "Keep it under 1,000 characters" }),
   consent: z.literal(true, { error: "Tick the box so we can contact you" }),
   /** Hidden from people; bots fill it in. */

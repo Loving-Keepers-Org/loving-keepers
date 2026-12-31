@@ -1,7 +1,7 @@
 import { requireArea } from "@/lib/auth/session"
 import { csvCell, parseWaitlistFilters, WAITLIST_STATUS } from "@/lib/admin/waitlist"
 import { loadWaitlist } from "@/lib/admin/waitlist-query"
-import { EXPERIENCE } from "@/lib/validation/waitlist"
+import { CERTIFICATES, CERT_ANSWER_SHORT, EXPERIENCE, type CertAnswer } from "@/lib/validation/waitlist"
 
 // The caregiver waitlist as a spreadsheet (CSV), with the same filters as the page. Staff only.
 export const dynamic = "force-dynamic"
@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   const { data, error } = await loadWaitlist(f, 5000)
   if (error) return new Response("The waitlist could not be loaded.", { status: 500 })
 
-  const head = ["Joined", "Name", "Phone", "WhatsApp", "Email", "State", "Town or area", "Services", "Experience", "Availability", "Note", "Source", "Status", "Staff note"]
+  const head = ["Joined", "Name", "Phone", "WhatsApp", "Email", "State", "Town or area", "Services", "Experience", "Availability", ...CERTIFICATES.map((c) => c.label), "Note", "Source", "Status", "Staff note"]
   const rows = (data ?? []).map((r) => [
     r.created_at.slice(0, 10),
     r.full_name,
@@ -25,6 +25,7 @@ export async function GET(request: Request) {
     r.services,
     EXPERIENCE[r.experience as keyof typeof EXPERIENCE] ?? r.experience,
     r.availability,
+    ...CERTIFICATES.map((c) => (r[c.column] ? CERT_ANSWER_SHORT[r[c.column] as CertAnswer] : "Not asked")),
     r.note,
     r.source,
     WAITLIST_STATUS[r.status],

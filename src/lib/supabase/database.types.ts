@@ -1003,6 +1003,8 @@ export type Database = {
       caregiver_waitlist: {
         Row: {
           area: string
+          bls_certificate: string | null
+          caregiver_certificate: string | null
           availability: string[]
           consented_at: string
           created_at: string
@@ -1012,6 +1014,7 @@ export type Database = {
           id: string
           note: string | null
           phone: string
+          police_certificate: string | null
           services: string[]
           source: string | null
           staff_note: string | null
@@ -1024,6 +1027,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           area: string
+          bls_certificate?: string | null
+          caregiver_certificate?: string | null
           availability?: string[]
           consented_at?: string
           created_at?: string
@@ -1033,6 +1038,7 @@ export type Database = {
           id?: string
           note?: string | null
           phone: string
+          police_certificate?: string | null
           services?: string[]
           source?: string | null
           staff_note?: string | null
@@ -1044,6 +1050,8 @@ export type Database = {
         }
         Update: {
           area?: string
+          bls_certificate?: string | null
+          caregiver_certificate?: string | null
           availability?: string[]
           consented_at?: string
           created_at?: string
@@ -1053,6 +1061,7 @@ export type Database = {
           id?: string
           note?: string | null
           phone?: string
+          police_certificate?: string | null
           services?: string[]
           source?: string | null
           staff_note?: string | null

@@ -5,13 +5,13 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select } from "@/components/ui/select"
-import { parseWaitlistFilters, WAITLIST_STATUS } from "@/lib/admin/waitlist"
+import { parseWaitlistFilters, WAITLIST_CERTS, WAITLIST_STATUS } from "@/lib/admin/waitlist"
 import { loadWaitlist } from "@/lib/admin/waitlist-query"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { NIGERIAN_STATES } from "@/lib/nigeria"
 import { createClient } from "@/lib/supabase/server"
-import { AVAILABILITY, EXPERIENCE } from "@/lib/validation/waitlist"
+import { AVAILABILITY, CERTIFICATES, CERT_ANSWER_SHORT, EXPERIENCE, type CertAnswer } from "@/lib/validation/waitlist"
 
 export const metadata: Metadata = { title: "Caregiver waitlist | Loving Keepers admin" }
 
@@ -60,7 +60,7 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
         </div>
       </section>
 
-      <form method="get" className="mt-6 grid gap-4 rounded-xl bg-card p-5 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+      <form method="get" className="mt-6 grid gap-4 rounded-xl bg-card p-5 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="q">Search</Label>
           <Input id="q" name="q" defaultValue={f.q} placeholder="Name, area or phone" />
@@ -94,6 +94,16 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
             {(services ?? []).map((s) => (
               <option key={s.code} value={s.code}>
                 {s.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="certs">Certificates</Label>
+          <Select id="certs" name="certs" defaultValue={f.certs}>
+            {Object.entries(WAITLIST_CERTS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
               </option>
             ))}
           </Select>
@@ -137,6 +147,9 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
                 <p className="mt-1 text-muted-foreground">
                   {r.services.map((s) => serviceName.get(s) ?? s).join(", ")} ·{" "}
                   {r.availability.map((a) => AVAILABILITY[a as keyof typeof AVAILABILITY] ?? a).join(", ")}
+                </p>
+                <p className="mt-1">
+                  {CERTIFICATES.map((c) => `${c.short}: ${r[c.column] ? CERT_ANSWER_SHORT[r[c.column] as CertAnswer] : "Not asked"}`).join(" · ")}
                 </p>
                 {r.note && <p className="mt-2 whitespace-pre-wrap">&ldquo;{r.note}&rdquo;</p>}
                 <p className="mt-2 flex flex-wrap gap-x-5">

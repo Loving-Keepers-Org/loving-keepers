@@ -17,12 +17,13 @@ describe("csvCell", () => {
 
 describe("parseWaitlistFilters", () => {
   it("falls back for unknown values", () => {
-    expect(parseWaitlistFilters({ status: "hacked", service: "Robert'); drop" })).toEqual({ status: "all", state: "", service: "", q: "" })
-    expect(parseWaitlistFilters({ status: "invited", state: "Oyo", service: "childcare", q: " ada " })).toEqual({
+    expect(parseWaitlistFilters({ status: "hacked", service: "Robert'); drop", certs: "x" })).toEqual({ status: "all", state: "", service: "", q: "", certs: "all" })
+    expect(parseWaitlistFilters({ status: "invited", state: "Oyo", service: "childcare", q: " ada ", certs: "ready" })).toEqual({
       status: "invited",
       state: "Oyo",
       service: "childcare",
       q: "ada",
+      certs: "ready",
     })
   })
 })

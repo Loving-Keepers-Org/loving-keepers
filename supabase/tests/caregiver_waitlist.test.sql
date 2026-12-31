@@ -1,7 +1,7 @@
 -- Caregiver waitlist: only staff read and update it; sign-ups come through the app's server.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(11);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000df1', 'w.family@example.test', '{"role":"family","full_name":"Wale Family","country":"NG"}'),
@@ -21,6 +21,10 @@ select throws_ok($$ insert into public.caregiver_waitlist (full_name, phone, sta
 select throws_ok($$ insert into public.caregiver_waitlist (full_name, phone, state, area, services, experience)
                    values ('No Care', '+2348030000993', 'Oyo', 'Bodija', '{}', '3_5') $$, '23514', null,
   'at least one kind of care');
+select lives_ok($$ update public.caregiver_waitlist set caregiver_certificate = 'has', bls_certificate = 'willing', police_certificate = 'no'
+                   where id = '00000000-0000-0000-0000-00000000d0a1' $$, 'certificate answers are kept');
+select throws_ok($$ update public.caregiver_waitlist set bls_certificate = 'maybe' where id = '00000000-0000-0000-0000-00000000d0a1' $$, '23514', null,
+  'only has, willing or no');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000df1","role":"authenticated","aal":"aal1"}', true);
 set local role authenticated;

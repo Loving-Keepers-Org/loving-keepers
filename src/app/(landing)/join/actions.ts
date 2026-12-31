@@ -50,6 +50,9 @@ export async function joinWaitlist(input: WaitlistInput): Promise<JoinResult> {
       services,
       experience: d.experience,
       availability: d.availability,
+      caregiver_certificate: d.caregiverCertificate,
+      bls_certificate: d.blsCertificate,
+      police_certificate: d.policeCertificate,
       note: d.note || null,
       consented_at: new Date().toISOString(),
     }
