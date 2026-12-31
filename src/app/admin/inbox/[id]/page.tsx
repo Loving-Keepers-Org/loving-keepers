@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { cn } from "cn"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { AutoRefresh, ChatOwnerSelect, ChatReplyForm, ChatStatusButton, ScrollToEnd } from "@/components/admin/support-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { requireArea } from "@/lib/auth/session"
@@ -70,7 +69,6 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
 
   return (
     <>
-      <AdminNav current="inbox" />
       <AutoRefresh seconds={8} markRead={c.id} />
       <Link href="/admin/inbox" className="inline-flex min-h-11 items-center underline underline-offset-4">
         Back to the inbox

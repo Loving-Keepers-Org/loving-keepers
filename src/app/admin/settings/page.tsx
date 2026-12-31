@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { AreaForm, CancellationRulesForm, HolidayList, PackageForm, ServiceForm, SettingForm } from "@/components/admin/settings-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { GROUP_TITLE, SETTING_DEFS, type CancellationRules, type Group } from "@/lib/admin/settings"
@@ -37,7 +36,6 @@ export default async function SettingsPage() {
   if (access.session.profile.role !== "admin") {
     return (
       <>
-        <AdminNav current="settings" />
         <h1 className="text-3xl">Settings</h1>
         <p className="mt-4">Only admins can change settings. Ask an admin if a price or rule needs to change.</p>
       </>
@@ -66,7 +64,6 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <AdminNav current="settings" />
       <h1 className="text-3xl">Settings</h1>
       <p className="mt-2 max-w-prose">
         Prices, fees and rules used across the site. A change applies to new quotes and bookings only; bookings already made keep their

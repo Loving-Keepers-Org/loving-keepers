@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -18,7 +17,6 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   if (access.session.profile.role !== "admin") {
     return (
       <>
-        <AdminNav current="people" />
         <h1 className="text-3xl">People and data requests</h1>
         <p className="mt-4">Only admins handle data requests.</p>
       </>
@@ -40,7 +38,6 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <AdminNav current="people" />
       <h1 className="text-3xl">People and data requests</h1>
       <p className="mt-2 max-w-prose text-muted-foreground">
         When someone asks for a copy of their data or for it to be removed, find them here. Check who they are first, for example by replying

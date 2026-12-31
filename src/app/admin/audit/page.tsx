@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -41,7 +40,6 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   if (access.session.profile.role !== "admin") {
     return (
       <>
-        <AdminNav current="audit" />
         <h1 className="text-3xl">Audit log</h1>
         <p className="mt-4">Only admins can read the audit log.</p>
       </>
@@ -72,7 +70,6 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <AdminNav current="audit" />
       <h1 className="text-3xl">Audit log</h1>
       <p className="mt-2 max-w-prose text-muted-foreground">
         Every change to people, money, bookings and settings, with who made it. Entries cannot be edited or removed.
@@ -154,7 +151,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                   </p>
                   <p className="text-base text-muted-foreground">{lagosDateTime(r.created_at)}</p>
                   {diff.length > 0 && (
-                    <table className="mt-3 w-full table-fixed text-left text-base">
+                    <table className="mt-3 w-full table-fixed text-left text-base break-words">
                       <thead>
                         <tr className="border-b border-line">
                           <th scope="col" className="w-1/4 py-1 pr-3">

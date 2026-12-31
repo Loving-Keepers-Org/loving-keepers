@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { cn } from "cn"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { AdminsOnly } from "@/components/admin/quote-admins-only"
 import { buttonVariants } from "@/components/ui/button"
 import { requireArea } from "@/lib/auth/session"
@@ -37,7 +36,6 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <AdminNav current="quotes" />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl">Custom quotes</h1>
         <Link href="/admin/quotes/new" className={buttonVariants()}>

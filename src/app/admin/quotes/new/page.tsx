@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { AdminsOnly } from "@/components/admin/quote-admins-only"
 import { QuoteForm } from "@/components/admin/quote-controls"
 import { requireArea } from "@/lib/auth/session"
@@ -60,7 +59,6 @@ export default async function NewQuotePage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <AdminNav current="quotes" />
       <Link href={back.href} className="inline-flex min-h-11 items-center underline underline-offset-4">
         {back.label}
       </Link>

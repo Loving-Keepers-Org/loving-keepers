@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { cn } from "cn"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { PayoutQueue, RetryPayout, type QueueRow } from "@/components/admin/money-controls"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
@@ -71,7 +70,6 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <AdminNav current="payouts" />
       <h1 className="text-3xl">Caregiver payouts</h1>
       {automatic && (
         <p className="mt-2 text-muted-foreground">

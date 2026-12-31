@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { cn } from "cn"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { AutoRefresh } from "@/components/admin/support-controls"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -41,7 +40,6 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <AdminNav current="inbox" />
       <AutoRefresh seconds={20} />
       <h1 className="text-3xl">Help chat inbox</h1>
       <p className="mt-2 max-w-prose text-muted-foreground">

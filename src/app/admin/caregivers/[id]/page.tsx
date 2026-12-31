@@ -8,7 +8,6 @@ import { serviceNames } from "@/lib/admin/data"
 import { CHECK_LABEL, CHECKLIST_LABEL, STAGE_LABEL, STAGES, type Stage } from "@/lib/admin/pipeline"
 import { AGE_BAND_LABEL, DOCUMENT_LABEL, ageOn, lagosToday } from "@/lib/validation/caregiver"
 import { lagosDate, lagosDateTime } from "@/lib/dates"
-import { AdminNav } from "@/components/admin/admin-nav"
 import {
   CheckForm,
   DocumentReview,
@@ -113,7 +112,6 @@ export default async function ApplicantPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <AdminNav current="caregivers" />
       <p>
         <Link
           href={`/admin/caregivers?stage=${submitted ? stage : "draft"}`}

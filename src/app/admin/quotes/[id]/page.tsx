@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { AdminsOnly } from "@/components/admin/quote-admins-only"
 import { QuoteActions, QuoteForm } from "@/components/admin/quote-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
@@ -43,7 +42,6 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
 
   return (
     <>
-      <AdminNav current="quotes" />
       <Link href="/admin/quotes" className="inline-flex min-h-11 items-center underline underline-offset-4">
         Back to quotes
       </Link>

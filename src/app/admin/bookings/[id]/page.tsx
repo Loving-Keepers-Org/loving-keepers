@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import { IncidentReportView, VisitLogView } from "@/components/shift/visit-record"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { LogIssueForm, ReplaceCaregiverForm } from "@/components/admin/issue-controls"
 import { OfferControls, RefundForm, ResolveIssueForm, ReviewVisibility } from "@/components/admin/money-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
@@ -112,7 +111,6 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
 
   return (
     <>
-      <AdminNav current="bookings" />
       <Link href={`/admin/bookings?status=${b.status}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
         Back to bookings
       </Link>

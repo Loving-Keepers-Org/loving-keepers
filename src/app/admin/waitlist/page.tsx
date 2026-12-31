@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { WaitlistEntryForm } from "@/components/admin/waitlist-controls"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -37,7 +36,6 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <AdminNav current="waitlist" />
       <h1 className="text-3xl">Caregiver waitlist</h1>
       <p className="mt-2 max-w-prose text-muted-foreground">
         People who joined at /join before applications open. Contact them when you are ready for their area, then mark them invited.

@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Select } from "@/components/ui/select"
@@ -45,7 +44,6 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <AdminNav current="issues" />
       <h1 className="text-3xl">Issues and incidents</h1>
       <p className="mt-2 max-w-prose text-muted-foreground">
         Emergencies, incidents, complaints and payment disputes, from families, caregivers and coordinators. To log one reported by phone,

@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { ResolveFlag } from "@/components/admin/money-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { requireArea } from "@/lib/auth/session"
@@ -32,7 +31,6 @@ export default async function MoneyPage() {
 
   return (
     <>
-      <AdminNav current="money" />
       <h1 className="text-3xl">Money</h1>
       <div className="mt-8 flex flex-col gap-8">
         <Panel title="Caregiver payouts">

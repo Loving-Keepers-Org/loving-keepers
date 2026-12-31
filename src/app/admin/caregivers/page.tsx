@@ -6,7 +6,6 @@ import { createClient } from "@/lib/supabase/server"
 import { serviceNames, stageCounts, type PipelineFilter } from "@/lib/admin/data"
 import { STAGES } from "@/lib/admin/pipeline"
 import { lagosDate } from "@/lib/dates"
-import { AdminNav } from "@/components/admin/admin-nav"
 
 export const metadata: Metadata = { title: "Caregivers | Loving Keepers admin" }
 
@@ -54,7 +53,6 @@ export default async function CaregiversPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <AdminNav current="caregivers" />
       <h1 className="text-3xl">Caregivers</h1>
       <nav aria-label="Pipeline stages" className="mt-6">
         <ul className="flex flex-wrap gap-2">

@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { ExportButton, RemoveForm } from "@/components/admin/people-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { requireArea } from "@/lib/auth/session"
@@ -25,7 +24,6 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <AdminNav current="people" />
       <Link href="/admin/people" className="inline-flex min-h-11 items-center underline underline-offset-4">
         Back to people
       </Link>

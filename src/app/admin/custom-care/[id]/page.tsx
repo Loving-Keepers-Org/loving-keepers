@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { CustomCareDetailsForm, CustomCareStatusForm } from "@/components/admin/custom-care-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { primaryButton } from "@/components/site/site-header"
@@ -47,7 +46,6 @@ export default async function CustomCareRequestPage({ params }: { params: Promis
 
   return (
     <>
-      <AdminNav current="custom-care" />
       <Link href="/admin/custom-care" className="inline-flex min-h-11 items-center underline underline-offset-4">
         Back to custom care
       </Link>

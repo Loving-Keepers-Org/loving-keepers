@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { cn } from "cn"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { FamilyNotifier, OpenAreaButton, type WaitingFamily } from "@/components/admin/area-controls"
 import { areaReadiness, familyLikelyCovered, type AreaLite, type FamilyLite, type StateReadiness } from "@/lib/admin/areas"
 import { requireArea } from "@/lib/auth/session"
@@ -58,7 +57,6 @@ export default async function AreasPage() {
 
   return (
     <>
-      <AdminNav current="areas" />
       <h1 className="text-3xl">Areas</h1>
       <p className="mt-2 max-w-prose">
         Where caregivers and families are, state by state. An area opens in two steps: it recruits caregivers first, so people living

@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { PlacementDetailsForm, PlacementPaymentForm, PlacementStatusForm } from "@/components/admin/placement-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { ARRANGEMENT_LABEL, PLACEMENT_STATUS_HINT, PLACEMENT_STATUS_LABEL, RELOCATION_LABEL, placementStale } from "@/lib/admin/placements"
@@ -53,7 +52,6 @@ export default async function PlacementPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <AdminNav current="placements" />
       <Link href="/admin/placements" className="inline-flex min-h-11 items-center underline underline-offset-4">
         Back to placements
       </Link>

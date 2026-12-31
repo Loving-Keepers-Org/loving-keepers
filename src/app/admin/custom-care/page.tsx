@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { cn } from "cn"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { CUSTOM_CARE_FILTERS, CUSTOM_CARE_STATUS_LABEL, arrangementLabel, durationLabel, recipientLabel } from "@/lib/admin/custom-care"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDate } from "@/lib/dates"
@@ -28,7 +27,6 @@ export default async function CustomCarePage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <AdminNav current="custom-care" />
       <h1 className="text-3xl">Custom care</h1>
       <p className="mt-2 max-w-prose">
         Requests from the Build your care form: care that does not fit the standard plans. Reply to the family in the Inbox, then write a quote from the

@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { cn } from "cn"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { createClient } from "@/lib/supabase/server"
@@ -46,7 +45,6 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <AdminNav current="requests" />
       <h1 className="text-3xl">Care requests</h1>
       <nav aria-label="Request status" className="mt-6">
         <ul className="flex flex-wrap gap-2">

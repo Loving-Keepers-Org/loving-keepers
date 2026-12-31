@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { cn } from "cn"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { ARRANGEMENT_LABEL, PLACEMENT_FILTERS, PLACEMENT_STALE_DAYS, PLACEMENT_STATUS_LABEL, placementStale } from "@/lib/admin/placements"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDate } from "@/lib/dates"
@@ -31,7 +30,6 @@ export default async function PlacementsPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <AdminNav current="placements" />
       <h1 className="text-3xl">Custom placements</h1>
       <p className="mt-2 max-w-prose">
         Enquiries from the custom placement form, from the first message to the end of follow-up. Reply to the family in the Inbox; record where

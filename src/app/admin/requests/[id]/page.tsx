@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { AdminNav } from "@/components/admin/admin-nav"
 import { CandidateList, NoMatchForm, ReviewForm, ShortlistTable, type Candidate } from "@/components/admin/matching-controls"
 import { AskFamilyForm, RecordAnswerForm, StartReviewButton } from "@/components/admin/request-question-controls"
 import { STAGE_LABEL, requestStage } from "@/lib/family/stage"
@@ -98,7 +97,6 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <AdminNav current="requests" />
       <Link href={`/admin/requests?status=${r.status}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
         Back to requests
       </Link>
