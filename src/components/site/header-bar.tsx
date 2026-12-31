@@ -236,7 +236,8 @@ function ServicesPanel({ services }: { services: ServiceGroupMenu[] }) {
 }
 
 // ---------------------------------------------------------------------------
-// Phones and tablets: a full-screen menu (Base UI Dialog: focus stays inside, Esc closes)
+// Phones and tablets: a full-screen menu (Base UI Dialog: focus stays inside, Esc closes). It sits
+// above the support chat button (z-80), so nothing floats over the menu.
 // ---------------------------------------------------------------------------
 
 function MobileMenu({ services }: { services: ServiceGroupMenu[] }) {
@@ -256,7 +257,7 @@ function MobileMenu({ services }: { services: ServiceGroupMenu[] }) {
         <Menu aria-hidden className="size-6" />
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Popup className="fixed inset-0 z-50 flex flex-col bg-surface text-foreground transition-[opacity,translate] duration-200 data-[ending-style]:translate-y-2 data-[ending-style]:opacity-0 data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 motion-reduce:transition-none lg:hidden">
+        <Dialog.Popup className="fixed inset-0 z-[90] flex flex-col bg-surface text-foreground transition-[opacity,translate] duration-200 data-[ending-style]:translate-y-2 data-[ending-style]:opacity-0 data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 motion-reduce:transition-none lg:hidden">
           <div className="flex items-center justify-between px-5 py-3">
             <Dialog.Title className="inline-flex min-h-11 items-center gap-2 font-heading text-lg font-extrabold text-accent">
               <Mark className="size-8" />
