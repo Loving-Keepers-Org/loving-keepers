@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { NIGERIAN_STATES } from "@/lib/nigeria"
+import { isLga } from "@/lib/nigeria-lgas"
 import { normalisePhone } from "@/lib/phone"
 
 // The caregiver waitlist form (/join). Checked in the browser and again on the server.
@@ -53,7 +54,8 @@ export const waitlistSchema = z.object({
   whatsapp: z.boolean(),
   email: z.union([z.literal(""), z.email({ error: "Check the email address" }).max(200)]),
   state: z.enum(NIGERIAN_STATES, { error: "Choose your state" }),
-  area: z.string().trim().min(2, { error: "Enter your town or area" }).max(120),
+  /** One of the state's local government areas. */
+  area: z.string().trim().min(2, { error: "Choose your local government area" }).max(120),
   services: z.array(z.string().regex(/^[a-z_]{2,40}$/)).min(1, { error: "Choose at least one kind of care" }).max(12),
   experience: z.enum(Object.keys(EXPERIENCE) as [keyof typeof EXPERIENCE], { error: "Choose your experience" }),
   availability: z.array(z.enum(Object.keys(AVAILABILITY) as [keyof typeof AVAILABILITY])).min(1, { error: "Choose when you can work" }),
@@ -65,6 +67,6 @@ export const waitlistSchema = z.object({
   /** Hidden from people; bots fill it in. */
   website: z.string().max(0).optional(),
   source: z.string().max(80).optional(),
-})
+}).refine((v) => !v.state || isLga(v.state, v.area), { error: "Choose your local government area", path: ["area"] })
 
 export type WaitlistInput = z.infer<typeof waitlistSchema>

@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input"
 import { PhoneField } from "@/components/ui/phone-field"
 import { Dropdown } from "@/components/ui/pickers"
 import { Textarea } from "@/components/ui/textarea"
-import { NIGERIAN_STATES } from "@/lib/nigeria"
+import { NIGERIAN_STATES, type NigerianState } from "@/lib/nigeria"
+import { LGAS_BY_STATE } from "@/lib/nigeria-lgas"
 import { RadioGroup } from "@/components/shift/choice"
 import { AVAILABILITY, CERTIFICATES, CERT_ANSWERS, EXPERIENCE, waitlistSchema, type CertAnswer, type WaitlistInput } from "@/lib/validation/waitlist"
 
@@ -116,11 +117,26 @@ export function WaitlistForm({ services }: { services: { code: string; name: str
       <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
         <Field id="wl-state" label="State" error={err("state")}>
           {(a) => (
-            <Dropdown {...a} value={f.state} onChange={(v) => set("state", v)} placeholder="Choose" options={NIGERIAN_STATES.map((s) => ({ value: s, label: s }))} />
+            <Dropdown
+              {...a}
+              value={f.state}
+              onChange={(v) => {
+                set("state", v)
+                if (v !== f.state) set("area", "")
+              }}
+              options={NIGERIAN_STATES.map((s) => ({ value: s, label: s }))}
+            />
           )}
         </Field>
-        <Field id="wl-area" label="Town or area" error={err("area")}>
-          {(a) => <Input {...a} autoComplete="address-level2" placeholder="For example, Ikeja" value={f.area} onChange={(e) => set("area", e.target.value)} />}
+        <Field id="wl-area" label="Local government area" hint={f.state ? undefined : "Choose the state first."} error={err("area")}>
+          {(a) => (
+            <Dropdown
+              {...a}
+              value={f.area}
+              onChange={(v) => set("area", v)}
+              options={(LGAS_BY_STATE[f.state as NigerianState] ?? []).map((l) => ({ value: l, label: l }))}
+            />
+          )}
         </Field>
       </div>
 

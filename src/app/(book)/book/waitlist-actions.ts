@@ -12,8 +12,8 @@ export type CareWaitlistResult = { ok: true; again: boolean } | { ok: false; mes
 const FAILED = { ok: false as const, message: "That did not send. Check your connection and try again." }
 
 /**
- * Adds a family to the waitlist for an area we don't cover yet, or updates their entry for that
- * state. Visitors may not be signed in, so this writes with the service role after its own checks.
+ * Adds a family to the waitlist for an LGA we don't cover yet, or updates their entry for that
+ * state. The LGA opening (by hand or by itself) emails them. Visitors may not be signed in, so this writes with the service role after its own checks.
  */
 export async function joinCareWaitlist(input: CareWaitlistInput): Promise<CareWaitlistResult> {
   const parsed = careWaitlistSchema.safeParse(input)
@@ -31,16 +31,20 @@ export async function joinCareWaitlist(input: CareWaitlistInput): Promise<CareWa
   try {
     const db = createAdminClient()
     const email = d.email.trim().toLowerCase()
+    const { data: area } = await db.from("service_areas").select("id, name, state, active").eq("id", d.areaId).maybeSingle()
+    if (!area?.state) return { ok: false, fieldErrors: { areaId: "Choose the local government area" } }
+    if (area.active) return { ok: false, message: `Good news: we already arrange care in ${area.name}. Carry on with your request.` }
     const [{ data: service }, { data: existing }] = await Promise.all([
       d.serviceCode ? db.from("services").select("code").eq("code", d.serviceCode).eq("active", true).maybeSingle() : Promise.resolve({ data: null }),
-      db.from("care_waitlist").select("id, status").eq("email", email).eq("state", d.state).maybeSingle(),
+      db.from("care_waitlist").select("id, status").eq("email", email).eq("state", area.state).maybeSingle(),
     ])
     const row = {
       full_name: d.fullName,
       email,
       phone: d.phone ? normalisePhone(d.phone) : null,
-      state: d.state,
-      area: d.area,
+      state: area.state,
+      area: area.name,
+      area_id: area.id,
       service_code: service?.code ?? null,
       ...(withinNigeriaBounds(d.lat, d.lng) ? { lat: d.lat, lng: d.lng } : { lat: null, lng: null }),
       consented_at: new Date().toISOString(),
@@ -57,7 +61,7 @@ export async function joinCareWaitlist(input: CareWaitlistInput): Promise<CareWa
         profile_id: null,
         channel: "email",
         template: "care_waitlist_joined",
-        payload: { to_first: d.fullName.split(/\s+/)[0], area: `${d.area}, ${d.state}` },
+        payload: { to_first: d.fullName.split(/\s+/)[0], area: `${area.name}, ${area.state}` },
         to_address: email,
         dedupe_key: `care_waitlist_joined:${saved.id}`,
       })

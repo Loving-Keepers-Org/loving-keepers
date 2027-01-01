@@ -33,7 +33,7 @@ describe("recipient", () => {
   it("normalises the emergency phone number", () => {
     expect(recipientSchema.parse(recipient).emergencyContactPhone).toBe("+2348031234567")
   })
-  it("needs a full address", () => {
+  it("needs the house number and street", () => {
     expect(recipientSchema.safeParse({ ...recipient, address: "Lekki" }).success).toBe(false)
   })
 })

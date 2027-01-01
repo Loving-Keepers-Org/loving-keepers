@@ -21,7 +21,7 @@ update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-00
 create temporary table r_ids on commit drop as
 select
   (select id from public.profiles where user_id = '00000000-0000-0000-0000-00000000e0f1') as fam,
-  (select id from public.service_areas where name = 'Lekki and Victoria Island') as lekki,
+  (select id from public.service_areas where state = 'Lagos' and name = 'Eti-Osa') as lekki,
   ((now() at time zone 'Africa/Lagos')::date + 4) as day;
 grant select on r_ids to authenticated, anon;
 

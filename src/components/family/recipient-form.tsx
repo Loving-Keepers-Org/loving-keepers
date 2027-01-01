@@ -1,11 +1,13 @@
 "use client"
 
-import { useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
+import { LocationFields } from "@/components/ui/location-fields"
+import { areaLabel, type AreaOption } from "@/lib/area-options"
 import { Textarea } from "@/components/ui/textarea"
 import { useActionForm } from "@/hooks/use-action-form"
 import { saveRecipient } from "@/app/account/actions"
@@ -16,14 +18,17 @@ export function RecipientForm({
   id,
   defaults,
   areas,
+  map,
 }: {
   id: string | null
   defaults: RecipientInput
-  areas: { id: string; name: string }[]
+  areas: AreaOption[]
+  map: boolean
 }) {
   const form = useForm<RecipientInput>({ resolver: zodResolver(recipientSchema), defaultValues: defaults })
   const { pending, result, onSubmit } = useActionForm(form, (v) => saveRecipient(id, v))
   const e = form.formState.errors
+  const [lat, lng] = useWatch({ control: form.control, name: ["lat", "lng"] })
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
@@ -44,26 +49,48 @@ export function RecipientForm({
           </Select>
         )}
       </Field>
-      <Field id="areaId" label="Area" hint="Where the care will happen." error={e.areaId?.message}>
-        {(a) => (
-          <Select {...a} {...form.register("areaId")}>
-            <option value="">Choose</option>
-            {areas.map((ar) => (
-              <option key={ar.id} value={ar.id}>
-                {ar.name}
-              </option>
-            ))}
-          </Select>
+      <Controller
+        control={form.control}
+        name="areaId"
+        render={({ field: areaField }) => (
+          <Controller
+            control={form.control}
+            name="address"
+            render={({ field: addressField }) => {
+              const chosen = areas.find((a) => a.id === areaField.value)
+              return (
+                <LocationFields
+                  areas={areas}
+                  map={map}
+                  areaId={areaField.value}
+                  onAreaChange={areaField.onChange}
+                  errors={{ areaId: e.areaId?.message, address: e.address?.message }}
+                  lgaHint="Where the care will happen."
+                  street={{
+                    value: addressField.value,
+                    onChange: addressField.onChange,
+                    lat: lat ?? null,
+                    lng: lng ?? null,
+                    onPlace: (la, ln) => {
+                      form.setValue("lat", la)
+                      form.setValue("lng", ln)
+                    },
+                    label: "Home address",
+                    hint: "House or flat number and street. Only shared with a caregiver once a booking is paid.",
+                  }}
+                >
+                  {chosen && !chosen.open && (
+                    <p role="status" className="rounded-xl bg-mist p-4">
+                      We don&apos;t arrange care in {areaLabel(chosen)} yet. You can save their details now, and request care for them once we
+                      open there.
+                    </p>
+                  )}
+                </LocationFields>
+              )
+            }}
+          />
         )}
-      </Field>
-      <Field
-        id="address"
-        label="Full address"
-        hint="Only shared with a caregiver once a booking is paid."
-        error={e.address?.message}
-      >
-        {(a) => <Textarea {...a} rows={2} autoComplete="street-address" {...form.register("address")} />}
-      </Field>
+      />
       <Field
         id="healthNotes"
         label="Health and wellbeing notes (optional)"

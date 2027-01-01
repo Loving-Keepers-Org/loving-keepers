@@ -18,6 +18,26 @@ export const staffTemplates = {
     }
   },
 
+  // An LGA opened to families by itself: enough approved caregivers now live there.
+  area_opened_staff: (p: Payload): Rendered => ({
+    subject: `${p.s("area", "An area")} is now open to families`,
+    text: email(
+      `${p.s("area", "An area")}, ${p.s("state", "")} now has ${p.n("caregivers")} approved caregivers living there, so it has opened to families by itself. Families who were waiting there have been emailed.`,
+      `To pause it, open Areas: ${SITE}/admin/areas`,
+    ),
+    sms: `Loving Keepers: ${p.s("area", "an area")} is now open to families. ${SITE}/admin/areas`,
+  }),
+
+  // An open LGA dropped below the number of approved caregivers it should have. It stays open.
+  area_thin_staff: (p: Payload): Rendered => ({
+    subject: `${p.s("area", "An open area")} is short of caregivers`,
+    text: email(
+      `${p.s("area", "An open area")}, ${p.s("state", "")} now has ${p.n("caregivers")} approved ${p.n("caregivers") === 1 ? "caregiver" : "caregivers"} living there, fewer than the ${p.n("need")} it should have. It is still open, so families there may not get a match, or cover when a caregiver is away.`,
+      `Recruit caregivers there, or pause it in Areas: ${SITE}/admin/areas`,
+    ),
+    sms: `Loving Keepers: ${p.s("area", "an open area")} is short of caregivers. ${SITE}/admin/areas`,
+  }),
+
   application_submitted_staff: (p: Payload): Rendered => ({
     subject: `New caregiver application: ${p.s("caregiver_name", "an applicant")}`,
     text: email(

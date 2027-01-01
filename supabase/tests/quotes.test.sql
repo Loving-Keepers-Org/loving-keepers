@@ -15,7 +15,7 @@ create temporary table q_ids on commit drop as
 select
   (select id from public.profiles where user_id = '00000000-0000-0000-0000-000000000df1') as fam,
   (select c.id from public.caregivers c join public.profiles p on p.id = c.profile_id where p.user_id = '00000000-0000-0000-0000-000000000dc1') as cg,
-  (select id from public.service_areas where name = 'Lekki and Victoria Island') as lekki,
+  (select id from public.service_areas where state = 'Lagos' and name = 'Eti-Osa') as lekki,
   ((now() at time zone 'Africa/Lagos')::date + 4) as day;
 grant select on q_ids to authenticated, service_role;
 

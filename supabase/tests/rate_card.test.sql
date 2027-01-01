@@ -76,7 +76,7 @@ select is((select value from public.settings where key = 'travel_buffer_minutes'
 select is((select value -> 'family' from public.settings where key = 'cancellation_rules'),
   '[{"min_hours_before": 24, "caregiver_share_bps": 0}, {"min_hours_before": 5, "caregiver_share_bps": 2500}, {"min_hours_before": 0, "caregiver_share_bps": 5000}]'::jsonb,
   'family cancellation rules');
-select is((select count(*)::int from public.service_areas where active and city = 'Lagos'), 3, 'three Lagos clusters');
+select is((select count(*)::int from public.service_areas where active and state = 'Lagos'), 4, 'four Lagos LGAs open');
 select is((select value from public.settings where key = 'require_phone_verification'), 'false'::jsonb, 'phone verification paused until an SMS provider is chosen');
 
 select * from finish();

@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { requireArea } from "@/lib/auth/session"
 import { kickOutbox } from "@/lib/notify/outbox"
-import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 import type { ActionResult } from "@/lib/validation/auth"
 
@@ -15,56 +14,32 @@ async function adminOnly() {
   if (!access.allowed || access.session.profile.role !== "admin") throw new Error("Admins only")
 }
 
-/** Opens a recruiting area to families. Row level security lets only admins change areas; the audit log records it. */
-export async function openArea(areaId: string): Promise<ActionResult> {
-  if (!z.uuid().safeParse(areaId).success) return FAILED
+/**
+ * Opens, pauses or lets an LGA open by itself again. Opening emails the families waiting there (the
+ * database does it, the same as when an LGA opens by itself). Pausing stops new requests and keeps
+ * it closed until an admin opens it or lets it open by itself. Row level security lets only admins
+ * change areas; the audit log records it.
+ */
+export async function setAreaState(areaId: string, to: "open" | "pause" | "auto"): Promise<ActionResult> {
+  if (!z.uuid().safeParse(areaId).success || !["open", "pause", "auto"].includes(to)) return FAILED
   await adminOnly()
   const supabase = await createClient()
-  const { data, error } = await supabase.from("service_areas").update({ active: true, recruiting: false }).eq("id", areaId).select("id")
+  const change = to === "open" ? { active: true, auto_open: true } : to === "pause" ? { active: false, auto_open: false } : { auto_open: true }
+  const { data, error } = await supabase.from("service_areas").update(change).eq("id", areaId).select("name, active")
   if (error || !data?.length) return FAILED
-  revalidatePath("/admin/areas")
-  revalidatePath("/admin/settings")
-  revalidatePath("/", "layout")
-  return { ok: true, message: "Open. Families can now book in this area." }
-}
-
-/**
- * Emails the chosen waiting families that an open area now covers them, once each, and marks them
- * notified. Only families still waiting in the area's state are emailed.
- */
-export async function notifyFamilies(areaId: string, familyIds: string[]): Promise<ActionResult> {
-  const ids = z.array(z.uuid()).min(1).max(500).safeParse(familyIds)
-  if (!z.uuid().safeParse(areaId).success || !ids.success) return { ok: false, message: "Choose at least one family." }
-  await adminOnly()
-  const db = createAdminClient()
-  const { data: area } = await db.from("service_areas").select("id, name, city, state, active").eq("id", areaId).maybeSingle()
-  if (!area?.active) return { ok: false, message: "Open the area to families first." }
-  const { data: families, error } = await db
-    .from("care_waitlist")
-    .select("id, full_name, email")
-    .in("id", ids.data)
-    .eq("status", "waiting")
-    .eq("state", area.state ?? area.city)
-  if (error) return FAILED
-  if (!families?.length) return { ok: false, message: "None of those families is still waiting in this state." }
-
-  const { error: sendError } = await db.from("notifications").insert(
-    families.map((f) => ({
-      profile_id: null,
-      channel: "email" as const,
-      template: "area_opened",
-      payload: { to_first: f.full_name.split(/\s+/)[0], area: area.name },
-      to_address: f.email,
-      dedupe_key: `area_opened:${f.id}:${area.id}`,
-    })),
-  )
-  if (sendError) return FAILED
-  const { error: markError } = await db
-    .from("care_waitlist")
-    .update({ status: "notified", notified_area_id: area.id, notified_at: new Date().toISOString() })
-    .in("id", families.map((f) => f.id))
-  if (markError) return FAILED
   kickOutbox()
   revalidatePath("/admin/areas")
-  return { ok: true, message: `Emailed ${families.length} ${families.length === 1 ? "family" : "families"}.` }
+  revalidatePath("/", "layout")
+  const { name, active } = data[0]
+  return {
+    ok: true,
+    message:
+      to === "open"
+        ? `${name} is open. Families waiting there are being emailed.`
+        : to === "pause"
+          ? `${name} is paused. It takes no new requests until you open it.`
+          : active
+            ? `${name} had enough caregivers and is now open.`
+            : `${name} will open by itself once it has enough approved caregivers.`,
+  }
 }

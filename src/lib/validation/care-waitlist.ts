@@ -1,5 +1,4 @@
 import { z } from "zod"
-import { NIGERIAN_STATES } from "@/lib/nigeria"
 import { normalisePhone } from "@/lib/phone"
 
 // Families who need care where Loving Keepers doesn't work yet (from /book). Checked in the browser
@@ -12,11 +11,11 @@ export const careWaitlistSchema = z.object({
     .string()
     .trim()
     .refine((v) => v === "" || normalisePhone(v) !== null, { error: "Check the phone number and its country code" }),
-  state: z.enum(NIGERIAN_STATES, { error: "Choose the state" }),
-  area: z.string().trim().min(2, { error: "Enter the town or area" }).max(120),
+  /** The LGA they are waiting for (chosen in the booking form). */
+  areaId: z.uuid({ error: "Choose the local government area" }),
   serviceCode: z.string().regex(/^[a-z_]{2,40}$/).or(z.literal("")),
-  lat: z.number().nullable(),
-  lng: z.number().nullable(),
+  lat: z.number().nullable().catch(null),
+  lng: z.number().nullable().catch(null),
   consent: z.literal(true, { error: "Tick the box so we can email you" }),
   /** Hidden from people; bots fill it in. */
   website: z.string().max(0).optional(),

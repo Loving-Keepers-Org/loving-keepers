@@ -7,17 +7,14 @@ import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { DatePicker, Dropdown } from "@/components/ui/pickers"
-import { NIGERIAN_STATES } from "@/lib/nigeria"
+import { DatePicker } from "@/components/ui/pickers"
 import {
   addHoliday,
   removeHoliday,
-  saveArea,
   saveCancellationRules,
   savePackage,
   saveService,
   saveSetting,
-  type AreaInput,
   type PackageInput,
   type ServiceInput,
 } from "@/app/admin/settings/actions"
@@ -300,94 +297,6 @@ export function PackageForm({ pk }: { pk: PackageRow }) {
       {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
       <Button type="submit" variant="outline" className="self-start" loading={pending}>
         Save {pk.name}
-      </Button>
-    </form>
-  )
-}
-
-export type AreaRow = {
-  id: string | null
-  name: string
-  city: string
-  lat: number | null
-  lng: number | null
-  radiusKm: number | null
-  state: string | null
-  active: boolean
-  recruiting: boolean
-}
-
-export function AreaForm({ area }: { area: AreaRow }) {
-  const blank = area.id === null
-  const start = (): AreaInput => ({
-    id: area.id,
-    name: area.name,
-    city: area.city,
-    lat: area.lat === null ? "" : String(area.lat),
-    lng: area.lng === null ? "" : String(area.lng),
-    radius: area.radiusKm === null ? "" : String(area.radiusKm),
-    state: (area.state ?? "") as AreaInput["state"],
-    active: area.active,
-    recruiting: area.recruiting,
-  })
-  const [v, setV] = useState<AreaInput>(start)
-  const { errors, message, pending, save } = useSave()
-  const p = `area-${area.id ?? "new"}`
-  return (
-    <form
-      className="flex flex-col gap-4"
-      onSubmit={(e) => {
-        e.preventDefault()
-        save(
-          async () => {
-            const res = await saveArea(v)
-            if (res.ok && blank) setV(start())
-            return res
-          },
-          blank ? "Area added. The change is in the audit log." : undefined,
-        )
-      }}
-    >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id={`${p}-name`} label="Name" error={errors.name}>
-          {(a) => <Input {...a} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />}
-        </Field>
-        <Field id={`${p}-city`} label="City" error={errors.city}>
-          {(a) => <Input {...a} value={v.city} onChange={(e) => setV({ ...v, city: e.target.value })} />}
-        </Field>
-        <Field id={`${p}-state`} label="State" error={errors.state}>
-          {(a) => (
-            <Dropdown
-              {...a}
-              value={v.state}
-              onChange={(s) => setV({ ...v, state: s as AreaInput["state"] })}
-              placeholder="Choose"
-              options={NIGERIAN_STATES.map((s) => ({ value: s, label: s }))}
-            />
-          )}
-        </Field>
-        <Field id={`${p}-lat`} label="Centre latitude" hint="From a map, for example 6.4474" error={errors.lat}>
-          {(a) => <Input {...a} inputMode="decimal" value={v.lat} onChange={(e) => setV({ ...v, lat: e.target.value })} />}
-        </Field>
-        <Field id={`${p}-lng`} label="Centre longitude" hint="For example 3.4723" error={errors.lng}>
-          {(a) => <Input {...a} inputMode="decimal" value={v.lng} onChange={(e) => setV({ ...v, lng: e.target.value })} />}
-        </Field>
-        <Field id={`${p}-radius`} label="Radius (km)" error={errors.radius}>
-          {(a) => <Input {...a} inputMode="decimal" value={v.radius} onChange={(e) => setV({ ...v, radius: e.target.value })} />}
-        </Field>
-      </div>
-      <div className="flex flex-col">
-        <CheckboxRow
-          label="Recruiting: caregivers can apply for this area"
-          description="Use this before the area opens, so caregivers living there can be checked and approved first."
-          checked={v.recruiting}
-          onChange={(e) => setV({ ...v, recruiting: e.target.checked })}
-        />
-        <CheckboxRow label="Families can book in this area" checked={v.active} onChange={(e) => setV({ ...v, active: e.target.checked })} />
-      </div>
-      {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
-      <Button type="submit" variant="outline" className="self-start" loading={pending}>
-        {blank ? "Add the area" : `Save ${area.name}`}
       </Button>
     </form>
   )

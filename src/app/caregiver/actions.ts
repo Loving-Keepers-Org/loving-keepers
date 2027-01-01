@@ -66,7 +66,7 @@ export async function saveAbout(input: AboutInput): Promise<ActionResult> {
     .eq("id", v.homeAreaId)
     .or("active.eq.true,recruiting.eq.true")
     .maybeSingle()
-  if (!area) return { ok: false, fieldErrors: { homeAreaId: "Choose one of the areas listed" } }
+  if (!area) return { ok: false, fieldErrors: { homeAreaId: "Choose your local government area from the list" } }
 
   const { error: nameError } = await supabase
     .from("profiles")

@@ -17,8 +17,11 @@ const notes = (max: number) => z.string().trim().max(max, { error: `Keep it unde
 export const recipientSchema = z.object({
   name: z.string().trim().min(2, { error: "Enter their name" }).max(80),
   ageBand: z.enum(AGE_BANDS, { error: "Choose their age group" }),
-  address: z.string().trim().min(8, { error: "Enter the full address, with street and area" }).max(300),
-  areaId: z.uuid({ error: "Choose the area" }),
+  address: z.string().trim().min(6, { error: "Enter the house number and street" }).max(300),
+  areaId: z.uuid({ error: "Choose the local government area" }),
+  /** The map pin for the front door; null when there is none. */
+  lat: z.number().min(4).max(14).nullable().optional().catch(null),
+  lng: z.number().min(2.6).max(14.7).nullable().optional().catch(null),
   healthNotes: notes(2000),
   mobilityNotes: notes(2000),
   routines: notes(2000),

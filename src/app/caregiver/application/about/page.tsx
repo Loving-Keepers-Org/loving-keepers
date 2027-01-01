@@ -2,19 +2,16 @@ import type { Metadata } from "next"
 import { WizardShell, Panel } from "@/components/caregiver/wizard-shell"
 import { AboutForm } from "@/components/caregiver/about-form"
 import { PhotoUpload } from "@/components/caregiver/photo-upload"
+import { getAreas } from "@/lib/areas"
 import { getMissing, getMyCaregiver, signedUrl } from "@/lib/caregiver/data"
 import { stepHref } from "@/lib/caregiver/steps"
 
 export const metadata: Metadata = { title: "About you | Caregiver application | Loving Keepers" }
 
 export default async function AboutStep() {
-  const { session, caregiver, supabase } = await getMyCaregiver()
-  const [missing, { data: areas }, photoUrl] = await Promise.all([
-    getMissing(),
-    // Open areas, and areas recruiting caregivers before they open to families.
-    supabase.from("service_areas").select("id, name, active").or("active.eq.true,recruiting.eq.true").order("name"),
-    signedUrl("caregiver-photos", caregiver.photo_path),
-  ])
+  const { session, caregiver } = await getMyCaregiver()
+  // Caregivers can live in any LGA: theirs opens to families once enough caregivers there are approved.
+  const [missing, areas, photoUrl] = await Promise.all([getMissing(), getAreas(), signedUrl("caregiver-photos", caregiver.photo_path)])
   return (
     <WizardShell current="about" missing={missing} intro="Families and our team see this when you are suggested for a booking.">
       <Panel>
@@ -22,7 +19,7 @@ export default async function AboutStep() {
       </Panel>
       <Panel>
         <AboutForm
-          areas={(areas ?? []).map((a) => ({ id: a.id, name: a.active ? a.name : `${a.name} (opening soon)` }))}
+          areas={areas}
           next={stepHref("services")}
           defaults={{
             fullName: session.profile.full_name,

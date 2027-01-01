@@ -8,11 +8,11 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-000000000ce1', 'a.coord@example.test',  '{"role":"family","full_name":"Area Coordinator"}');
 update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-000000000ce1';
 
-insert into public.service_areas (id, name, city, state, active, recruiting, centre_lat, centre_lng, radius_km) values
-  ('00000000-0000-0000-0000-00000000ca01', 'Test Wuse', 'Abuja', 'FCT Abuja', false, true, 9.07, 7.49, 8),
-  ('00000000-0000-0000-0000-00000000ca02', 'Test Closed', 'Abuja', 'FCT Abuja', false, false, 9.10, 7.40, 5);
+insert into public.service_areas (id, name, city, state, active, recruiting, centre_lat, centre_lng, radius_km, lga_code) values
+  ('00000000-0000-0000-0000-00000000ca01', 'Test Wuse', 'Abuja', 'FCT Abuja', false, true, 9.07, 7.49, 8, 'TEST.1'),
+  ('00000000-0000-0000-0000-00000000ca02', 'Test Closed', 'Abuja', 'FCT Abuja', false, false, 9.10, 7.40, 5, 'TEST.2');
 
-select is((select value from public.settings where key = 'area_ready_caregivers'), '3'::jsonb, 'an area needs 3 approved caregivers to open');
+select is((select value from public.settings where key = 'area_ready_caregivers'), '2'::jsonb, 'an LGA needs 2 approved caregivers to open');
 
 -- What the app's server does (service role).
 insert into public.care_waitlist (id, full_name, email, state, area, service_code)
@@ -26,8 +26,8 @@ select throws_ok($$ insert into public.care_waitlist (full_name, email, phone, s
 
 -- Anyone, signed in or not.
 set local role anon;
-select is((select count(*)::int from public.service_areas where id in ('00000000-0000-0000-0000-00000000ca01', '00000000-0000-0000-0000-00000000ca02')), 1,
-  'visitors see a recruiting area (for caregiver applications) but not a closed one');
+select is((select count(*)::int from public.service_areas where id in ('00000000-0000-0000-0000-00000000ca01', '00000000-0000-0000-0000-00000000ca02')), 2,
+  'visitors see every LGA, open or not, to choose where they are');
 select throws_ok($$ select id from public.care_waitlist $$, '42501', null, 'visitors cannot read the waitlist');
 reset role;
 

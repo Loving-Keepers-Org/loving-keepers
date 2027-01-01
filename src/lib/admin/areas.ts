@@ -1,120 +1,71 @@
-// Area readiness for /admin/areas: where caregivers and families are, state by state, and which areas
-// are ready to open to families. An area opens in two steps: it recruits caregivers first (they can
-// apply for it), and opens to families once enough of them are approved.
+// What /admin/areas shows: the LGAs where something is happening (open, paused, caregivers living or
+// applying there, families or caregivers waiting), grouped by state. An LGA opens to families by
+// itself once `threshold` approved caregivers live there, unless an admin paused it.
 
-export type AreaLite = { id: string; name: string; city: string; state: string | null; active: boolean; recruiting: boolean; lat: number; lng: number; radiusKm: number }
+export type LgaLite = { id: string; name: string; state: string; active: boolean; autoOpen: boolean; openedAt: string | null }
 export type CaregiverLite = { status: string; homeAreaId: string | null }
 export type CaregiverWaitlistLite = { state: string; area: string; status: string }
-export type FamilyLite = { id: string; state: string; area: string; lat: number | null; lng: number | null; status: string }
+export type FamilyLite = { areaId: string | null; state: string; area: string; status: string }
 
-export type AreaReadiness = {
-  area: AreaLite
+export type LgaActivity = {
+  area: LgaLite
   approved: number
   applying: number
-  stage: "open" | "recruiting" | "closed"
-  /** Recruiting, with enough approved caregivers to open. */
-  ready: boolean
-  /** Open, but with fewer approved caregivers than an area should have. */
-  thin: boolean
+  familiesWaiting: number
+  caregiversWaiting: number
+  /** Open to families; paused (closed, and won't open by itself); or closed until enough caregivers are approved. */
+  stage: "open" | "paused" | "closed"
+  /** Open, with fewer approved caregivers than the threshold. */
+  short: boolean
+  /** Closed: approved caregivers still needed before it opens by itself. */
+  toOpen: number
 }
 
-export type StateReadiness = {
-  state: string
-  status: "ready" | "recruiting" | "interest" | "open"
-  areas: AreaReadiness[]
-  caregiversWaiting: number
-  familiesWaiting: number
-  /** The towns people named most, most named first. */
-  towns: string[]
-}
+export type StateGroup = { state: string; lgas: LgaActivity[]; open: number; familiesWaiting: number; caregiversWaiting: number }
 
 const APPLYING = new Set(["applied", "checks", "interview"])
-const ORDER: Record<StateReadiness["status"], number> = { ready: 0, recruiting: 1, interest: 2, open: 3 }
+const STAGE_ORDER: Record<LgaActivity["stage"], number> = { open: 0, closed: 1, paused: 2 }
+const key = (state: string, name: string) => `${state}|${name.trim().toLowerCase()}`
 
-export function areaReadiness(input: {
-  areas: AreaLite[]
+export function lgaActivity(input: {
+  areas: LgaLite[]
   caregivers: CaregiverLite[]
   caregiverWaitlist: CaregiverWaitlistLite[]
   families: FamilyLite[]
   threshold: number
-}): StateReadiness[] {
+}): StateGroup[] {
   const { threshold } = input
-  const byState = new Map<string, StateReadiness & { townCount: Map<string, number> }>()
-  const get = (state: string) => {
-    let s = byState.get(state)
-    if (!s) {
-      s = { state, status: "interest", areas: [], caregiversWaiting: 0, familiesWaiting: 0, towns: [], townCount: new Map() }
-      byState.set(state, s)
-    }
-    return s
-  }
-  const town = (s: ReturnType<typeof get>, name: string) => {
-    const key = name.trim().replace(/\s+/g, " ")
-    const found = [...s.townCount.keys()].find((k) => k.toLowerCase() === key.toLowerCase()) ?? key
-    s.townCount.set(found, (s.townCount.get(found) ?? 0) + 1)
-  }
+  const byKey = new Map(input.areas.map((a) => [key(a.state, a.name), a.id]))
+  const count = (m: Map<string, number>, id: string | undefined | null) => id && m.set(id, (m.get(id) ?? 0) + 1)
 
+  const approved = new Map<string, number>()
+  const applying = new Map<string, number>()
+  for (const c of input.caregivers) {
+    if (c.status === "approved") count(approved, c.homeAreaId)
+    else if (APPLYING.has(c.status)) count(applying, c.homeAreaId)
+  }
+  const families = new Map<string, number>()
+  for (const f of input.families) if (f.status === "waiting") count(families, f.areaId ?? byKey.get(key(f.state, f.area)))
+  const caregiversWaiting = new Map<string, number>()
+  for (const w of input.caregiverWaitlist) if (w.status !== "not_suitable") count(caregiversWaiting, byKey.get(key(w.state, w.area)))
+
+  const groups = new Map<string, StateGroup>()
   for (const area of input.areas) {
-    if (!area.active && !area.recruiting) continue
-    const mine = input.caregivers.filter((c) => c.homeAreaId === area.id)
-    const approved = mine.filter((c) => c.status === "approved").length
-    const applying = mine.filter((c) => APPLYING.has(c.status)).length
-    const stage = area.active ? "open" : "recruiting"
-    get(area.state ?? area.city).areas.push({
-      area,
-      approved,
-      applying,
-      stage,
-      ready: stage === "recruiting" && approved >= threshold,
-      thin: stage === "open" && approved < threshold,
-    })
+    const a = {
+      approved: approved.get(area.id) ?? 0,
+      applying: applying.get(area.id) ?? 0,
+      familiesWaiting: families.get(area.id) ?? 0,
+      caregiversWaiting: caregiversWaiting.get(area.id) ?? 0,
+    }
+    const stage: LgaActivity["stage"] = area.active ? "open" : area.autoOpen ? "closed" : "paused"
+    if (stage === "closed" && !a.approved && !a.applying && !a.familiesWaiting && !a.caregiversWaiting) continue
+    let g = groups.get(area.state)
+    if (!g) groups.set(area.state, (g = { state: area.state, lgas: [], open: 0, familiesWaiting: 0, caregiversWaiting: 0 }))
+    g.lgas.push({ area, ...a, stage, short: stage === "open" && a.approved < threshold, toOpen: stage === "open" ? 0 : Math.max(0, threshold - a.approved) })
+    if (stage === "open") g.open++
+    g.familiesWaiting += a.familiesWaiting
+    g.caregiversWaiting += a.caregiversWaiting
   }
-  for (const w of input.caregiverWaitlist) {
-    if (w.status === "not_suitable") continue
-    const s = get(w.state)
-    s.caregiversWaiting++
-    town(s, w.area)
-  }
-  for (const f of input.families) {
-    if (f.status !== "waiting") continue
-    const s = get(f.state)
-    s.familiesWaiting++
-    town(s, f.area)
-  }
-
-  const out: StateReadiness[] = []
-  for (const s of byState.values()) {
-    const status: StateReadiness["status"] = s.areas.some((a) => a.ready)
-      ? "ready"
-      : s.areas.some((a) => a.stage === "recruiting")
-        ? "recruiting"
-        : s.areas.some((a) => a.stage === "open")
-          ? "open"
-          : "interest"
-    const towns = [...s.townCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t)
-    out.push({ state: s.state, status, areas: s.areas, caregiversWaiting: s.caregiversWaiting, familiesWaiting: s.familiesWaiting, towns })
-  }
-  return out.sort(
-    (a, b) => ORDER[a.status] - ORDER[b.status] || b.familiesWaiting + b.caregiversWaiting - (a.familiesWaiting + a.caregiversWaiting) || a.state.localeCompare(b.state),
-  )
-}
-
-/** Kilometres between two points. */
-export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
-  const rad = (d: number) => (d * Math.PI) / 180
-  const dLat = rad(bLat - aLat)
-  const dLng = rad(bLng - aLng)
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(dLng / 2) ** 2
-  return 2 * 6371 * Math.asin(Math.sqrt(h))
-}
-
-/**
- * Whether a waiting family is probably covered by an area: inside its circle when we know where they
- * are, else when the town they typed names the area or its city. Staff confirm before emailing.
- */
-export function familyLikelyCovered(f: FamilyLite, area: AreaLite): boolean {
-  if (f.state !== (area.state ?? area.city)) return false
-  if (f.lat !== null && f.lng !== null) return distanceKm(f.lat, f.lng, area.lat, area.lng) <= area.radiusKm
-  const typed = f.area.toLowerCase()
-  return [area.name, area.city].some((n) => n && n.toLowerCase().split(/\s+and\s+|,\s*/).some((part) => part.length > 2 && typed.includes(part.trim())))
+  for (const g of groups.values()) g.lgas.sort((x, y) => STAGE_ORDER[x.stage] - STAGE_ORDER[y.stage] || x.area.name.localeCompare(y.area.name))
+  return [...groups.values()].sort((x, y) => y.open - x.open || y.familiesWaiting + y.caregiversWaiting - (x.familiesWaiting + x.caregiversWaiting) || x.state.localeCompare(y.state))
 }

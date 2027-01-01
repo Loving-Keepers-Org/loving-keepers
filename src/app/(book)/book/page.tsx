@@ -4,7 +4,7 @@ import { redirect } from "next/navigation"
 import { BookingFlow, type FlowRates } from "@/components/site/booking-flow"
 import { getSession } from "@/lib/auth/session"
 import { getPublicRates } from "@/lib/public/rates"
-import { createPublicClient } from "@/lib/supabase/public"
+import { getAreas, mapEnabled } from "@/lib/areas"
 import { createClient } from "@/lib/supabase/server"
 import { lagosToday } from "@/lib/validation/caregiver"
 
@@ -42,11 +42,8 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
     }
   }
 
-  const [rates, areas] = await Promise.all([
-    getPublicRates(),
-    createPublicClient()?.from("service_areas").select("id, name").eq("active", true).order("name"),
-  ])
-  if (!rates || !areas?.data?.length) {
+  const [rates, areas] = await Promise.all([getPublicRates(), getAreas()])
+  if (!rates || !areas.length) {
     return (
       <main id="main" className="mx-auto max-w-2xl px-5 py-24">
         <h1 className="text-4xl">Request care</h1>
@@ -81,7 +78,8 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
         priceKobo: p.priceKobo,
         specialNeedsUplift: p.specialNeedsUplift,
       })),
-    areas: areas.data,
+    areas,
+    map: mapEnabled(),
     feeBps: rates.familyFeeBps,
     specialNeedsUpliftBps: rates.specialNeedsUpliftBps,
     careAssessmentFeeKobo: rates.careAssessmentFeeKobo,

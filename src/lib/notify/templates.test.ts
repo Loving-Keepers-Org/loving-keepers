@@ -113,6 +113,8 @@ describe("every template", () => {
         "custom_care_received",
         "care_waitlist_joined",
         "area_opened",
+        "area_opened_staff",
+        "area_thin_staff",
         "quote_sent",
         "quote_declined_staff",
         "request_info_needed",

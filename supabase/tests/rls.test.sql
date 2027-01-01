@@ -21,7 +21,7 @@ select is(
   (select role::text from public.profiles where user_id = '00000000-0000-0000-0000-0000000000e1'),
   'family', 'sign-up cannot ask for a staff role'
 );
-select is((select count(*)::int from public.caregivers), 2, 'caregiver sign-ups get a caregiver record');
+select is((select count(*)::int from public.caregivers c join public.profiles p on p.id = c.profile_id where p.user_id in ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000c2')), 2, 'caregiver sign-ups get a caregiver record');
 
 update public.profiles set role = 'admin' where user_id = '00000000-0000-0000-0000-0000000000e1';
 update public.profiles set role = 'admin'       where user_id = '00000000-0000-0000-0000-0000000000f1';

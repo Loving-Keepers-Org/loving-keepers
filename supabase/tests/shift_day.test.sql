@@ -21,11 +21,11 @@ select
   (select id from public.profiles where user_id = '00000000-0000-0000-0000-0000000008f1') as fam,
   (select c.id from public.caregivers c join public.profiles p on p.id = c.profile_id where p.user_id = '00000000-0000-0000-0000-0000000008c1') as cg,
   (select c.id from public.caregivers c join public.profiles p on p.id = c.profile_id where p.user_id = '00000000-0000-0000-0000-0000000008c2') as cg2,
-  (select id from public.service_areas where name = 'Lekki and Victoria Island') as lekki,
+  (select id from public.service_areas where state = 'Lagos' and name = 'Eti-Osa') as lekki,
   ((now() at time zone 'Africa/Lagos')::date + 3) as day;
 grant select on s_ids to authenticated, service_role;
 
-update public.caregivers c set status = 'approved', travel_radius_km = 10, home_area_id = (select lekki from s_ids),
+update public.caregivers c set status = 'approved', travel_radius_km = 15, home_area_id = (select lekki from s_ids),
   age_groups = '{adult,older_adult}', years_experience = 3, paystack_subaccount_code = 'ACCT_bisi', paystack_recipient_code = 'RCP_bisi'
 where c.id in ((select cg from s_ids), (select cg2 from s_ids));
 insert into public.caregiver_services (caregiver_id, service_code, status)
@@ -68,7 +68,7 @@ select is((select count(*)::int from public.my_offers()), 0, 'another caregiver 
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000008c1","role":"authenticated","aal":"aal1"}', true);
 select results_eq($$ select area_name, pay_kobo, duties, visits, coordinator_phone from public.my_offers() $$,
-  $$ values ('Lekki and Victoria Island'::text, 960000::bigint, 'Company, lunch, a short walk'::text, 1, '+2348000000001'::text) $$,
+  $$ values ('Eti-Osa'::text, 960000::bigint, 'Company, lunch, a short walk'::text, 1, '+2348000000001'::text) $$,
   'the offer shows area, net pay, duties, visits and the coordinator''s number');
 select ok((select cancellation_terms like '%25\% of the care price%' from public.my_offers()), 'and the cancellation terms from the settings');
 select ok(not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'my_offers' and column_name = 'address'),

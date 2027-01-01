@@ -25,7 +25,7 @@ select
   (select c.id from public.caregivers c join public.profiles p on p.id = c.profile_id where p.user_id = '00000000-0000-0000-0000-000000000bc1') as cg1,
   (select c.id from public.caregivers c join public.profiles p on p.id = c.profile_id where p.user_id = '00000000-0000-0000-0000-000000000bc2') as cg2,
   (select c.id from public.caregivers c join public.profiles p on p.id = c.profile_id where p.user_id = '00000000-0000-0000-0000-000000000bc3') as cg3,
-  (select id from public.service_areas where name = 'Lekki and Victoria Island') as lekki,
+  (select id from public.service_areas where state = 'Lagos' and name = 'Eti-Osa') as lekki,
   ((now() at time zone 'Africa/Lagos')::date + 4) as day;
 grant select on k_ids to authenticated, service_role;
 

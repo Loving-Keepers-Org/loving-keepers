@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Autocomplete } from "@base-ui/react/autocomplete"
-import { MapPin, Search } from "lucide-react"
+import { MapPin } from "lucide-react"
 import { cn } from "cn"
 import type { AddressSuggestion } from "@/lib/address/suggest"
 
@@ -17,8 +17,17 @@ export function AddressField({
   value,
   onChange,
   onPick,
+  near,
+  placeholder = "Enter the street or estate and city",
   ...aria
-}: FieldAria & { value: string; onChange: (text: string) => void; onPick: (s: AddressSuggestion) => void }) {
+}: FieldAria & {
+  value: string
+  onChange: (text: string) => void
+  onPick: (s: AddressSuggestion) => void
+  /** The chosen LGA's id: suggestions then come from inside it. */
+  near?: string
+  placeholder?: string
+}) {
   const [items, setItems] = React.useState<AddressSuggestion[]>([])
   const [status, setStatus] = React.useState<"idle" | "loading" | "empty" | "off" | "error">("idle")
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -48,7 +57,7 @@ export function AddressField({
       const ctrl = new AbortController()
       inflight.current = ctrl
       try {
-        const res = await fetch(`/api/address?q=${encodeURIComponent(q.trim())}`, { signal: ctrl.signal })
+        const res = await fetch(`/api/address?q=${encodeURIComponent(q.trim())}${near ? `&area=${near}` : ""}`, { signal: ctrl.signal })
         const body = (await res.json()) as { enabled: boolean; suggestions: AddressSuggestion[] }
         if (ctrl.signal.aborted) return
         if (!body.enabled) {
@@ -99,11 +108,10 @@ export function AddressField({
           aria["aria-invalid"] && "border-destructive",
         )}
       >
-        <Search aria-hidden className="size-5 shrink-0 text-muted-foreground" />
         <Autocomplete.Input
           {...aria}
           autoComplete="street-address"
-          placeholder="Enter the street or estate and city"
+          placeholder={placeholder}
           className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground"
         />
       </div>

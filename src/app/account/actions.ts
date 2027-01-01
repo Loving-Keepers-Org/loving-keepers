@@ -46,6 +46,8 @@ export async function saveRecipient(id: string | null, input: RecipientInput): P
     age_band: v.ageBand,
     address: v.address,
     area_id: v.areaId,
+    lat: v.lat ?? null,
+    lng: v.lng ?? null,
     health_notes: v.healthNotes,
     mobility_notes: v.mobilityNotes,
     routines: v.routines,

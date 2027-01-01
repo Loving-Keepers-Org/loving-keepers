@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
-import { AreaForm, CancellationRulesForm, HolidayList, PackageForm, ServiceForm, SettingForm } from "@/components/admin/settings-controls"
+import Link from "next/link"
+import { CancellationRulesForm, HolidayList, PackageForm, ServiceForm, SettingForm } from "@/components/admin/settings-controls"
 import { Panel } from "@/components/caregiver/wizard-shell"
 import { GROUP_TITLE, SETTING_DEFS, type CancellationRules, type Group } from "@/lib/admin/settings"
 import { requireArea } from "@/lib/auth/session"
@@ -43,11 +44,10 @@ export default async function SettingsPage() {
   }
 
   const supabase = await createClient()
-  const [{ data: settings }, { data: services }, { data: packages }, { data: areas }, { data: holidays }] = await Promise.all([
+  const [{ data: settings }, { data: services }, { data: packages }, { data: holidays }] = await Promise.all([
     supabase.from("settings").select("key, value, updated_at, profiles!settings_updated_by_fkey(full_name)"),
     supabase.from("services").select("*").order("sort_order"),
     supabase.from("packages").select("*").order("sort_order"),
-    supabase.from("service_areas").select("*").order("city").order("name"),
     supabase
       .from("public_holidays")
       .select("id, day, name")
@@ -195,35 +195,16 @@ export default async function SettingsPage() {
         </section>
 
         <section id="areas" aria-labelledby="areas-h" className="scroll-mt-6 rounded-xl bg-card p-5 sm:p-6">
-          <h2 id="areas-h" className="mb-4 text-xl">
+          <h2 id="areas-h" className="mb-2 text-xl">
             Service areas
           </h2>
-          <p className="mb-4 text-muted-foreground">
-            Caregivers are matched by distance from the centre of the family&apos;s area. Switching an area off stops new requests there;
-            bookings already made go ahead.
+          <p className="text-muted-foreground">
+            Areas are Nigeria&apos;s local government areas, from the official list. See which are open, and open or pause one, in{" "}
+            <Link href="/admin/areas" className="font-bold underline underline-offset-4">
+              Areas
+            </Link>
+            . The number of approved caregivers an LGA needs before it opens by itself is area_ready_caregivers, above.
           </p>
-          <div className="flex flex-col gap-3">
-            {(areas ?? []).map((a) => (
-              <Item key={a.id} title={a.name} sub={`${a.city}${a.state && a.state !== a.city ? `, ${a.state}` : ""}, ${a.radius_km} km${a.active ? "" : a.recruiting ? ", recruiting caregivers" : ", not offered"}`}>
-                <AreaForm
-                  area={{
-                    id: a.id,
-                    name: a.name,
-                    city: a.city,
-                    lat: a.centre_lat,
-                    lng: a.centre_lng,
-                    radiusKm: a.radius_km,
-                    state: a.state,
-                    active: a.active,
-                    recruiting: a.recruiting,
-                  }}
-                />
-              </Item>
-            ))}
-            <Item title="Add an area" sub="">
-              <AreaForm area={{ id: null, name: "", city: "", lat: null, lng: null, radiusKm: 5, state: null, active: false, recruiting: true }} />
-            </Item>
-          </div>
         </section>
       </div>
     </>

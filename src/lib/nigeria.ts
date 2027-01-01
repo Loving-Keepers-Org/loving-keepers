@@ -38,3 +38,5 @@ export const NIGERIAN_STATES = [
   "Yobe",
   "Zamfara",
 ] as const
+
+export type NigerianState = (typeof NIGERIAN_STATES)[number]

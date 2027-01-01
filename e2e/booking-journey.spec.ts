@@ -37,7 +37,7 @@ test("a family books, pays and the caregiver is paid the right amount", async ({
     made.profileIds.push(fam.profileId, coord.profileId, carer.profileId)
     await db.from("profiles").update({ role: "coordinator" }).eq("id", coord.profileId)
 
-    const { data: lekki } = await db.from("service_areas").select("id").eq("name", "Lekki and Victoria Island").single()
+    const { data: lekki } = await db.from("service_areas").select("id").eq("state", "Lagos").eq("name", "Eti-Osa").single()
     const { data: cg } = await db.from("caregivers").select("id").eq("profile_id", carer.profileId).single()
     const subaccount = await testSubaccount(`Journey Caregiver ${run}`)
     await db
@@ -65,7 +65,10 @@ test("a family books, pays and the caregiver is paid the right amount", async ({
     await page.goto("/account/people/new")
     await page.locator("#name").fill("Mama Journey")
     await page.locator("#ageBand").selectOption("older_adult")
-    await page.locator("#areaId").selectOption({ label: "Lekki and Victoria Island" })
+    await page.locator("#state").click()
+    await page.getByRole("option", { name: "Lagos", exact: true }).click()
+    await page.locator("#areaId").click()
+    await page.getByRole("option", { name: "Eti-Osa", exact: true }).click()
     await page.locator("#address").fill("4 Admiralty Way, Lekki Phase 1")
     await page.locator("#emergencyContactName").fill("Tunde Journey")
     await page.locator("#emergencyContactPhone").fill("08030002222")

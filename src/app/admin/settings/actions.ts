@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { SETTING_DEFS, buildCancellationRules, buildSetting, fromDisplay, type RuleInput } from "@/lib/admin/settings"
 import { requireArea } from "@/lib/auth/session"
-import { NIGERIAN_STATES } from "@/lib/nigeria"
 import { createClient } from "@/lib/supabase/server"
 import type { ActionResult } from "@/lib/validation/auth"
 import type { Json } from "@/lib/supabase/database.types"
@@ -134,20 +133,6 @@ export async function removeHoliday(id: string): Promise<ActionResult> {
   return result(error, data)
 }
 
-const areaInput = z.object({
-  id: z.uuid().nullable(),
-  name: z.string().trim().min(3, "Enter a name").max(80),
-  city: z.string().trim().min(2, "Enter the city").max(60),
-  lat: decimal(4, 14, "A latitude inside Nigeria, between 4 and 14"),
-  lng: decimal(2.5, 15, "A longitude inside Nigeria, between 2.5 and 15"),
-  radius: decimal(0.5, 100, "Between 0.5 and 100 km"),
-  state: z.enum(NIGERIAN_STATES, { error: "Choose the state" }),
-  active: z.boolean(),
-  /** Caregivers can apply for this area before families can book in it. */
-  recruiting: z.boolean(),
-})
-export type AreaInput = z.input<typeof areaInput>
-
 function fieldErrors(error: z.ZodError): ActionResult {
   return { ok: false, fieldErrors: Object.fromEntries(error.issues.map((i) => [String(i.path[0]), i.message])) }
 }
@@ -205,17 +190,5 @@ export async function savePackage(input: PackageInput): Promise<ActionResult> {
     })
     .eq("id", v.id)
     .select("id")
-  return result(error, data)
-}
-
-export async function saveArea(input: AreaInput): Promise<ActionResult> {
-  const parsed = areaInput.safeParse(input)
-  if (!parsed.success) return fieldErrors(parsed.error)
-  const v = parsed.data
-  const supabase = await admin()
-  const row = { name: v.name, city: v.city, state: v.state, centre_lat: v.lat, centre_lng: v.lng, radius_km: v.radius, active: v.active, recruiting: v.recruiting }
-  const { data, error } = v.id
-    ? await supabase.from("service_areas").update(row).eq("id", v.id).select("id")
-    : await supabase.from("service_areas").insert(row).select("id")
   return result(error, data)
 }

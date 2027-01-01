@@ -23,7 +23,7 @@ select
   (select id from public.profiles where user_id = '00000000-0000-0000-0000-00000000aae1') as coord,
   (select id from public.profiles where user_id = '00000000-0000-0000-0000-00000000aac1') as cgp,
   (select c.id from public.caregivers c join public.profiles p on p.id = c.profile_id where p.user_id = '00000000-0000-0000-0000-00000000aac1') as cg,
-  (select id from public.service_areas where name = 'Lekki and Victoria Island') as lekki,
+  (select id from public.service_areas where state = 'Lagos' and name = 'Eti-Osa') as lekki,
   ((now() at time zone 'Africa/Lagos')::date + 3) as day;
 grant select on n_ids to authenticated, service_role;
 

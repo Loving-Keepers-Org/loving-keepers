@@ -24,8 +24,4 @@ export async function getRecipients() {
   return data ?? []
 }
 
-export async function getActiveAreas() {
-  const { supabase } = await getFamily()
-  const { data } = await supabase.from("service_areas").select("id, name").eq("active", true).order("name")
-  return data ?? []
-}
+export { getAreas, mapEnabled } from "@/lib/areas"

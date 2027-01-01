@@ -15,7 +15,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
 create temporary table d_ids on commit drop as
 select
   (select id from public.profiles where user_id = '00000000-0000-0000-0000-00000000d0f1') as fam,
-  (select id from public.service_areas where name = 'Lekki and Victoria Island') as lekki,
+  (select id from public.service_areas where state = 'Lagos' and name = 'Eti-Osa') as lekki,
   ((now() at time zone 'Africa/Lagos')::date + 3) as day;
 grant select on d_ids to authenticated;
 

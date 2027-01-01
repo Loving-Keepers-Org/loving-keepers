@@ -9,6 +9,8 @@ import { DateOfBirthPicker } from "@/components/ui/pickers"
 import { Select } from "@/components/ui/select"
 import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { Field, FormMessage } from "@/components/ui/field"
+import { LocationFields } from "@/components/ui/location-fields"
+import type { AreaOption } from "@/lib/area-options"
 import { useActionForm } from "@/hooks/use-action-form"
 import { saveAbout } from "@/app/caregiver/actions"
 import { AGE_BANDS, AGE_BAND_LABEL, LANGUAGES, aboutSchema, type AboutInput } from "@/lib/validation/caregiver"
@@ -19,7 +21,7 @@ export function AboutForm({
   next,
 }: {
   defaults: AboutInput
-  areas: { id: string; name: string }[]
+  areas: AreaOption[]
   next: string
 }) {
   const router = useRouter()
@@ -51,18 +53,24 @@ export function AboutForm({
         {(a) => <Input {...a} autoComplete="name" {...form.register("fullName")} />}
       </Field>
       <Controller control={form.control} name="dateOfBirth" render={({ field }) => <DateOfBirthPicker id="dateOfBirth" value={field.value ?? ""} onChange={field.onChange} error={errors.dateOfBirth?.message} />} />
-      <Field id="homeAreaId" label="Area you live in" error={errors.homeAreaId?.message}>
-        {(a) => (
-          <Select {...a} {...form.register("homeAreaId")}>
-            <option value="">Choose an area</option>
-            {areas.map((area) => (
-              <option key={area.id} value={area.id}>
-                {area.name}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1 font-bold">Where you live</legend>
+        <Controller
+          control={form.control}
+          name="homeAreaId"
+          render={({ field }) => (
+            <LocationFields
+              idPrefix="home-"
+              areas={areas}
+              map={false}
+              areaId={field.value}
+              onAreaChange={field.onChange}
+              errors={{ areaId: errors.homeAreaId?.message }}
+              lgaHint="We offer you care near home. Your street address is not needed."
+            />
+          )}
+        />
+      </fieldset>
 
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 font-bold">Languages you speak</legend>

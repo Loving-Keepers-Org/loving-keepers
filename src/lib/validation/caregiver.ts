@@ -35,7 +35,7 @@ export const aboutSchema = z.object({
   dateOfBirth: isoDate.refine((d) => ageOn(d, lagosToday()) >= MIN_AGE, {
     error: `You must be at least ${MIN_AGE} to work with Loving Keepers`,
   }).refine((d) => ageOn(d, lagosToday()) <= 90, { error: "Check the year of your date of birth" }),
-  homeAreaId: z.uuid({ error: "Choose the area you live in" }),
+  homeAreaId: z.uuid({ error: "Choose the local government area you live in" }),
   languages: z.array(z.string().trim().min(1).max(40)).min(1, { error: "Choose at least one language" }).max(8),
   yearsExperience: z.coerce
     .number({ error: "Enter a number of years" })

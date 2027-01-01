@@ -9,7 +9,8 @@ import { RecipientForm } from "@/components/family/recipient-form"
 import { ArchiveRecipient } from "@/components/family/request-actions"
 import { FormMessage } from "@/components/ui/field"
 import { buttonVariants } from "@/components/ui/button"
-import { getActiveAreas, getFamily } from "@/lib/family/data"
+import { getAreas, getFamily, mapEnabled } from "@/lib/family/data"
+import { areaLabel } from "@/lib/area-options"
 import { lagosDate } from "@/lib/dates"
 import { AGE_BAND_LABEL, CONSENT_BASIS_LABEL, type RecipientInput } from "@/lib/validation/family"
 
@@ -35,7 +36,7 @@ export default async function RecipientPage({
       .eq("family_profile_id", profile.id)
       .is("archived_at", null)
       .maybeSingle(),
-    getActiveAreas(),
+    getAreas(),
     supabase
       .from("authorised_contacts")
       .select("id, invite_email, invite_phone, can_manage_bookings, accepted_at, profiles:contact_profile_id(full_name)")
@@ -53,7 +54,7 @@ export default async function RecipientPage({
     .slice(0, 2)
     .map((x) => x[0]?.toUpperCase())
     .join("")
-  const areaName = areas.find((a) => a.id === r.area_id)?.name
+  const areaName = areaLabel(areas.find((a) => a.id === r.area_id)) || undefined
 
   return (
     <>
@@ -108,11 +109,14 @@ export default async function RecipientPage({
               <RecipientForm
                 id={r.id}
                 areas={areaChoices}
+                map={mapEnabled()}
                 defaults={{
                   name: r.name,
                   ageBand: r.age_band,
                   address: r.address,
                   areaId: r.area_id ?? "",
+                  lat: r.lat,
+                  lng: r.lng,
                   healthNotes: r.health_notes,
                   mobilityNotes: r.mobility_notes,
                   routines: r.routines,

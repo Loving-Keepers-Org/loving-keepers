@@ -7,7 +7,7 @@ const base = {
   whatsapp: true,
   email: "",
   state: "Oyo",
-  area: "Bodija",
+  area: "Ibadan North",
   services: ["companionship"],
   experience: "3_5",
   availability: ["weekdays"],
@@ -25,5 +25,10 @@ describe("waitlistSchema", () => {
   it("asks for every certificate answer", () => {
     const r = waitlistSchema.safeParse({ ...base, caregiverCertificate: undefined, policeCertificate: "maybe" })
     expect(r.error?.issues.map((i) => i.path[0]).sort()).toEqual(["caregiverCertificate", "policeCertificate"])
+  })
+  it("takes only one of the state's local government areas", () => {
+    expect(waitlistSchema.safeParse({ ...base, area: "Bodija" }).error?.issues[0]?.path).toEqual(["area"])
+    expect(waitlistSchema.safeParse({ ...base, state: "Lagos", area: "Ibadan North" }).success).toBe(false)
+    expect(waitlistSchema.safeParse({ ...base, state: "Lagos", area: "Surulere" }).success).toBe(true)
   })
 })

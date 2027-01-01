@@ -8,11 +8,13 @@ import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, Lock, MapPin, 
 import { cn } from "cn"
 import { Mark } from "@/components/brand/mark"
 import { NonClinicalNotice } from "@/components/site/non-clinical-notice"
+import { Button } from "@/components/ui/button"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Dropdown, formatTime } from "@/components/ui/pickers"
 import { PhoneField } from "@/components/ui/phone-field"
-import { AddressField } from "@/components/ui/address-field"
+import { LocationFields } from "@/components/ui/location-fields"
+import { areaLabel, type AreaOption } from "@/lib/area-options"
 import { AreaWaitlist } from "@/components/site/area-waitlist"
 import { formatPhone } from "@/lib/dial-codes"
 import { DateStrip, TimePills, timeRange } from "@/components/site/when-pickers"
@@ -67,7 +69,10 @@ export type FlowRates = {
     priceKobo: number
     specialNeedsUplift: boolean
   }[]
-  areas: { id: string; name: string }[]
+  /** Every LGA; only open ones take bookings. */
+  areas: AreaOption[]
+  /** The map and street suggestions are set up. */
+  map: boolean
   feeBps: { local: number; international: number }
   specialNeedsUpliftBps: number
   careAssessmentFeeKobo: number
@@ -186,7 +191,6 @@ export function BookingFlow({
   const [step, setStep] = useState(0)
   const [picking, setPicking] = useState(true)
   const [noteOpen, setNoteOpen] = useState(false)
-  const [picked, setPicked] = useState<string | null>(null)
   const [consentOpen, setConsentOpen] = useState(false)
   const [waitlistOpen, setWaitlistOpen] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -322,6 +326,9 @@ export function BookingFlow({
     // Checks across fields, which zod skips while other fields are still unfinished.
     for (const [field, message] of Object.entries(crossFieldProblems(draft))) {
       if (stepOfField(field) === of && !found[field]) found[field] = message
+    }
+    if (area && !area.open && stepOfField("areaId") === of && !found.areaId) {
+      found.areaId = `We don’t arrange care in ${area.name} yet. Leave your details below and we will email you when we do.`
     }
     return found
   }
@@ -804,68 +811,41 @@ export function BookingFlow({
                     </div>
 
                     <div className="mt-6 flex flex-col gap-5 border-t border-line pt-6">
-                      <Field
-                        id="address"
-                        label="Home address"
-                        hint="Pick from the suggestions, then add a house or flat number if it is missing. Only shared with the caregiver once you have paid."
-                        error={errors.address}
+                      <LocationFields
+                        areas={rates.areas}
+                        map={rates.map}
+                        areaId={draft.areaId}
+                        onAreaChange={(id) => {
+                          set("areaId", id)
+                          setWaitlistOpen(false)
+                        }}
+                        errors={{ areaId: errors.areaId, address: errors.address }}
+                        street={{
+                          value: draft.address,
+                          onChange: (text) => set("address", text),
+                          lat: draft.lat,
+                          lng: draft.lng,
+                          onPlace: (lat, lng) => setDraft((d) => ({ ...d, lat, lng })),
+                          label: "Home address",
+                          hint: "House or flat number and street. Only shared with the caregiver once you have paid.",
+                        }}
                       >
-                        {(a) => (
-                          <AddressField
-                            {...a}
-                            value={draft.address}
-                            onChange={(text) => {
-                              set("address", text)
-                              // Typed over a chosen suggestion: keep its map position only while its street is still there.
-                              if (picked && !text.includes(picked)) {
-                                setPicked(null)
-                                setDraft((d) => ({ ...d, lat: null, lng: null, areaId: "" }))
-                              }
-                            }}
-                            onPick={(sug) => {
-                              setPicked(sug.line1)
-                              setDraft((d) => ({ ...d, address: sug.text, lat: sug.lat, lng: sug.lng, areaId: sug.areaId ?? "" }))
-                              setErrors((e) => {
-                                const rest = { ...e }
-                                delete rest.address
-                                if (sug.areaId) delete rest.areaId
-                                return rest
-                              })
-                            }}
-                          />
+                        {area && !area.open && (
+                          waitlistOpen ? (
+                            <AreaWaitlist serviceCode={draft.serviceCode} area={area} onClose={() => setWaitlistOpen(false)} />
+                          ) : (
+                            <div role="status" className="flex flex-col gap-3 rounded-xl bg-mist p-5">
+                              <p>
+                                <strong>We don&apos;t arrange care in {areaLabel(area)} yet.</strong> We open an area once enough checked caregivers
+                                live there. Leave your details and we will email you as soon as we do.
+                              </p>
+                              <Button type="button" variant="outline" className="self-start" onClick={() => setWaitlistOpen(true)}>
+                                Tell me when you open here
+                              </Button>
+                            </div>
+                          )
                         )}
-                      </Field>
-                      <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
-                        <Field
-                          id="areaId"
-                          label="Service area"
-                          hint={picked && !draft.areaId
-                            ? "We couldn’t match this address to an area we serve. Check the list, or tell us where you need care below."
-                            : "Choose the area that covers the home address."}
-                          error={errors.areaId}
-                        >
-                          {(a) => (
-                            <Dropdown
-                              {...a}
-                              value={draft.areaId}
-                              options={rates.areas.map((ar) => ({ value: ar.id, label: ar.name }))}
-                              onChange={(v) => set("areaId", v)}
-                              icon={<MapPin aria-hidden className="size-5" />}
-                            />
-                          )}
-                        </Field>
-                      </div>
-                      {waitlistOpen ? (
-                        <AreaWaitlist serviceCode={draft.serviceCode} lat={draft.lat} lng={draft.lng} onClose={() => setWaitlistOpen(false)} />
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setWaitlistOpen(true)}
-                          className="inline-flex min-h-11 items-center self-start font-bold underline underline-offset-4"
-                        >
-                          Is your area not listed? Tell us where you need care
-                        </button>
-                      )}
+                      </LocationFields>
                     </div>
                   </section>
 
@@ -1027,7 +1007,7 @@ export function BookingFlow({
                       date={draft.startDate}
                       time={draft.startTime}
                       who={draft.name}
-                      areaName={area?.name}
+                      areaName={areaLabel(area) || undefined}
                       lines={priceLines}
                       total={price?.total}
                       per={per}
@@ -1055,7 +1035,7 @@ export function BookingFlow({
                         value: draft.name,
                         sub: draft.ageBand ? AGE_BAND_LABEL[draft.ageBand as keyof typeof AGE_BAND_LABEL] : undefined,
                       },
-                      { step: 1, label: "Where", value: draft.address, sub: area?.name },
+                      { step: 1, label: "Where", value: draft.address, sub: areaLabel(area) },
                       { step: 1, label: "Emergency", value: draft.emergencyContactName, sub: formatPhone(draft.emergencyContactPhone) },
                       { step: 1, label: "Consent", value: draft.basis ? CONSENT_BASIS_LABEL[draft.basis as keyof typeof CONSENT_BASIS_LABEL] : "", sub: draft.consentBy ? `Given by ${draft.consentBy}` : undefined },
                       ...(draft.careNeeds.length && !hospital ? [{ step: 1, label: "Help with", value: draft.careNeeds.map((n) => CARE_NEED_LABEL[n]).join(" · ") }] : []),
@@ -1160,7 +1140,7 @@ export function BookingFlow({
               date={draft.startDate}
               time={draft.startTime}
               who={draft.name}
-              areaName={area?.name}
+              areaName={areaLabel(area) || undefined}
               lines={priceLines}
               total={price?.total}
               per={per}

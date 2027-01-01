@@ -209,9 +209,8 @@ export type Database = {
         Row: {
           area_id: string | null
           care_needs: string[]
-          contact_method: string
-          terms_accepted_at: string | null
           care_recipient_id: string
+          contact_method: string
           created_at: string
           duties: string
           end_at: string
@@ -234,6 +233,7 @@ export type Database = {
           service_code: string
           start_at: string
           status: Database["public"]["Enums"]["request_status"]
+          terms_accepted_at: string | null
           updated_at: string
           urgent_override_by: string | null
         }
@@ -241,9 +241,8 @@ export type Database = {
         Insert: {
           area_id?: string | null
           care_needs?: string[]
-          contact_method?: string
-          terms_accepted_at?: string | null
           care_recipient_id: string
+          contact_method?: string
           created_at?: string
           duties?: string
           end_at: string
@@ -266,15 +265,15 @@ export type Database = {
           service_code: string
           start_at: string
           status?: Database["public"]["Enums"]["request_status"]
+          terms_accepted_at?: string | null
           updated_at?: string
           urgent_override_by?: string | null
         }
         Update: {
           area_id?: string | null
           care_needs?: string[]
-          contact_method?: string
-          terms_accepted_at?: string | null
           care_recipient_id?: string
+          contact_method?: string
           created_at?: string
           duties?: string
           end_at?: string
@@ -297,6 +296,7 @@ export type Database = {
           service_code?: string
           start_at?: string
           status?: Database["public"]["Enums"]["request_status"]
+          terms_accepted_at?: string | null
           updated_at?: string
           urgent_override_by?: string | null
         }
@@ -323,18 +323,18 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "booking_requests_quote_id_fkey"
-            columns: ["quote_id"]
-            isOneToOne: false
-            referencedRelation: "quotes"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "booking_requests_package_code_fkey"
             columns: ["package_code"]
             isOneToOne: false
             referencedRelation: "packages"
             referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "booking_requests_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "booking_requests_review_started_by_fkey"
@@ -405,8 +405,8 @@ export type Database = {
           care_recipient_id: string
           caregiver_id: string
           caregiver_net_kobo: number
-          caregiver_search_since: string | null
-          caregiver_search_urgent_at: string | null
+          caregiver_search_since?: string | null
+          caregiver_search_urgent_at?: string | null
           commission_bps: number
           commission_kobo: number
           completed_at?: string | null
@@ -542,63 +542,6 @@ export type Database = {
           },
         ]
       }
-      care_waitlist: {
-        Row: {
-          area: string
-          consented_at: string
-          created_at: string
-          email: string
-          full_name: string
-          id: string
-          lat: number | null
-          lng: number | null
-          notified_area_id: string | null
-          notified_at: string | null
-          phone: string | null
-          service_code: string | null
-          staff_note: string | null
-          state: string
-          status: Database["public"]["Enums"]["care_waitlist_status"]
-          updated_at: string
-        }
-        Insert: {
-          area: string
-          consented_at?: string
-          created_at?: string
-          email: string
-          full_name: string
-          id?: string
-          lat?: number | null
-          lng?: number | null
-          notified_area_id?: string | null
-          notified_at?: string | null
-          phone?: string | null
-          service_code?: string | null
-          staff_note?: string | null
-          state: string
-          status?: Database["public"]["Enums"]["care_waitlist_status"]
-          updated_at?: string
-        }
-        Update: {
-          area?: string
-          consented_at?: string
-          created_at?: string
-          email?: string
-          full_name?: string
-          id?: string
-          lat?: number | null
-          lng?: number | null
-          notified_area_id?: string | null
-          notified_at?: string | null
-          phone?: string | null
-          service_code?: string | null
-          staff_note?: string | null
-          state?: string
-          status?: Database["public"]["Enums"]["care_waitlist_status"]
-          updated_at?: string
-        }
-        Relationships: []
-      }
       care_recipients: {
         Row: {
           address: string
@@ -687,6 +630,89 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      care_waitlist: {
+        Row: {
+          area: string
+          area_id: string | null
+          consented_at: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          lat: number | null
+          lng: number | null
+          notified_area_id: string | null
+          notified_at: string | null
+          phone: string | null
+          service_code: string | null
+          staff_note: string | null
+          state: string
+          status: Database["public"]["Enums"]["care_waitlist_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          area: string
+          area_id?: string | null
+          consented_at?: string
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          notified_area_id?: string | null
+          notified_at?: string | null
+          phone?: string | null
+          service_code?: string | null
+          staff_note?: string | null
+          state: string
+          status?: Database["public"]["Enums"]["care_waitlist_status"]
+          updated_at?: string
+        }
+        Update: {
+          area?: string
+          area_id?: string | null
+          consented_at?: string
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          notified_area_id?: string | null
+          notified_at?: string | null
+          phone?: string | null
+          service_code?: string | null
+          staff_note?: string | null
+          state?: string
+          status?: Database["public"]["Enums"]["care_waitlist_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "care_waitlist_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "service_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "care_waitlist_notified_area_id_fkey"
+            columns: ["notified_area_id"]
+            isOneToOne: false
+            referencedRelation: "service_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "care_waitlist_service_code_fkey"
+            columns: ["service_code"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["code"]
           },
         ]
       }
@@ -1009,9 +1035,9 @@ export type Database = {
       caregiver_waitlist: {
         Row: {
           area: string
+          availability: string[]
           bls_certificate: string | null
           caregiver_certificate: string | null
-          availability: string[]
           consented_at: string
           created_at: string
           email: string | null
@@ -1033,9 +1059,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           area: string
+          availability?: string[]
           bls_certificate?: string | null
           caregiver_certificate?: string | null
-          availability?: string[]
           consented_at?: string
           created_at?: string
           email?: string | null
@@ -1056,9 +1082,9 @@ export type Database = {
         }
         Update: {
           area?: string
+          availability?: string[]
           bls_certificate?: string | null
           caregiver_certificate?: string | null
-          availability?: string[]
           consented_at?: string
           created_at?: string
           email?: string | null
@@ -1229,6 +1255,131 @@ export type Database = {
           },
         ]
       }
+      custom_care_requests: {
+        Row: {
+          abroad: boolean
+          age_band: Database["public"]["Enums"]["age_band"] | null
+          arrangement: string
+          budget: string
+          care_needs: string
+          caregiver_gender: string
+          closed_reason: string
+          contact_method: string
+          conversation_id: string | null
+          created_at: string
+          duration: string
+          email: string
+          experience: string
+          full_name: string
+          hours_per_day: number | null
+          id: string
+          languages: string
+          location: string
+          other: string
+          owner_id: string | null
+          phone: string
+          profile_id: string | null
+          recipient: string
+          services: string[]
+          staff_note: string
+          start_on: string | null
+          start_time: string | null
+          status: Database["public"]["Enums"]["custom_care_status"]
+          status_changed_at: string
+          updated_at: string
+          weekdays: number[]
+        }
+        ComputedFields: never
+        Insert: {
+          abroad?: boolean
+          age_band?: Database["public"]["Enums"]["age_band"] | null
+          arrangement: string
+          budget?: string
+          care_needs: string
+          caregiver_gender?: string
+          closed_reason?: string
+          contact_method?: string
+          conversation_id?: string | null
+          created_at?: string
+          duration: string
+          email: string
+          experience?: string
+          full_name: string
+          hours_per_day?: number | null
+          id?: string
+          languages?: string
+          location: string
+          other?: string
+          owner_id?: string | null
+          phone?: string
+          profile_id?: string | null
+          recipient: string
+          services: string[]
+          staff_note?: string
+          start_on?: string | null
+          start_time?: string | null
+          status?: Database["public"]["Enums"]["custom_care_status"]
+          status_changed_at?: string
+          updated_at?: string
+          weekdays?: number[]
+        }
+        Update: {
+          abroad?: boolean
+          age_band?: Database["public"]["Enums"]["age_band"] | null
+          arrangement?: string
+          budget?: string
+          care_needs?: string
+          caregiver_gender?: string
+          closed_reason?: string
+          contact_method?: string
+          conversation_id?: string | null
+          created_at?: string
+          duration?: string
+          email?: string
+          experience?: string
+          full_name?: string
+          hours_per_day?: number | null
+          id?: string
+          languages?: string
+          location?: string
+          other?: string
+          owner_id?: string | null
+          phone?: string
+          profile_id?: string | null
+          recipient?: string
+          services?: string[]
+          staff_note?: string
+          start_on?: string | null
+          start_time?: string | null
+          status?: Database["public"]["Enums"]["custom_care_status"]
+          status_changed_at?: string
+          updated_at?: string
+          weekdays?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "custom_care_requests_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: true
+            referencedRelation: "support_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "custom_care_requests_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "custom_care_requests_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       didit_events: {
         Row: {
           created_at: string
@@ -1341,6 +1492,77 @@ export type Database = {
             columns: ["caregiver_id"]
             isOneToOne: false
             referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      incident_reports: {
+        Row: {
+          action_taken: string
+          booking_id: string
+          category: string
+          created_at: string
+          injured: boolean
+          injury_details: string
+          issue_id: string
+          location: string
+          occurred_at: string
+          told: string[]
+          visit_id: string | null
+          what_happened: string
+          witnesses: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_taken: string
+          booking_id: string
+          category: string
+          created_at?: string
+          injured: boolean
+          injury_details?: string
+          issue_id: string
+          location: string
+          occurred_at: string
+          told?: string[]
+          visit_id?: string | null
+          what_happened: string
+          witnesses?: string
+        }
+        Update: {
+          action_taken?: string
+          booking_id?: string
+          category?: string
+          created_at?: string
+          injured?: boolean
+          injury_details?: string
+          issue_id?: string
+          location?: string
+          occurred_at?: string
+          told?: string[]
+          visit_id?: string | null
+          what_happened?: string
+          witnesses?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incident_reports_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incident_reports_issue_id_fkey"
+            columns: ["issue_id"]
+            isOneToOne: true
+            referencedRelation: "issues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incident_reports_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "visits"
             referencedColumns: ["id"]
           },
         ]
@@ -1698,6 +1920,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_kobo: number
           created_at?: string
@@ -1722,7 +1945,15 @@ export type Database = {
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "payout_transfers_payout_id_fkey"
+            columns: ["payout_id"]
+            isOneToOne: false
+            referencedRelation: "payouts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payouts: {
         Row: {
@@ -1829,165 +2060,11 @@ export type Database = {
         }
         Relationships: []
       }
-      profiles: {
-        Row: {
-          country: string
-          created_at: string
-          email: string | null
-          full_name: string
-          id: string
-          phone: string | null
-          phone_verified: boolean
-          role: Database["public"]["Enums"]["user_role"]
-          setup_required: boolean
-          status: Database["public"]["Enums"]["profile_status"]
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          country?: string
-          created_at?: string
-          email?: string | null
-          full_name?: string
-          id?: string
-          phone?: string | null
-          phone_verified?: boolean
-          role?: Database["public"]["Enums"]["user_role"]
-          setup_required?: boolean
-          status?: Database["public"]["Enums"]["profile_status"]
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          country?: string
-          created_at?: string
-          email?: string | null
-          full_name?: string
-          id?: string
-          phone?: string | null
-          phone_verified?: boolean
-          role?: Database["public"]["Enums"]["user_role"]
-          setup_required?: boolean
-          status?: Database["public"]["Enums"]["profile_status"]
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      custom_care_requests: {
-        Row: {
-          abroad: boolean
-          age_band: Database["public"]["Enums"]["age_band"] | null
-          arrangement: string
-          budget: string
-          care_needs: string
-          caregiver_gender: string
-          closed_reason: string
-          contact_method: string
-          conversation_id: string | null
-          created_at: string
-          duration: string
-          email: string
-          experience: string
-          full_name: string
-          hours_per_day: number | null
-          id: string
-          languages: string
-          location: string
-          other: string
-          owner_id: string | null
-          phone: string
-          profile_id: string | null
-          recipient: string
-          services: string[]
-          staff_note: string
-          start_on: string | null
-          start_time: string | null
-          status: Database["public"]["Enums"]["custom_care_status"]
-          status_changed_at: string
-          updated_at: string
-          weekdays: number[]
-        }
-        Insert: {
-          abroad?: boolean
-          age_band?: Database["public"]["Enums"]["age_band"] | null
-          arrangement: string
-          budget?: string
-          care_needs: string
-          caregiver_gender?: string
-          closed_reason?: string
-          contact_method?: string
-          conversation_id?: string | null
-          created_at?: string
-          duration: string
-          email: string
-          experience?: string
-          full_name: string
-          hours_per_day?: number | null
-          id?: string
-          languages?: string
-          location: string
-          other?: string
-          owner_id?: string | null
-          phone?: string
-          profile_id?: string | null
-          recipient: string
-          services: string[]
-          staff_note?: string
-          start_on?: string | null
-          start_time?: string | null
-          status?: Database["public"]["Enums"]["custom_care_status"]
-          status_changed_at?: string
-          updated_at?: string
-          weekdays?: number[]
-        }
-        Update: {
-          abroad?: boolean
-          age_band?: Database["public"]["Enums"]["age_band"] | null
-          arrangement?: string
-          budget?: string
-          care_needs?: string
-          caregiver_gender?: string
-          closed_reason?: string
-          contact_method?: string
-          conversation_id?: string | null
-          created_at?: string
-          duration?: string
-          email?: string
-          experience?: string
-          full_name?: string
-          hours_per_day?: number | null
-          id?: string
-          languages?: string
-          location?: string
-          other?: string
-          owner_id?: string | null
-          phone?: string
-          profile_id?: string | null
-          recipient?: string
-          services?: string[]
-          staff_note?: string
-          start_on?: string | null
-          start_time?: string | null
-          status?: Database["public"]["Enums"]["custom_care_status"]
-          status_changed_at?: string
-          updated_at?: string
-          weekdays?: number[]
-        }
-        Relationships: []
-      }
       placement_enquiries: {
         Row: {
-          fee_caregivers: number | null
-          fee_kind: string | null
-          fee_urgent: boolean
-          guarantee_until: string | null
-          paid_at: string | null
-          payment_requested_at: string | null
-          payment_token: string | null
           accommodation: string
           arrangements: string[]
+          assignment_location: string
           care_needs: string
           caregiver_type: string
           caregivers_needed: number
@@ -1996,13 +2073,19 @@ export type Database = {
           created_at: string
           email: string
           family_location: string
-          assignment_location: string
+          fee_caregivers: number | null
+          fee_kind: string | null
           fee_kobo: number | null
+          fee_urgent: boolean
           follow_up_until: string | null
           full_name: string
+          guarantee_until: string | null
           id: string
           other: string
           owner_id: string | null
+          paid_at: string | null
+          payment_requested_at: string | null
+          payment_token: string | null
           phone: string
           profile_id: string | null
           relocation: string | null
@@ -2016,16 +2099,11 @@ export type Database = {
           training: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          fee_caregivers?: number | null
-          fee_kind?: string | null
-          fee_urgent?: boolean
-          guarantee_until?: string | null
-          paid_at?: string | null
-          payment_requested_at?: string | null
-          payment_token?: string | null
           accommodation?: string
           arrangements?: string[]
+          assignment_location?: string
           care_needs?: string
           caregiver_type?: string
           caregivers_needed?: number
@@ -2034,13 +2112,19 @@ export type Database = {
           created_at?: string
           email?: string
           family_location?: string
-          assignment_location?: string
+          fee_caregivers?: number | null
+          fee_kind?: string | null
           fee_kobo?: number | null
+          fee_urgent?: boolean
           follow_up_until?: string | null
           full_name: string
+          guarantee_until?: string | null
           id?: string
           other?: string
           owner_id?: string | null
+          paid_at?: string | null
+          payment_requested_at?: string | null
+          payment_token?: string | null
           phone?: string
           profile_id?: string | null
           relocation?: string | null
@@ -2055,15 +2139,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          fee_caregivers?: number | null
-          fee_kind?: string | null
-          fee_urgent?: boolean
-          guarantee_until?: string | null
-          paid_at?: string | null
-          payment_requested_at?: string | null
-          payment_token?: string | null
           accommodation?: string
           arrangements?: string[]
+          assignment_location?: string
           care_needs?: string
           caregiver_type?: string
           caregivers_needed?: number
@@ -2072,13 +2150,19 @@ export type Database = {
           created_at?: string
           email?: string
           family_location?: string
-          assignment_location?: string
+          fee_caregivers?: number | null
+          fee_kind?: string | null
           fee_kobo?: number | null
+          fee_urgent?: boolean
           follow_up_until?: string | null
           full_name?: string
+          guarantee_until?: string | null
           id?: string
           other?: string
           owner_id?: string | null
+          paid_at?: string | null
+          payment_requested_at?: string | null
+          payment_token?: string | null
           phone?: string
           profile_id?: string | null
           relocation?: string | null
@@ -2096,7 +2180,7 @@ export type Database = {
           {
             foreignKeyName: "placement_enquiries_conversation_id_fkey"
             columns: ["conversation_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "support_conversations"
             referencedColumns: ["id"]
           },
@@ -2112,6 +2196,52 @@ export type Database = {
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      placement_events: {
+        Row: {
+          by_profile_id: string | null
+          created_at: string
+          enquiry_id: string
+          from_status: Database["public"]["Enums"]["placement_status"] | null
+          id: string
+          note: string
+          to_status: Database["public"]["Enums"]["placement_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          by_profile_id?: string | null
+          created_at?: string
+          enquiry_id: string
+          from_status?: Database["public"]["Enums"]["placement_status"] | null
+          id?: string
+          note?: string
+          to_status: Database["public"]["Enums"]["placement_status"]
+        }
+        Update: {
+          by_profile_id?: string | null
+          created_at?: string
+          enquiry_id?: string
+          from_status?: Database["public"]["Enums"]["placement_status"] | null
+          id?: string
+          note?: string
+          to_status?: Database["public"]["Enums"]["placement_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "placement_events_by_profile_id_fkey"
+            columns: ["by_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "placement_events_enquiry_id_fkey"
+            columns: ["enquiry_id"]
+            isOneToOne: false
+            referencedRelation: "placement_enquiries"
             referencedColumns: ["id"]
           },
         ]
@@ -2167,50 +2297,51 @@ export type Database = {
           },
         ]
       }
-      placement_events: {
+      profiles: {
         Row: {
-          by_profile_id: string | null
+          country: string
           created_at: string
-          enquiry_id: string
-          from_status: Database["public"]["Enums"]["placement_status"] | null
+          email: string | null
+          full_name: string
           id: string
-          note: string
-          to_status: Database["public"]["Enums"]["placement_status"]
+          phone: string | null
+          phone_verified: boolean
+          role: Database["public"]["Enums"]["user_role"]
+          setup_required: boolean
+          status: Database["public"]["Enums"]["profile_status"]
+          updated_at: string
+          user_id: string
         }
+        ComputedFields: never
         Insert: {
-          by_profile_id?: string | null
+          country?: string
           created_at?: string
-          enquiry_id: string
-          from_status?: Database["public"]["Enums"]["placement_status"] | null
+          email?: string | null
+          full_name?: string
           id?: string
-          note?: string
-          to_status: Database["public"]["Enums"]["placement_status"]
+          phone?: string | null
+          phone_verified?: boolean
+          role?: Database["public"]["Enums"]["user_role"]
+          setup_required?: boolean
+          status?: Database["public"]["Enums"]["profile_status"]
+          updated_at?: string
+          user_id: string
         }
         Update: {
-          by_profile_id?: string | null
+          country?: string
           created_at?: string
-          enquiry_id?: string
-          from_status?: Database["public"]["Enums"]["placement_status"] | null
+          email?: string | null
+          full_name?: string
           id?: string
-          note?: string
-          to_status?: Database["public"]["Enums"]["placement_status"]
+          phone?: string | null
+          phone_verified?: boolean
+          role?: Database["public"]["Enums"]["user_role"]
+          setup_required?: boolean
+          status?: Database["public"]["Enums"]["profile_status"]
+          updated_at?: string
+          user_id?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "placement_events_by_profile_id_fkey"
-            columns: ["by_profile_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "placement_events_enquiry_id_fkey"
-            columns: ["enquiry_id"]
-            isOneToOne: false
-            referencedRelation: "placement_enquiries"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       public_holidays: {
         Row: {
@@ -2219,6 +2350,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day: string
@@ -2262,6 +2394,7 @@ export type Database = {
           updated_at: string
           weekdays: number[]
         }
+        ComputedFields: never
         Insert: {
           commission_bps?: number
           conversation_id?: string | null
@@ -2334,6 +2467,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "quotes_custom_care_request_id_fkey"
+            columns: ["custom_care_request_id"]
+            isOneToOne: false
+            referencedRelation: "custom_care_requests"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "quotes_family_profile_id_fkey"
             columns: ["family_profile_id"]
             isOneToOne: false
@@ -2353,61 +2493,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "services"
             referencedColumns: ["code"]
-          },
-        ]
-      }
-      request_questions: {
-        Row: {
-          answer: string | null
-          answered_at: string | null
-          answered_by: string | null
-          asked_at: string
-          asked_by: string | null
-          id: string
-          question: string
-          request_id: string
-        }
-        Insert: {
-          answer?: string | null
-          answered_at?: string | null
-          answered_by?: string | null
-          asked_at?: string
-          asked_by?: string | null
-          id?: string
-          question: string
-          request_id: string
-        }
-        Update: {
-          answer?: string | null
-          answered_at?: string | null
-          answered_by?: string | null
-          asked_at?: string
-          asked_by?: string | null
-          id?: string
-          question?: string
-          request_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "request_questions_answered_by_fkey"
-            columns: ["answered_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "request_questions_asked_by_fkey"
-            columns: ["asked_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "request_questions_request_id_fkey"
-            columns: ["request_id"]
-            isOneToOne: false
-            referencedRelation: "booking_requests"
-            referencedColumns: ["id"]
           },
         ]
       }
@@ -2531,6 +2616,62 @@ export type Database = {
           },
         ]
       }
+      request_questions: {
+        Row: {
+          answer: string | null
+          answered_at: string | null
+          answered_by: string | null
+          asked_at: string
+          asked_by: string | null
+          id: string
+          question: string
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          answered_at?: string | null
+          answered_by?: string | null
+          asked_at?: string
+          asked_by?: string | null
+          id?: string
+          question: string
+          request_id: string
+        }
+        Update: {
+          answer?: string | null
+          answered_at?: string | null
+          answered_by?: string | null
+          asked_at?: string
+          asked_by?: string | null
+          id?: string
+          question?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "request_questions_answered_by_fkey"
+            columns: ["answered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "request_questions_asked_by_fkey"
+            columns: ["asked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "request_questions_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "booking_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reviews: {
         Row: {
           booking_id: string
@@ -2593,12 +2734,15 @@ export type Database = {
       service_areas: {
         Row: {
           active: boolean
+          auto_open: boolean
           centre_lat: number
           centre_lng: number
           city: string
           created_at: string
           id: string
+          lga_code: string
           name: string
+          opened_at: string | null
           radius_km: number
           recruiting: boolean
           state: string | null
@@ -2607,12 +2751,15 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          auto_open?: boolean
           centre_lat: number
           centre_lng: number
-          city?: string
+          city: string
           created_at?: string
           id?: string
+          lga_code: string
           name: string
+          opened_at?: string | null
           radius_km: number
           recruiting?: boolean
           state?: string | null
@@ -2620,12 +2767,15 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          auto_open?: boolean
           centre_lat?: number
           centre_lng?: number
           city?: string
           created_at?: string
           id?: string
+          lga_code?: string
           name?: string
+          opened_at?: string | null
           radius_km?: number
           recruiting?: boolean
           state?: string | null
@@ -2985,77 +3135,6 @@ export type Database = {
           },
         ]
       }
-      incident_reports: {
-        Row: {
-          action_taken: string
-          booking_id: string
-          category: string
-          created_at: string
-          injured: boolean
-          injury_details: string
-          issue_id: string
-          location: string
-          occurred_at: string
-          told: string[]
-          visit_id: string | null
-          what_happened: string
-          witnesses: string
-        }
-        ComputedFields: never
-        Insert: {
-          action_taken: string
-          booking_id: string
-          category: string
-          created_at?: string
-          injured: boolean
-          injury_details?: string
-          issue_id: string
-          location: string
-          occurred_at: string
-          told?: string[]
-          visit_id?: string | null
-          what_happened: string
-          witnesses?: string
-        }
-        Update: {
-          action_taken?: string
-          booking_id?: string
-          category?: string
-          created_at?: string
-          injured?: boolean
-          injury_details?: string
-          issue_id?: string
-          location?: string
-          occurred_at?: string
-          told?: string[]
-          visit_id?: string | null
-          what_happened?: string
-          witnesses?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "incident_reports_booking_id_fkey"
-            columns: ["booking_id"]
-            isOneToOne: false
-            referencedRelation: "bookings"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "incident_reports_issue_id_fkey"
-            columns: ["issue_id"]
-            isOneToOne: true
-            referencedRelation: "issues"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "incident_reports_visit_id_fkey"
-            columns: ["visit_id"]
-            isOneToOne: false
-            referencedRelation: "visits"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       visit_logs: {
         Row: {
           ate: string
@@ -3068,7 +3147,7 @@ export type Database = {
           had_incident: boolean
           medicine: string
           mood: string
-          needs_attention: boolean
+          needs_attention: boolean | null
           summary: string
           tasks: string[]
           visit_id: string
@@ -3085,6 +3164,7 @@ export type Database = {
           had_incident: boolean
           medicine: string
           mood: string
+          needs_attention?: never
           summary: string
           tasks: string[]
           visit_id: string
@@ -3100,6 +3180,7 @@ export type Database = {
           had_incident?: boolean
           medicine?: string
           mood?: string
+          needs_attention?: never
           summary?: string
           tasks?: string[]
           visit_id?: string
@@ -3194,6 +3275,14 @@ export type Database = {
         Args: { p_version: string }
         Returns: string
       }
+      accept_quote: {
+        Args: {
+          p_quote_id: string
+          p_recipient_id: string
+          p_terms_accepted?: boolean
+        }
+        Returns: string
+      }
       add_to_shortlist: {
         Args: { p_caregiver_id: string; p_request_id: string }
         Returns: string
@@ -3205,6 +3294,14 @@ export type Database = {
           storage_path: string
           user_id: string
         }[]
+      }
+      answer_request_question: {
+        Args: { p_answer: string; p_question_id: string }
+        Returns: undefined
+      }
+      ask_request_question: {
+        Args: { p_question: string; p_request_id: string }
+        Returns: string
       }
       booking_caregiver: {
         Args: { p_booking_id: string }
@@ -3235,6 +3332,20 @@ export type Database = {
       caregiver_application_missing: {
         Args: Record<PropertyKey, never>
         Returns: string[]
+      }
+      caregiver_availability: {
+        Args: {
+          p_age_band: string
+          p_area_id: string
+          p_lat: number
+          p_lng: number
+          p_package_code: string
+          p_service_code: string
+          p_start_date: string
+          p_start_time: string
+          p_weekdays?: number[]
+        }
+        Returns: Json
       }
       caregiver_checklist: {
         Args: { p_caregiver_id: string }
@@ -3280,56 +3391,6 @@ export type Database = {
         }
         Returns: Database["public"]["Enums"]["booking_status"]
       }
-      file_incident_report: {
-        Args: {
-          p_action: string
-          p_booking_id: string
-          p_category: string
-          p_injured: boolean
-          p_injury_details: string
-          p_lat?: number
-          p_lng?: number
-          p_occurred_at: string
-          p_severity: string
-          p_told: string[]
-          p_visit_id: string
-          p_what: string
-          p_where: string
-          p_witnesses: string
-        }
-        Returns: {
-          area_name: string
-          caregiver_name: string
-          coordinator_phone: string
-          emergency_contact_name: string
-          emergency_contact_phone: string
-          emergency_number: string
-          issue_id: string
-          raised_by_name: string
-          raised_by_role: string
-          recipient_first_name: string
-          service_name: string
-          severity: Database["public"]["Enums"]["issue_severity"]
-        }[]
-      }
-      caregiver_availability: {
-        Args: {
-          p_age_band: string
-          p_area_id: string
-          p_lat: number
-          p_lng: number
-          p_package_code: string
-          p_service_code: string
-          p_start_date: string
-          p_start_time: string
-          p_weekdays?: number[]
-        }
-        Returns: Json
-      }
-      claim_payout_transfers: {
-        Args: { p_max?: number }
-        Returns: { amount_kobo: number; caregiver_name: string; recipient_code: string; reference: string; transfer_id: string }[]
-      }
       choose_caregiver: { Args: { p_shortlist_id: string }; Returns: string }
       claim_notifications: {
         Args: { p_limit?: number }
@@ -3357,6 +3418,16 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      claim_payout_transfers: {
+        Args: { p_max?: number }
+        Returns: {
+          amount_kobo: number
+          caregiver_name: string
+          recipient_code: string
+          reference: string
+          transfer_id: string
+        }[]
       }
       complete_account_setup: {
         Args: { p_country: string; p_phone: string; p_role: string }
@@ -3405,12 +3476,48 @@ export type Database = {
           refund_id: string
         }[]
       }
+      decline_quote: {
+        Args: { p_quote_id: string; p_reason?: string }
+        Returns: undefined
+      }
       enqueue_daily_notices: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
       enqueue_reminders: { Args: Record<PropertyKey, never>; Returns: number }
       export_person: { Args: { p_profile_id: string }; Returns: Json }
+      file_incident_report: {
+        Args: {
+          p_action: string
+          p_booking_id: string
+          p_category: string
+          p_injured: boolean
+          p_injury_details: string
+          p_lat?: number
+          p_lng?: number
+          p_occurred_at: string
+          p_severity: string
+          p_told: string[]
+          p_visit_id: string
+          p_what: string
+          p_where: string
+          p_witnesses: string
+        }
+        Returns: {
+          area_name: string
+          caregiver_name: string
+          coordinator_phone: string
+          emergency_contact_name: string
+          emergency_contact_phone: string
+          emergency_number: string
+          issue_id: string
+          raised_by_name: string
+          raised_by_role: string
+          recipient_first_name: string
+          service_name: string
+          severity: Database["public"]["Enums"]["issue_severity"]
+        }[]
+      }
       finish_notification: {
         Args: {
           p_error: string
@@ -3549,6 +3656,25 @@ export type Database = {
           visit_id: string
         }[]
       }
+      placement_payment_view: {
+        Args: { p_token: string }
+        Returns: {
+          assignment_location: string
+          caregiver_type: string
+          email: string
+          enquiry_id: string
+          fee_caregivers: number
+          fee_kind: string
+          fee_kobo: number
+          fee_urgent: boolean
+          full_name: string
+          guarantee_days: number
+          guarantee_until: string
+          paid_at: string
+          payable: boolean
+          start_on: string
+        }[]
+      }
       prepare_checkout: {
         Args: { p_booking_id: string; p_international: boolean }
         Returns: {
@@ -3559,6 +3685,15 @@ export type Database = {
           split: boolean
           subaccount_code: string
           transaction_charge_kobo: number
+        }[]
+      }
+      prepare_placement_checkout: {
+        Args: { p_token: string }
+        Returns: {
+          amount_kobo: number
+          enquiry_id: string
+          payer_email: string
+          reference: string
         }[]
       }
       purge_rate_hits: { Args: Record<PropertyKey, never>; Returns: number }
@@ -3628,59 +3763,6 @@ export type Database = {
           retry_after_seconds: number
         }[]
       }
-      placement_payment_view: {
-        Args: { p_token: string }
-        Returns: {
-          assignment_location: string
-          caregiver_type: string
-          email: string
-          enquiry_id: string
-          fee_caregivers: number
-          fee_kind: string
-          fee_kobo: number
-          fee_urgent: boolean
-          full_name: string
-          guarantee_days: number
-          guarantee_until: string
-          paid_at: string
-          payable: boolean
-          start_on: string
-        }[]
-      }
-      prepare_placement_checkout: {
-        Args: { p_token: string }
-        Returns: {
-          amount_kobo: number
-          enquiry_id: string
-          payer_email: string
-          reference: string
-        }[]
-      }
-      record_placement_charge: {
-        Args: {
-          p_amount_kobo: number
-          p_channel: string
-          p_currency: string
-          p_paid_at: string
-          p_raw: Json
-          p_reference: string
-        }
-        Returns: string
-      }
-      record_placement_charge_failed: {
-        Args: { p_raw: Json; p_reference: string }
-        Returns: undefined
-      }
-      request_placement_payment: {
-        Args: {
-          p_caregivers: number
-          p_enquiry_id: string
-          p_fee_kind: string
-          p_start_on: string
-          p_urgent: boolean
-        }
-        Returns: string
-      }
       reconcile_paystack_day: {
         Args: { p_from: string; p_to: string; p_transactions: Json }
         Returns: number
@@ -3703,6 +3785,15 @@ export type Database = {
       }
       record_offer_answer: {
         Args: { p_accept: boolean; p_offer_id: string; p_reason?: string }
+        Returns: undefined
+      }
+      record_payout_transfer: {
+        Args: {
+          p_reason?: string
+          p_reference: string
+          p_status: string
+          p_transfer_code?: string
+        }
         Returns: undefined
       }
       record_paystack_charge: {
@@ -3729,6 +3820,21 @@ export type Database = {
           p_transaction_reference: string
         }
         Returns: string
+      }
+      record_placement_charge: {
+        Args: {
+          p_amount_kobo: number
+          p_channel: string
+          p_currency: string
+          p_paid_at: string
+          p_raw: Json
+          p_reference: string
+        }
+        Returns: string
+      }
+      record_placement_charge_failed: {
+        Args: { p_raw: Json; p_reference: string }
+        Returns: undefined
       }
       refresh_due_payouts: { Args: Record<PropertyKey, never>; Returns: number }
       refresh_payout_queue: {
@@ -3772,6 +3878,16 @@ export type Database = {
         }
         Returns: string
       }
+      request_placement_payment: {
+        Args: {
+          p_caregivers: number
+          p_enquiry_id: string
+          p_fee_kind: string
+          p_start_on: string
+          p_urgent: boolean
+        }
+        Returns: string
+      }
       request_shortlist: {
         Args: { p_request_id: string }
         Returns: {
@@ -3812,34 +3928,25 @@ export type Database = {
           storage_path: string
         }[]
       }
+      retry_payout: { Args: { p_payout_id: string }; Returns: undefined }
       review_booking_request: {
         Args: { p_note: string; p_request_id: string }
         Returns: undefined
       }
       scheduler_status: { Args: Record<PropertyKey, never>; Returns: Json }
-      record_payout_transfer: {
-        Args: { p_reason?: string; p_reference: string; p_status: string; p_transfer_code?: string }
-        Returns: undefined
-      }
-      retry_payout: { Args: { p_payout_id: string }; Returns: undefined }
-      start_request_review: { Args: { p_request_id: string }; Returns: undefined }
-      sweep_offers: { Args: Record<PropertyKey, never>; Returns: number }
-      ask_request_question: { Args: { p_question: string; p_request_id: string }; Returns: string }
-      answer_request_question: { Args: { p_answer: string; p_question_id: string }; Returns: undefined }
-      set_placement_status: {
-        Args: { p_closed_reason?: string; p_enquiry_id: string; p_note?: string; p_status: Database["public"]["Enums"]["placement_status"] }
-        Returns: undefined
-      }
       send_quote: { Args: { p_quote_id: string }; Returns: undefined }
-      withdraw_quote: { Args: { p_quote_id: string }; Returns: undefined }
-      accept_quote: {
-        Args: { p_quote_id: string; p_recipient_id: string; p_terms_accepted?: boolean }
-        Returns: string
-      }
-      decline_quote: { Args: { p_quote_id: string; p_reason?: string }; Returns: undefined }
       send_shortlist: {
         Args: { p_request_id: string; p_shortlist_ids: string[] }
         Returns: number
+      }
+      set_placement_status: {
+        Args: {
+          p_closed_reason?: string
+          p_enquiry_id: string
+          p_note?: string
+          p_status: Database["public"]["Enums"]["placement_status"]
+        }
+        Returns: undefined
       }
       set_refund_result: {
         Args: {
@@ -3847,6 +3954,10 @@ export type Database = {
           p_paystack_refund_id: string
           p_refund_id: string
         }
+        Returns: undefined
+      }
+      start_request_review: {
+        Args: { p_request_id: string }
         Returns: undefined
       }
       submit_caregiver_application: {
@@ -3857,6 +3968,7 @@ export type Database = {
         Args: { p_booking_id: string; p_comment?: string; p_rating: number }
         Returns: string
       }
+      sweep_offers: { Args: Record<PropertyKey, never>; Returns: number }
       sync_cron_secret: { Args: { p_secret: string }; Returns: undefined }
       update_issue: {
         Args: {
@@ -3868,6 +3980,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      withdraw_quote: { Args: { p_quote_id: string }; Returns: undefined }
     }
     Enums: {
       age_band: "infant" | "child" | "teen" | "adult" | "older_adult"
@@ -3879,6 +3992,7 @@ export type Database = {
         | "issue_raised"
         | "completed"
         | "cancelled"
+      care_waitlist_status: "waiting" | "notified" | "closed"
       caregiver_service_status: "pending" | "approved" | "rejected"
       caregiver_status:
         | "applied"
@@ -3905,6 +4019,13 @@ export type Database = {
         | "recipient_care"
         | "authorised_contact_sharing"
         | "privacy_notice"
+      custom_care_status:
+        | "new"
+        | "under_review"
+        | "quote_sent"
+        | "accepted"
+        | "declined"
+        | "closed"
       document_status: "uploaded" | "verified" | "rejected" | "expired"
       document_type:
         | "id"
@@ -3928,7 +4049,19 @@ export type Database = {
         | "refunded"
         | "partially_refunded"
       payout_status: "pending" | "eligible" | "on_hold" | "released" | "failed"
+      placement_status:
+        | "new"
+        | "under_review"
+        | "info_needed"
+        | "quote_sent"
+        | "sourcing"
+        | "candidates_shared"
+        | "placed"
+        | "follow_up"
+        | "completed"
+        | "closed"
       profile_status: "active" | "suspended" | "deleted"
+      quote_status: "draft" | "sent" | "accepted" | "declined" | "withdrawn"
       refund_status: "pending" | "processed" | "failed"
       request_status:
         | "requested"
@@ -3946,10 +4079,6 @@ export type Database = {
         | "other"
       user_role: "family" | "caregiver" | "coordinator" | "admin"
       waitlist_status: "new" | "contacted" | "invited" | "not_suitable"
-      care_waitlist_status: "waiting" | "notified" | "closed"
-      quote_status: "draft" | "sent" | "accepted" | "declined" | "withdrawn"
-      custom_care_status: "new" | "under_review" | "quote_sent" | "accepted" | "declined" | "closed"
-      placement_status: "new" | "under_review" | "info_needed" | "quote_sent" | "sourcing" | "candidates_shared" | "placed" | "follow_up" | "completed" | "closed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -4087,6 +4216,7 @@ export const Constants = {
         "completed",
         "cancelled",
       ],
+      care_waitlist_status: ["waiting", "notified", "closed"],
       caregiver_service_status: ["pending", "approved", "rejected"],
       caregiver_status: [
         "applied",
@@ -4117,6 +4247,14 @@ export const Constants = {
         "authorised_contact_sharing",
         "privacy_notice",
       ],
+      custom_care_status: [
+        "new",
+        "under_review",
+        "quote_sent",
+        "accepted",
+        "declined",
+        "closed",
+      ],
       document_status: ["uploaded", "verified", "rejected", "expired"],
       document_type: [
         "id",
@@ -4142,7 +4280,20 @@ export const Constants = {
         "partially_refunded",
       ],
       payout_status: ["pending", "eligible", "on_hold", "released", "failed"],
+      placement_status: [
+        "new",
+        "under_review",
+        "info_needed",
+        "quote_sent",
+        "sourcing",
+        "candidates_shared",
+        "placed",
+        "follow_up",
+        "completed",
+        "closed",
+      ],
       profile_status: ["active", "suspended", "deleted"],
+      quote_status: ["draft", "sent", "accepted", "declined", "withdrawn"],
       refund_status: ["pending", "processed", "failed"],
       request_status: [
         "requested",
@@ -4162,10 +4313,6 @@ export const Constants = {
       ],
       user_role: ["family", "caregiver", "coordinator", "admin"],
       waitlist_status: ["new", "contacted", "invited", "not_suitable"],
-      care_waitlist_status: ["waiting", "notified", "closed"],
-      quote_status: ["draft", "sent", "accepted", "declined", "withdrawn"],
-      custom_care_status: ["new", "under_review", "quote_sent", "accepted", "declined", "closed"],
-      placement_status: ["new", "under_review", "info_needed", "quote_sent", "sourcing", "candidates_shared", "placed", "follow_up", "completed", "closed"],
     },
   },
 } as const

@@ -58,7 +58,7 @@ async function loadRates(): Promise<PublicRates | null> {
       supabase.from("services").select("*").eq("active", true).order("sort_order"),
       supabase.from("packages").select("*").eq("active", true).order("sort_order"),
       supabase.from("settings").select("key, value").eq("is_public", true),
-      supabase.from("service_areas").select("name").eq("active", true).order("name"),
+      supabase.from("service_areas").select("name, state").eq("active", true).order("state").order("name"),
       supabase.from("public_holidays").select("day, name").gte("day", today).order("day"),
     ])
     const failed = services.error ?? packages.error ?? settings.error ?? areas.error
@@ -98,7 +98,7 @@ async function loadRates(): Promise<PublicRates | null> {
         specialNeedsUplift: r.special_needs_uplift,
         needsReview: r.needs_review,
       })),
-      areas: areas.data.map((a) => a.name),
+      areas: areas.data.map((a) => (a.state ? `${a.name}, ${a.state}` : a.name)),
       familyFeeBps: s.family_fee_bps as PublicRates["familyFeeBps"],
       commissionBps: s.commission_bps as PublicRates["commissionBps"],
       careAssessmentFeeKobo: Number(s.care_assessment_fee_kobo),

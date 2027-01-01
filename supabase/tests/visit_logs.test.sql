@@ -21,11 +21,11 @@ select
   (select id from public.profiles where user_id = '00000000-0000-0000-0000-0000000003e1') as coord,
   (select c.id from public.caregivers c join public.profiles p on p.id = c.profile_id where p.user_id = '00000000-0000-0000-0000-0000000003c1') as cg,
   (select c.id from public.caregivers c join public.profiles p on p.id = c.profile_id where p.user_id = '00000000-0000-0000-0000-0000000003c2') as cg2,
-  (select id from public.service_areas where name = 'Lekki and Victoria Island') as lekki,
+  (select id from public.service_areas where state = 'Lagos' and name = 'Eti-Osa') as lekki,
   ((now() at time zone 'Africa/Lagos')::date + 3) as day;
 grant select on v_ids to authenticated, service_role;
 
-update public.caregivers c set status = 'approved', travel_radius_km = 10, home_area_id = (select lekki from v_ids),
+update public.caregivers c set status = 'approved', travel_radius_km = 15, home_area_id = (select lekki from v_ids),
   age_groups = '{adult,older_adult}', years_experience = 3, paystack_subaccount_code = 'ACCT_bisi_log', paystack_recipient_code = 'RCP_bisi_log'
 where c.id in ((select cg from v_ids), (select cg2 from v_ids));
 insert into public.caregiver_services (caregiver_id, service_code, status)

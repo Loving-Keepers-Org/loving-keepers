@@ -4,7 +4,8 @@ import { clientIp, overLimit } from "@/lib/security/rate-limit"
 import { createPublicClient } from "@/lib/supabase/public"
 
 // Address suggestions for the booking form. The browser asks here and we ask Geoapify, so the API
-// key stays on the server, results stay inside Nigeria, and each visitor is rate limited.
+// key stays on the server, results stay inside Nigeria (and inside the chosen LGA when the form says
+// which), and each visitor is rate limited.
 
 export const dynamic = "force-dynamic"
 
@@ -12,7 +13,7 @@ let areaCache: { at: number; areas: ServiceArea[] } | null = null
 
 async function serviceAreas(): Promise<ServiceArea[]> {
   if (areaCache && Date.now() - areaCache.at < 10 * 60_000) return areaCache.areas
-  const { data } = (await createPublicClient()?.from("service_areas").select("id, centre_lat, centre_lng, radius_km").eq("active", true)) ?? {}
+  const { data } = (await createPublicClient()?.from("service_areas").select("id, centre_lat, centre_lng, radius_km").limit(1000)) ?? {}
   areaCache = { at: Date.now(), areas: data ?? [] }
   return areaCache.areas
 }
@@ -29,7 +30,17 @@ export async function GET(req: NextRequest) {
 
   const url = new URL("https://api.geoapify.com/v1/geocode/autocomplete")
   url.searchParams.set("text", q)
-  url.searchParams.set("filter", "countrycode:ng")
+  // Inside the LGA the person chose (with some room at its edges), else anywhere in Nigeria.
+  const areaId = req.nextUrl.searchParams.get("area") ?? ""
+  const areas = await serviceAreas()
+  const near = /^[0-9a-f-]{36}$/i.test(areaId) ? areas.find((a) => a.id === areaId) : undefined
+  if (near?.centre_lat != null && near.centre_lng != null) {
+    const metres = Math.round(Math.max(5, Number(near.radius_km ?? 5) * 1.5) * 1000)
+    url.searchParams.set("filter", `circle:${near.centre_lng},${near.centre_lat},${metres}`)
+    url.searchParams.set("bias", `proximity:${near.centre_lng},${near.centre_lat}`)
+  } else {
+    url.searchParams.set("filter", "countrycode:ng")
+  }
   url.searchParams.set("lang", "en")
   url.searchParams.set("limit", "6")
   url.searchParams.set("format", "json")
@@ -42,7 +53,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ enabled: true, suggestions: [], error: "unavailable" }, { status: 502 })
     }
     const body = (await res.json()) as { results?: Parameters<typeof toSuggestions>[0] }
-    const suggestions = toSuggestions(body.results ?? [], await serviceAreas())
+    const suggestions = toSuggestions(body.results ?? [], near ? [near] : [])
     return NextResponse.json({ enabled: true, suggestions }, { headers: { "Cache-Control": "private, max-age=300" } })
   } catch (e) {
     console.error("Geoapify autocomplete error", e instanceof Error ? e.message : e)
