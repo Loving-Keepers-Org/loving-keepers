@@ -19,6 +19,7 @@ export const LIMITS = {
   resetIp: { limit: 5, windowSeconds: HOUR },
   resetEmail: { limit: 3, windowSeconds: HOUR },
   newPasswordUser: { limit: 5, windowSeconds: HOUR },
+  emailChangeUser: { limit: 3, windowSeconds: HOUR },
   phoneCodeUser: { limit: 3, windowSeconds: 10 * MIN },
   phoneCodeUserDay: { limit: 10, windowSeconds: 24 * HOUR },
   phoneVerifyUser: { limit: 6, windowSeconds: 10 * MIN },

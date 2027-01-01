@@ -142,7 +142,7 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
             {r.care_needs.length > 0 && <Row label="Help needed">{r.care_needs.map((n) => CARE_NEED_LABEL[n as CareNeed] ?? n).join(", ")}</Row>}
             <Row label="Contact by">{CONTACT_METHOD_LABEL[r.contact_method as ContactMethod] ?? r.contact_method}</Row>
             <Row label="Confirmation">{r.terms_accepted_at ? `Accepted ${lagosDateTime(r.terms_accepted_at)}` : "Not recorded"}</Row>
-            <Row label="Family">
+            <Row label="Customer">
               {r.family?.full_name}
               {r.family?.phone && (
                 <>
@@ -235,7 +235,7 @@ export default async function MatchRequest({ params }: { params: Promise<{ id: s
                     </>
                   ) : (
                     <>
-                      <p className="mt-2 font-bold">Waiting for the family&apos;s answer.</p>
+                      <p className="mt-2 font-bold">Waiting for the customer&apos;s answer.</p>
                       {open && <RecordAnswerForm requestId={r.id} questionId={q.id} />}
                     </>
                   )}

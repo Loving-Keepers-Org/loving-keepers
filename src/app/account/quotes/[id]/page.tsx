@@ -64,7 +64,7 @@ export default async function FamilyQuotePage({ params }: { params: Promise<{ id
 
   return (
     <>
-      <BackLink href="/family">Home</BackLink>
+      <BackLink href="/account/bookings">Bookings</BackLink>
       <h1 className="mt-1 text-3xl">{q.title}</h1>
       <p className="mt-2 text-lg">
         Your quote for {q.services?.name.toLowerCase() ?? "care"} · <span className="font-bold">{shown === "sent" ? `Open until ${day(q.expires_on)}` : QUOTE_STATUS_LABEL[shown]}</span>
@@ -118,7 +118,7 @@ export default async function FamilyQuotePage({ params }: { params: Promise<{ id
             <p>
               You accepted this quote.{" "}
               {q.request_id && (
-                <Link href={`/family/requests/${q.request_id}`} className="font-bold underline underline-offset-4">
+                <Link href={`/account/requests/${q.request_id}`} className="font-bold underline underline-offset-4">
                   See your care request
                 </Link>
               )}

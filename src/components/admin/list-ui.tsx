@@ -4,9 +4,10 @@ import { cn } from "cn"
 // Shared pieces for admin lists: status tabs, badges, and rows that read as a table on wide screens
 // and as cards on phones.
 
-export function StatusTabs({ label, tabs }: { label: string; tabs: { href: string; label: string; count: number; current: boolean; alert?: boolean }[] }) {
+/** `className` can change the edge-to-edge margins, to match a page with different padding. */
+export function StatusTabs({ label, tabs, className }: { label: string; tabs: { href: string; label: string; count: number; current: boolean; alert?: boolean }[]; className?: string }) {
   return (
-    <nav aria-label={label} className="-mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+    <nav aria-label={label} className={cn("-mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0", className)}>
       <ul className="flex w-max gap-1 rounded-xl bg-mist p-1 lg:w-auto lg:flex-wrap">
         {tabs.map((t) => (
           <li key={t.href}>
@@ -15,7 +16,7 @@ export function StatusTabs({ label, tabs }: { label: string; tabs: { href: strin
               aria-current={t.current ? "page" : undefined}
               className={cn(
                 "inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 whitespace-nowrap",
-                t.current ? "bg-surface font-bold shadow-sm ring-1 ring-line" : "text-muted-foreground hover:bg-surface/60 hover:text-foreground",
+                t.current ? "bg-surface font-bold text-foreground shadow-sm ring-1 ring-line" : "text-muted-foreground hover:bg-surface/60 hover:text-foreground",
               )}
             >
               {t.label}

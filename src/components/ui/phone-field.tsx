@@ -57,14 +57,14 @@ export function PhoneField({
   return (
     <div
       className={cn(
-        "flex min-h-12 w-full items-stretch rounded-xl border border-input bg-surface transition-colors has-read-only:bg-mist hover:border-foreground focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-ring",
+        "flex min-h-12 w-full items-stretch rounded-xl border border-input bg-surface transition-colors has-[input[type=tel]:read-only]:bg-mist hover:border-foreground focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-ring",
         aria["aria-invalid"] && "border-destructive",
       )}
     >
       <Select.Root items={items} value={country.iso} onValueChange={(v) => pickCountry(v as string | null)} modal={false} disabled={readOnly}>
         <Select.Trigger
           aria-label={`Country code: ${country.name} +${country.dial}`}
-          className="flex shrink-0 items-center gap-1.5 rounded-l-xl border-r border-line pr-2.5 pl-3.5 text-base font-bold outline-none hover:bg-mist disabled:hover:bg-transparent data-popup-open:bg-mist"
+          className="lk-trigger flex shrink-0 items-center gap-1.5 rounded-l-xl border-r border-line pr-2.5 pl-3.5 text-base font-bold outline-none hover:bg-mist disabled:hover:bg-transparent data-popup-open:bg-mist"
         >
           <span aria-hidden className="text-xl leading-none">
             {flag(country.iso)}

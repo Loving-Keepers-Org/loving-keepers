@@ -13,7 +13,7 @@ import { cn } from "cn"
 type FieldAria = { id: string; "aria-describedby"?: string; "aria-invalid"?: boolean }
 
 export const trigger =
-  "flex min-h-12 w-full items-center gap-3 rounded-xl border border-input bg-surface px-4 text-left text-base text-foreground transition-colors hover:border-foreground focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-ring aria-invalid:border-destructive data-popup-open:border-foreground data-popup-open:ring-1 data-popup-open:ring-foreground"
+  "lk-trigger flex min-h-12 w-full items-center gap-3 rounded-xl border border-input bg-surface px-4 text-left text-base text-foreground transition-colors hover:border-foreground focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-ring aria-invalid:border-destructive data-popup-open:border-foreground data-popup-open:ring-1 data-popup-open:ring-foreground"
 
 /** A small rounded button, for "More dates" and "Other time" next to quick choices. */
 const pillTrigger =

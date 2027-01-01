@@ -29,7 +29,7 @@ const uuid = z.uuid()
 
 function refresh() {
   kickOutbox() // send anything the change queued (offer, cancellation, issue)
-  revalidatePath("/family", "layout")
+  revalidatePath("/account", "layout")
 }
 
 // ---------------------------------------------------------------------------
@@ -66,7 +66,7 @@ export async function saveRecipient(id: string | null, input: RecipientInput): P
     .single()
   if (error || !data) return SAVE_FAILED
   refresh()
-  redirect(`/family/people/${data.id}?added=1#consent`)
+  redirect(`/account/people/${data.id}?added=1#consent`)
 }
 
 export async function archiveRecipient(id: string): Promise<ActionResult> {
@@ -81,7 +81,7 @@ export async function archiveRecipient(id: string): Promise<ActionResult> {
   const { error } = await supabase.from("care_recipients").update({ archived_at: new Date().toISOString() }).eq("id", id)
   if (error) return SAVE_FAILED
   refresh()
-  redirect("/family")
+  redirect("/account")
 }
 
 export async function recordConsent(id: string, input: ConsentInput): Promise<ActionResult> {
@@ -247,7 +247,7 @@ export async function createRequest(input: RequestInput): Promise<ActionResult> 
     return SAVE_FAILED
   }
   refresh()
-  redirect(`/family/requests/${data}?sent=1`)
+  redirect(`/account/requests/${data}?sent=1`)
 }
 
 export async function cancelRequest(id: string): Promise<ActionResult> {
@@ -293,7 +293,7 @@ export async function startCheckout(bookingId: string, international: boolean): 
       email: data.payer_email,
       amountKobo: Number(data.amount_kobo),
       reference: data.reference,
-      callbackUrl: `${site}/family/bookings/${bookingId}?paying=1`,
+      callbackUrl: `${site}/account/bookings/${bookingId}?paying=1`,
       subaccount: data.split ? data.subaccount_code : null,
       transactionChargeKobo: Number(data.transaction_charge_kobo),
       metadata: { booking_id: bookingId },
@@ -313,7 +313,7 @@ export async function releaseUnpaidBooking(bookingId: string): Promise<ActionRes
   const { data, error } = await supabase.rpc("release_unpaid_booking", { p_booking_id: bookingId })
   if (error) return { ok: false, message: error.code === "P0001" ? error.message : SAVE_FAILED.message }
   refresh()
-  redirect(`/family/requests/${data}`)
+  redirect(`/account/requests/${data}`)
 }
 
 // ---------------------------------------------------------------------------
@@ -410,7 +410,7 @@ export async function acceptQuote(quoteId: string, recipientId: string, termsAcc
     return SAVE_FAILED
   }
   refresh()
-  redirect(`/family/requests/${data}?sent=1`)
+  redirect(`/account/requests/${data}?sent=1`)
 }
 
 export async function declineQuote(quoteId: string, reason: string): Promise<ActionResult> {

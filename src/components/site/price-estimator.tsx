@@ -56,8 +56,8 @@ export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; boo
   return (
     <div className="grid gap-8 rounded-xl bg-surface p-5 sm:p-8 lg:grid-cols-[1fr_1fr]">
       <form className="flex flex-col gap-5" onSubmit={(e) => e.preventDefault()} aria-describedby={`${uid}-note`}>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${uid}-service`} className="font-bold">
+        <div className="float-field" data-float="auto">
+          <label htmlFor={`${uid}-service`} className="float-label">
             Service
           </label>
           <Select id={`${uid}-service`} value={serviceCode} onChange={(e) => setServiceCode(e.target.value)}>
@@ -92,8 +92,8 @@ export function PriceEstimator({ rates, bookHref }: { rates: EstimatorRates; boo
         </fieldset>
 
         {offered.length > 1 && (
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${uid}-package`} className="font-bold">
+          <div className="float-field" data-float="auto">
+            <label htmlFor={`${uid}-package`} className="float-label">
               Plan
             </label>
             <Select id={`${uid}-package`} value={pkg?.code ?? ""} onChange={(e) => setPackageCode(e.target.value)}>

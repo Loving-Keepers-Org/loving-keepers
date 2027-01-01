@@ -77,7 +77,7 @@ export function ContactForm({ initialReason }: { initialReason?: ContactReason }
         </Field>
       </div>
       <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
-        <Field id="ct-phone" label="Phone number (optional)" error={err("phone")}>
+        <Field float="fixed" id="ct-phone" label="Phone number (optional)" error={err("phone")}>
           {(a) => <PhoneField {...a} value={f.phone} onChange={(v) => set("phone", v)} />}
         </Field>
         <Field id="ct-location" label="Location (optional)" hint="City or area" error={err("location")}>

@@ -108,7 +108,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                       <span className="flex flex-wrap items-center gap-1.5">
                         {urgent && <Badge tone="urgent">Urgent</Badge>}
                         {open && toReview && <Badge tone="warn">Needs your review</Badge>}
-                        {open && asked.has(r.id) && <Badge tone="info">Question for the family</Badge>}
+                        {open && asked.has(r.id) && <Badge tone="info">Question for the customer</Badge>}
                         {open && <span className="text-base">{stage}</span>}
                         {open && r.shortlists.length > 0 && (
                           <span className="text-base text-muted-foreground">

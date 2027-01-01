@@ -1,7 +1,7 @@
 "use client"
 
 import { useForm } from "react-hook-form"
-import { answerQuestion } from "@/app/family/actions"
+import { answerQuestion } from "@/app/account/actions"
 import { Button } from "@/components/ui/button"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"

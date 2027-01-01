@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "People and data requests | Loving Keepers admin" }
 
-const ROLE = { family: "Family", caregiver: "Caregiver", coordinator: "Coordinator", admin: "Admin" } as const
+const ROLE = { family: "Customer", caregiver: "Caregiver", coordinator: "Coordinator", admin: "Admin" } as const
 const STATUS = { active: "", suspended: ", paused", deleted: ", details removed" } as const
 
 export default async function PeoplePage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -44,8 +44,8 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         to the email address on their account.
       </p>
       <form method="get" className="mt-6 flex flex-col gap-3 rounded-xl bg-card p-5 sm:flex-row sm:items-end">
-        <div className="flex flex-1 flex-col gap-1.5">
-          <Label htmlFor="q">Name, email or phone</Label>
+        <div className="float-field flex flex-1 flex-col gap-1.5" data-float="auto">
+          <Label htmlFor="q" className="float-label">Name, email or phone</Label>
           <Input id="q" name="q" defaultValue={q} minLength={3} />
         </div>
         <Button type="submit" variant="outline">

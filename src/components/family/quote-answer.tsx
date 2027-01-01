@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState, useTransition } from "react"
-import { acceptQuote, declineQuote } from "@/app/family/actions"
+import { acceptQuote, declineQuote } from "@/app/account/actions"
 import { Button } from "@/components/ui/button"
 import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { Field, FormMessage } from "@/components/ui/field"
@@ -66,7 +66,7 @@ export function QuoteAnswer({ quoteId, recipients }: { quoteId: string; recipien
       {recipients.length === 0 ? (
         <p>
           First,{" "}
-          <Link href="/family/people/new" className="font-bold underline underline-offset-4">
+          <Link href="/account/people/new" className="font-bold underline underline-offset-4">
             add the person who needs care
           </Link>{" "}
           and record their consent. Then come back to this page to accept.
@@ -87,7 +87,7 @@ export function QuoteAnswer({ quoteId, recipients }: { quoteId: string; recipien
       {chosen && !chosen.ready && (
         <p className="rounded-xl bg-mist p-4">
           Record {chosen.name}&apos;s consent before you accept.{" "}
-          <Link href={`/family/people/${chosen.id}`} className="font-bold underline underline-offset-4">
+          <Link href={`/account/people/${chosen.id}`} className="font-bold underline underline-offset-4">
             Open their details
           </Link>
         </p>

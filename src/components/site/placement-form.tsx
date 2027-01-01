@@ -122,7 +122,7 @@ export function PlacementForm() {
       <h2 className="text-2xl">Custom placement enquiry</h2>
       {text("fullName", "Full name", undefined, "name")}
       <div className="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
-        <Field id="pl-phone" label="Phone number" error={err("phone")}>
+        <Field float="fixed" id="pl-phone" label="Phone number" error={err("phone")}>
           {(a) => <PhoneField {...a} value={f.phone} onChange={(v) => set("phone", v)} />}
         </Field>
         <Field id="pl-email" label="Email address" error={err("email")}>

@@ -9,7 +9,7 @@ export default async function NewRecipient() {
   const areas = await getActiveAreas()
   return (
     <>
-      <BackLink href="/family">Home</BackLink>
+      <BackLink href="/account/people">People</BackLink>
       <PageTitle title="Add someone who needs care" />
       <p className="mt-2 max-w-prose text-muted-foreground">
         These details help our team choose the right caregiver. After this, you record their consent.

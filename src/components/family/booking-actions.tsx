@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { FormMessage } from "@/components/ui/field"
-import { releaseUnpaidBooking, startCheckout } from "@/app/family/actions"
+import { releaseUnpaidBooking, startCheckout } from "@/app/account/actions"
 
 export type PayOption = { international: boolean; label: string; hint: string; feeText: string; totalText: string }
 

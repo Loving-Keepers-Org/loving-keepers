@@ -8,14 +8,14 @@ export function isStaff(role: Role): boolean {
 }
 
 /** Each role has one home. Admins use the admin console. */
-export function homeFor(role: Role): "/family" | "/caregiver" | "/admin" {
+export function homeFor(role: Role): "/account" | "/caregiver" | "/admin" {
   if (role === "caregiver") return "/caregiver"
   if (isStaff(role)) return "/admin"
-  return "/family"
+  return "/account"
 }
 
 export const ROLE_LABEL: Record<Role, string> = {
-  family: "family",
+  family: "customer",
   caregiver: "caregiver",
   coordinator: "staff",
   admin: "staff",

@@ -44,7 +44,7 @@ export async function sendBooking(input: BookingDraft): Promise<SendResult> {
   if (profile.status !== "active") return { ok: false, reason: "inactive", message: "This account is paused. Contact Loving Keepers to sort it out." }
   if (profile.setup_required) return { ok: false, reason: "setup", message: "Finish setting up your account first." }
   if (profile.role !== "family") {
-    return { ok: false, reason: "role", message: "This account is for working with us, not booking care. Log in with a family account." }
+    return { ok: false, reason: "role", message: "This account is for working with us, not booking care. Log in with a customer account." }
   }
   if (session.phoneCheckRequired && !profile.phone_verified) {
     return { ok: false, reason: "phone", message: "Confirm your mobile number first. Your request is saved on this device." }
@@ -128,7 +128,7 @@ export async function sendBooking(input: BookingDraft): Promise<SendResult> {
   if (error || !requestId) return error ? rpcError(error) : FAILED
 
   kickOutbox()
-  revalidatePath("/family", "layout")
+  revalidatePath("/account", "layout")
   return { ok: true, requestId }
 }
 

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { useActionForm } from "@/hooks/use-action-form"
-import { saveRecipient } from "@/app/family/actions"
+import { saveRecipient } from "@/app/account/actions"
 import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { AGE_BANDS, AGE_BAND_LABEL, LANGUAGES, recipientSchema, type RecipientInput } from "@/lib/validation/family"
 

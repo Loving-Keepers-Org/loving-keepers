@@ -59,12 +59,12 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
       </section>
 
       <form method="get" className="mt-6 grid gap-4 rounded-xl bg-card p-5 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="q">Search</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="q" className="float-label">Search</Label>
           <Input id="q" name="q" defaultValue={f.q} placeholder="Name, area or phone" />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="status">Status</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="status" className="float-label">Status</Label>
           <Select id="status" name="status" defaultValue={f.status}>
             <option value="all">Any status</option>
             {Object.entries(WAITLIST_STATUS).map(([k, v]) => (
@@ -74,8 +74,8 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
             ))}
           </Select>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="state">State</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="state" className="float-label">State</Label>
           <Select id="state" name="state" defaultValue={f.state}>
             <option value="">Any state</option>
             {NIGERIAN_STATES.map((s) => (
@@ -85,8 +85,8 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
             ))}
           </Select>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="service">Care</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="service" className="float-label">Care</Label>
           <Select id="service" name="service" defaultValue={f.service}>
             <option value="">Any care</option>
             {(services ?? []).map((s) => (
@@ -96,8 +96,8 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
             ))}
           </Select>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="certs">Certificates</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="certs" className="float-label">Certificates</Label>
           <Select id="certs" name="certs" defaultValue={f.certs}>
             {Object.entries(WAITLIST_CERTS).map(([k, v]) => (
               <option key={k} value={k}>

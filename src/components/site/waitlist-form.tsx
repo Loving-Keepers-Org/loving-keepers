@@ -104,7 +104,7 @@ export function WaitlistForm({ services }: { services: { code: string; name: str
         {(a) => <Input {...a} autoComplete="name" value={f.fullName} onChange={(e) => set("fullName", e.target.value)} />}
       </Field>
 
-      <Field id="wl-phone" label="Mobile number" error={err("phone")}>
+      <Field float="fixed" id="wl-phone" label="Mobile number" error={err("phone")}>
         {(a) => <PhoneField {...a} value={f.phone} onChange={(v) => set("phone", v)} />}
       </Field>
       <CheckboxRow className="-mt-3" label="I use WhatsApp on this number" checked={f.whatsapp} onChange={(e) => set("whatsapp", e.target.checked)} />

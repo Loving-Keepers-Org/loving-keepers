@@ -113,7 +113,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
             </h2>
             <p className="text-base text-muted-foreground">Nothing is cancelled automatically.</p>
           </div>
-          <p className="px-5 pt-1 text-base">Nobody on the family&apos;s list took these. Replace the caregiver from the booking, or cancel it with a full refund.</p>
+          <p className="px-5 pt-1 text-base">Nobody on the customer&apos;s list took these. Replace the caregiver from the booking, or cancel it with a full refund.</p>
           <ul className="mt-3 flex flex-col divide-y divide-line border-t border-line">
             {searching.map((b) => (
               <li key={b.id}>
@@ -148,16 +148,16 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         </summary>
         <form method="get" className="grid gap-4 border-t border-line p-5 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
           <input type="hidden" name="status" value={status} />
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="from">Starting from</Label>
+          <div className="float-field" data-float="auto">
+            <Label htmlFor="from" className="float-label">Starting from</Label>
             <DateFilter id="from" name="from" defaultValue={from ?? ""} min="2026-01-01" max={`${Number(today.slice(0, 4)) + 1}-12-31`} />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="to">Starting by</Label>
+          <div className="float-field" data-float="auto">
+            <Label htmlFor="to" className="float-label">Starting by</Label>
             <DateFilter id="to" name="to" defaultValue={to ?? ""} min="2026-01-01" max={`${Number(today.slice(0, 4)) + 1}-12-31`} />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="area">Area</Label>
+          <div className="float-field" data-float="auto">
+            <Label htmlFor="area" className="float-label">Area</Label>
             <Select id="area" name="area" defaultValue={area ?? ""}>
               <option value="">All areas</option>
               {(areas ?? []).map((a) => (
@@ -167,8 +167,8 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
               ))}
             </Select>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="service">Service</Label>
+          <div className="float-field" data-float="auto">
+            <Label htmlFor="service" className="float-label">Service</Label>
             <Select id="service" name="service" defaultValue={service ?? ""}>
               <option value="">All services</option>
               {(services ?? []).map((x) => (

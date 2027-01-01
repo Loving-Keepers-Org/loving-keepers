@@ -38,7 +38,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
         .eq("family_profile_id", session.profile.id)
         .is("archived_at", null)
         .not("consent_recorded_at", "is", null)
-      if (count) redirect("/family/requests/new")
+      if (count) redirect("/account/requests/new")
     }
   }
 

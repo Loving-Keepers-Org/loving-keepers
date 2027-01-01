@@ -57,7 +57,7 @@ export default async function RecipientPage({
 
   return (
     <>
-      <BackLink href="/family">Home</BackLink>
+      <BackLink href="/account/people">People</BackLink>
       <PageTitle eyebrow="Person you care for" title={r.name} />
       {added && (
         <div className="mt-4">
@@ -85,7 +85,7 @@ export default async function RecipientPage({
                 confirmed.
               </p>
               <p className="mt-2 text-muted-foreground">{passport ? `Last saved ${lagosDate(passport.updated_at)}.` : "It is needed before booking special-needs companionship."}</p>
-              <Link href={`/family/people/${r.id}/passport`} className={buttonVariants({ variant: "outline", className: "mt-4" })}>
+              <Link href={`/account/people/${r.id}/passport`} className={buttonVariants({ variant: "outline", className: "mt-4" })}>
                 {passport ? "Update the passport" : "Fill in the passport"}
               </Link>
             </Card>
@@ -143,7 +143,7 @@ export default async function RecipientPage({
                 {passport && <Pill tone="quiet">Passport v{passport.version}</Pill>}
               </div>
               {r.consent_recorded_at ? (
-                <Link href={`/family/requests/new?for=${r.id}`} className={buttonVariants({ className: "mt-5 w-full" })}>
+                <Link href={`/account/requests/new?for=${r.id}`} className={buttonVariants({ className: "mt-5 w-full" })}>
                   Request care for {first}
                 </Link>
               ) : (

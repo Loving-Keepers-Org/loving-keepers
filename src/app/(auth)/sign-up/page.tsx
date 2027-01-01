@@ -20,7 +20,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   const booking = !isCaregiver && next?.startsWith("/book")
   return (
     <AuthShell
-      title={isCaregiver ? "Apply to care with Loving Keepers" : booking ? "Create your account to send your request" : "Create your family account"}
+      title={isCaregiver ? "Apply to care with Loving Keepers" : booking ? "Create your account to send your request" : "Create your account"}
       intro={
         isCaregiver
           ? "Registration is free. After this you will fill in your application and upload your documents."

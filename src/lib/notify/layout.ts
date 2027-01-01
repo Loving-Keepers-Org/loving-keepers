@@ -31,12 +31,12 @@ const URL_INLINE = /https?:\/\/[^\s<]+[^\s<.,;:!?)]/g
 
 // Words on a button, from where it leads. Unknown pages get a general label.
 const BUTTON_LABELS: [RegExp, string][] = [
-  [/\/family\/requests\/new/, "Request care"],
-  [/\/family\/requests\//, "See the request"],
-  [/\/family\/bookings\/[^/]+\/receipt/, "See the receipt"],
-  [/\/family\/bookings\//, "See the booking"],
-  [/\/family\/people\//, "See their details"],
-  [/\/family\/?$/, "Open your family page"],
+  [/\/account\/requests\/new/, "Request care"],
+  [/\/account\/requests\//, "See the request"],
+  [/\/account\/bookings\/[^/]+\/receipt/, "See the receipt"],
+  [/\/account\/bookings\//, "See the booking"],
+  [/\/account\/people\//, "See their details"],
+  [/\/account\/?$/, "Open your dashboard"],
   [/\/caregiver\/offers/, "See the offer"],
   [/\/caregiver\/today/, "Open today's visits"],
   [/\/caregiver\/earnings/, "See your earnings"],

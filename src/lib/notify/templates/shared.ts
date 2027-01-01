@@ -4,7 +4,7 @@ import { SITE, email, naira, onDay, signOff, when, type Payload, type Rendered }
 
 function reminder(p: Payload, lead: string): Rendered {
   const cg = p.s("side") === "caregiver"
-  const link = cg ? `${SITE}/caregiver/today` : `${SITE}/family/bookings/${p.s("booking_id")}`
+  const link = cg ? `${SITE}/caregiver/today` : `${SITE}/account/bookings/${p.s("booking_id")}`
   return {
     subject: `${lead}: ${p.s("service", "Care")}, ${when(p.s("slot_start"))}`,
     text: email(
@@ -61,12 +61,12 @@ export const sharedTemplates = {
     text: email(
       p.hello,
       `We have prepared a quote for ${p.s("title", p.s("service", "the care you asked about"))}. The care price is ${naira(p.n("price_kobo"))}, starting ${onDay(p.s("start_date"))}.`,
-      `See the full quote and accept or decline it here: ${SITE}/family/quotes/${p.s("quote_id")}`,
+      `See the full quote and accept or decline it here: ${SITE}/account/quotes/${p.s("quote_id")}`,
       "Sign in, or create an account, with this email address to open it. Once you accept, our team matches you with a checked caregiver and you pay when you choose one.",
       `This quote is open until the end of ${onDay(p.s("expires_on"))}.`,
       signOff,
     ),
-    sms: `Loving Keepers: your care quote is ready. ${SITE}/family/quotes/${p.s("quote_id")}`,
+    sms: `Loving Keepers: your care quote is ready. ${SITE}/account/quotes/${p.s("quote_id")}`,
   }),
   placement_enquiry_received: (p: Payload): Rendered => ({
     subject: "We have your custom placement enquiry",
@@ -149,10 +149,10 @@ export const sharedTemplates = {
         p.hello,
         `Our team has decided the issue about ${p.care} on ${when(p.s("start_at"))}.`,
         `Decision: ${p.s("outcome")}`,
-        cg ? `Your pay for this booking is now ${naira(p.n("net_kobo"))}. ${SITE}/caregiver/earnings` : `${SITE}/family/bookings/${p.s("booking_id")}`,
+        cg ? `Your pay for this booking is now ${naira(p.n("net_kobo"))}. ${SITE}/caregiver/earnings` : `${SITE}/account/bookings/${p.s("booking_id")}`,
         signOff,
       ),
-      sms: `Loving Keepers: the issue about ${when(p.s("start_at"))} is decided. Details: ${cg ? `${SITE}/caregiver/earnings` : `${SITE}/family/bookings/${p.s("booking_id")}`}`,
+      sms: `Loving Keepers: the issue about ${when(p.s("start_at"))} is decided. Details: ${cg ? `${SITE}/caregiver/earnings` : `${SITE}/account/bookings/${p.s("booking_id")}`}`,
     }
   },
 
@@ -165,13 +165,13 @@ export const sharedTemplates = {
         cg
           ? "Welcome, and thank you for wanting to care with us. Your next step is the application: about you, your services and hours, and your documents and references. It takes about 15 minutes and saves as you go."
           : "Welcome. When you are ready, tell us who needs care and when. Our team finds caregivers who are free, checked and suited to them, and you choose who comes.",
-        cg ? `${SITE}/caregiver/application` : `${SITE}/family/requests/new`,
+        cg ? `${SITE}/caregiver/application` : `${SITE}/account/requests/new`,
         "If you have questions, write to hello@lovingkeepers.com.",
         signOff,
       ),
       sms: cg
         ? `Loving Keepers: welcome. Start your application here: ${SITE}/caregiver/application`
-        : `Loving Keepers: welcome. Request care here: ${SITE}/family/requests/new`,
+        : `Loving Keepers: welcome. Request care here: ${SITE}/account/requests/new`,
     }
   },
 }

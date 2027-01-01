@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server"
 /** The signed-in family account and a client that acts as them (row level security applies). */
 export const getFamily = cache(async () => {
   const session = await getSession()
-  if (!session) redirect("/log-in?next=/family")
+  if (!session) redirect("/log-in?next=/account")
   if (session.profile.role !== "family") redirect("/dashboard")
   const supabase = await createClient()
   return { session, profile: session.profile, supabase }

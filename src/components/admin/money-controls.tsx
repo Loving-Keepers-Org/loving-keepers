@@ -44,7 +44,7 @@ export function RefundForm({ bookingId }: { bookingId: string }) {
               reset()
             }}
           >
-            <option value="family">The family cancelled</option>
+            <option value="family">The customer cancelled</option>
             <option value="caregiver">The caregiver cancelled or did not come</option>
             <option value="other">Something else (you set the amount)</option>
           </Select>

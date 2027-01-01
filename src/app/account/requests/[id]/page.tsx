@@ -82,7 +82,7 @@ export default async function RequestPage({
 
   return (
     <>
-      <BackLink href="/family">Home</BackLink>
+      <BackLink href="/account/bookings">Bookings</BackLink>
       <PageTitle
         eyebrow="Care request"
         title={`${r.services?.name ?? r.service_code} for ${who}`}
@@ -110,7 +110,7 @@ export default async function RequestPage({
             <Hero eyebrow="What happens next" title={STAGE_LABEL[stage]} tone={act ? "act" : "calm"}>
               <p>{stage === "no_match" && r.no_match_reason ? `${STAGE_NEXT.no_match} ${r.no_match_reason}` : STAGE_NEXT[stage]}</p>
               {booking && (
-                <HeroLink href={`/family/bookings/${booking.id}`} tone={act ? "act" : "calm"}>
+                <HeroLink href={`/account/bookings/${booking.id}`} tone={act ? "act" : "calm"}>
                   {booking.status === "awaiting_payment" ? "Review and pay" : "See the booking"}
                 </HeroLink>
               )}

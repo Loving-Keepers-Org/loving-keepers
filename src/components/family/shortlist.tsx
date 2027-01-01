@@ -4,7 +4,7 @@ import { useState, useTransition } from "react"
 import { PersonAvatar } from "@/components/brand/person-avatar"
 import { Button } from "@/components/ui/button"
 import { FormMessage } from "@/components/ui/field"
-import { chooseCaregiver } from "@/app/family/actions"
+import { chooseCaregiver } from "@/app/account/actions"
 
 export type ShortlistProfile = {
   id: string

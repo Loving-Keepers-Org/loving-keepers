@@ -122,7 +122,7 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
       <div className="mt-8 flex flex-col gap-8">
         <Panel title="Booking">
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[auto_1fr]">
-            <Row label="Family">
+            <Row label="Customer">
               {b.family?.full_name} {b.family?.phone ? `· ${b.family.phone}` : ""} {b.family?.email ? `· ${b.family.email}` : ""}
             </Row>
             <Row label="Caregiver">
@@ -190,7 +190,7 @@ export default async function AdminBookingPage({ params }: { params: Promise<{ i
 
         <Panel title="Payments">
           {!payments?.length ? (
-            <p className="text-muted-foreground">The family has not started paying.</p>
+            <p className="text-muted-foreground">The customer has not started paying.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[36rem] text-left">

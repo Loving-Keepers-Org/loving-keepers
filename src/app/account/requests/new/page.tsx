@@ -43,7 +43,7 @@ export default async function NewRequest({ searchParams }: { searchParams: Promi
             : "First, add the person who needs care."}
         </p>
         <Link
-          href={waiting.length > 0 ? `/family/people/${waiting[0].id}#consent` : "/family/people/new"}
+          href={waiting.length > 0 ? `/account/people/${waiting[0].id}#consent` : "/account/people/new"}
           className={buttonVariants({ className: "mt-6" })}
         >
           {waiting.length > 0 ? "Record consent" : "Add someone who needs care"}
@@ -57,7 +57,7 @@ export default async function NewRequest({ searchParams }: { searchParams: Promi
   const maxDays = Number(lead.data?.find((r) => r.key === "max_advance_days")?.value ?? 90)
   return (
     <>
-      <BackLink href="/family">Home</BackLink>
+      <BackLink href="/account">Home</BackLink>
       <h1 className="mt-1 text-3xl">Request care</h1>
       <p className="mt-3 text-muted-foreground">
         The price updates as you go. Nothing is charged until you choose a caregiver.

@@ -89,7 +89,7 @@ export default async function BookingPage({
         </div>
       )}
       {watching && (
-        <Link href={`/family/bookings/${b.id}`} className="mt-6 inline-flex min-h-11 items-center underline underline-offset-4">
+        <Link href={`/account/bookings/${b.id}`} className="mt-6 inline-flex min-h-11 items-center underline underline-offset-4">
           Payment did not go through? Try again
         </Link>
       )}
@@ -98,7 +98,7 @@ export default async function BookingPage({
 
   return (
     <>
-      <BackLink href={`/family/requests/${b.request_id}`}>The request</BackLink>
+      <BackLink href={`/account/requests/${b.request_id}`}>The request</BackLink>
       <PageTitle
         eyebrow="Booking"
         title={`${view.serviceName} for ${view.recipientName}`}
@@ -261,7 +261,7 @@ export default async function BookingPage({
                   ))}
                 </ul>
                 {confirming && (
-                  <Link href={`/family/bookings/${b.id}/receipt`} className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4">
+                  <Link href={`/account/bookings/${b.id}/receipt`} className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4">
                     <FileText aria-hidden className="size-4" />
                     View receipt
                   </Link>

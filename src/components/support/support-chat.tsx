@@ -16,8 +16,8 @@ const LINKS: Record<Area, QuickLink[]> = {
     { href: "/for-caregivers", label: "Work as a caregiver" },
   ],
   family: [
-    { href: "/family/requests/new", label: "Ask for care" },
-    { href: "/family", label: "Your requests and bookings" },
+    { href: "/account/requests/new", label: "Ask for care" },
+    { href: "/account", label: "Your requests and bookings" },
     { href: "/how-it-works", label: "How booking works" },
   ],
   caregiver: [

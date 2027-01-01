@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
 import { FormMessage } from "@/components/ui/field"
-import { archiveRecipient, cancelRequest } from "@/app/family/actions"
+import { archiveRecipient, cancelRequest } from "@/app/account/actions"
 
 /** Asks once more before cancelling, because a cancelled request cannot be reopened. */
 export function CancelRequest({ id }: { id: string }) {

@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Issue | Loving Keepers admin" }
 
-const ROLE_LABEL = { family: "family", caregiver: "caregiver", coordinator: "coordinator", admin: "admin" } as const
+const ROLE_LABEL = { family: "customer", caregiver: "caregiver", coordinator: "coordinator", admin: "admin" } as const
 
 export default async function IssuePage({ params }: { params: Promise<{ id: string }> }) {
   const access = await requireArea("admin")

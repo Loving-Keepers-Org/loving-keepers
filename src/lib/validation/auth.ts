@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { normalisePhone } from "@/lib/phone"
+import { PASSWORD_MAX, PASSWORD_MIN, isCommon } from "./password"
 
 // Shared by the browser (React Hook Form) and the server actions.
 
@@ -13,18 +14,27 @@ const phone = z
     error: "Check the mobile number and its country code",
   })
 
-export const PASSWORD_MIN = 10
+export { PASSWORD_MIN } from "./password"
 
 const newPassword = z
   .string()
   .min(PASSWORD_MIN, { error: `Use at least ${PASSWORD_MIN} characters` })
-  .max(72, { error: "Use 72 characters or fewer" })
+  .max(PASSWORD_MAX, { error: `Use ${PASSWORD_MAX} characters or fewer` })
+  .refine((v) => /\p{L}/u.test(v), { error: "Add at least one letter" })
+  .refine((v) => /[\p{N}\p{P}\p{S}]/u.test(v), { error: "Add at least one number or symbol" })
+  .refine((v) => !isCommon(v), { error: "This password is too common. Choose one that is harder to guess" })
 
 // Bot checks on the public forms: a field people never see (bots fill it in) and, when Turnstile is
 // switched on, its token. Neither is shown as an error; the server decides.
 const botFields = {
   trap: z.string().max(200).optional(),
   captchaToken: z.string().max(4096).optional(),
+}
+
+/** True if the password contains the part of the email before the @ (4 letters or more). */
+export function containsEmailName(password: string, email: string) {
+  const name = email.split("@")[0]?.toLowerCase() ?? ""
+  return name.length >= 4 && password.toLowerCase().includes(name)
 }
 
 export const signUpSchema = z.object({
@@ -40,7 +50,7 @@ export const signUpSchema = z.object({
   password: newPassword,
   /** Where to go once the email is confirmed, e.g. back to a booking in progress. */
   next: z.string().optional(),
-})
+}).refine((v) => !containsEmailName(v.password, v.email), { error: "Do not use your email address in your password", path: ["password"] })
 export type SignUpInput = z.infer<typeof signUpSchema>
 
 // /welcome: what an account made with Google still needs.
@@ -62,6 +72,12 @@ export type LogInInput = z.infer<typeof logInSchema>
 
 export const forgotPasswordSchema = z.object({ ...botFields, email })
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
+
+// Account settings.
+export const nameSchema = z.object({ fullName: signUpSchema.shape.fullName })
+export type NameInput = z.infer<typeof nameSchema>
+export const emailChangeSchema = z.object({ email })
+export type EmailChangeInput = z.infer<typeof emailChangeSchema>
 
 export const resetPasswordSchema = z
   .object({ password: newPassword, confirm: z.string() })

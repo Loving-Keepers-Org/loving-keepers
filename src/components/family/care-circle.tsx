@@ -8,7 +8,7 @@ import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useActionForm } from "@/hooks/use-action-form"
-import { acceptCircle, inviteContact, leaveCircle, updateContact } from "@/app/family/actions"
+import { acceptCircle, inviteContact, leaveCircle, updateContact } from "@/app/account/actions"
 import { contactSchema, type ContactInput } from "@/lib/validation/family"
 
 export type CircleMember = {

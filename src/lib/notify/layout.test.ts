@@ -5,7 +5,7 @@ const text = [
   "Hello Ngozi,",
   "Your payment is received and the booking is confirmed.",
   "Care: Companionship for Papa\nFrom: Tue 24 Dec, 9:00 am",
-  "Your receipt is here:\nhttps://www.lovingkeepers.com/family/bookings/b1",
+  "Your receipt is here:\nhttps://www.lovingkeepers.com/account/bookings/b1",
   "Questions? See https://www.lovingkeepers.com/faq for answers.",
   "Loving Keepers",
 ].join("\n\n")
@@ -21,7 +21,7 @@ describe("email layout", () => {
 
   it("turns a link on its own line into a labelled button and keeps the line before it", () => {
     expect(html).toContain("Your receipt is here:")
-    expect(html).toMatch(/<a href="https:\/\/www\.lovingkeepers\.com\/family\/bookings\/b1"[^>]*>See the booking<\/a>/)
+    expect(html).toMatch(/<a href="https:\/\/www\.lovingkeepers\.com\/account\/bookings\/b1"[^>]*>See the booking<\/a>/)
   })
 
   it("links a web address inside a sentence", () => {
@@ -54,7 +54,7 @@ describe("email layout", () => {
 
   it("names buttons after where they lead", () => {
     expect(buttonLabel("https://x/caregiver/offers")).toBe("See the offer")
-    expect(buttonLabel("https://x/family/bookings/b1/receipt")).toBe("See the receipt")
+    expect(buttonLabel("https://x/account/bookings/b1/receipt")).toBe("See the receipt")
     expect(buttonLabel("https://x/sign-up")).toBe("Create your account")
     expect(buttonLabel("https://x/somewhere-new")).toBe("Open Loving Keepers")
   })

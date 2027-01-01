@@ -204,3 +204,61 @@
     opacity: 1;
   }
 }
+
+/* Labels inside the field. Field wraps each box in .float-field: the label sits in the box like a
+   hint, and moves to its top edge once someone taps in or types. data-float="fixed" keeps it at
+   the top (boxes with something else on the left, such as the country code of a phone number).
+   Left outside any layer so it wins over the boxes' own padding utilities. */
+.float-field {
+  position: relative;
+}
+.float-label {
+  position: absolute;
+  top: 0.5rem;
+  left: 1rem;
+  z-index: 1;
+  max-width: calc(100% - 2rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  line-height: 1rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  pointer-events: none;
+  transition:
+    top 150ms ease,
+    font-size 150ms ease,
+    line-height 150ms ease,
+    color 150ms ease;
+}
+.float-field[data-float="auto"]:has(:is(input:not([type="hidden"]), textarea):placeholder-shown:not(:focus)) > .float-label {
+  top: 1rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+}
+.float-field:has(button) > .float-label {
+  max-width: calc(100% - 3.75rem); /* room for a chevron or Show button on the right */
+}
+.float-field:focus-within > .float-label {
+  color: var(--accent);
+}
+.float-field:has([aria-invalid="true"]) > .float-label {
+  color: var(--destructive);
+}
+.float-field :is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"]), textarea) {
+  min-height: 3.5rem;
+  padding-top: 1.625rem;
+  padding-bottom: 0.375rem;
+}
+.float-field textarea {
+  padding-top: 1.875rem;
+}
+.float-field :is(input, textarea):not(:focus)::placeholder {
+  color: transparent;
+}
+.float-field .lk-trigger {
+  min-height: 3.5rem;
+  padding-top: 1.25rem;
+}

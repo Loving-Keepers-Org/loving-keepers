@@ -7,7 +7,7 @@ import { CheckboxRow } from "@/components/ui/checkbox-row"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useActionForm } from "@/hooks/use-action-form"
-import { recordConsent } from "@/app/family/actions"
+import { recordConsent } from "@/app/account/actions"
 import { CONSENT_BASES, CONSENT_BASIS_LABEL, consentSchema, type ConsentInput } from "@/lib/validation/family"
 import type { AGE_BANDS } from "@/lib/validation/family"
 

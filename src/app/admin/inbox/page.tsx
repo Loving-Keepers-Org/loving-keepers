@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Inbox | Loving Keepers admin" }
 
 const SHOW = { waiting: "Waiting for a reply", open: "Open", closed: "Closed", all: "All" } as const
 type Show = keyof typeof SHOW
-const ROLE = { family: "Family", caregiver: "Caregiver", coordinator: "Staff", admin: "Staff" } as const
+const ROLE = { family: "Customer", caregiver: "Caregiver", coordinator: "Staff", admin: "Staff" } as const
 
 export default async function InboxPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const access = await requireArea("admin")
@@ -48,8 +48,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       </p>
 
       <form method="get" className="mt-6 grid gap-4 rounded-xl bg-card p-5 sm:grid-cols-3 sm:items-end">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="show">Show</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="show" className="float-label">Show</Label>
           <Select id="show" name="show" defaultValue={show}>
             {Object.entries(SHOW).map(([k, v]) => (
               <option key={k} value={k}>
@@ -58,8 +58,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
             ))}
           </Select>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="owner">Owner</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="owner" className="float-label">Owner</Label>
           <Select id="owner" name="owner" defaultValue={owner}>
             <option value="">Anyone</option>
             <option value="me">Mine</option>

@@ -51,16 +51,16 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
       </p>
 
       <form method="get" className="mt-6 grid gap-4 rounded-xl bg-card p-5 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="state">Show</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="state" className="float-label">Show</Label>
           <Select id="state" name="state" defaultValue={f.state}>
             <option value="open">Open</option>
             <option value="closed">Resolved and closed</option>
             <option value="all">All</option>
           </Select>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="type">Type</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="type" className="float-label">Type</Label>
           <Select id="type" name="type" defaultValue={f.type ?? ""}>
             <option value="">Any type</option>
             {Object.entries(ISSUE_TYPE_LABEL).map(([k, v]) => (
@@ -70,8 +70,8 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
             ))}
           </Select>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="severity">Severity</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="severity" className="float-label">Severity</Label>
           <Select id="severity" name="severity" defaultValue={f.severity ?? ""}>
             <option value="">Any severity</option>
             {Object.entries(ISSUE_SEVERITY_LABEL).map(([k, v]) => (
@@ -81,8 +81,8 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
             ))}
           </Select>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="owner">Owner</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="owner" className="float-label">Owner</Label>
           <Select id="owner" name="owner" defaultValue={f.owner ?? ""}>
             <option value="">Anyone</option>
             <option value="me">Mine</option>

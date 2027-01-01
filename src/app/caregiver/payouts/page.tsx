@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Band, Lift } from "@/components/portal/band"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { Panel } from "@/components/caregiver/wizard-shell"
@@ -42,14 +43,14 @@ export default async function PayoutsPage() {
 
   return (
     <>
-      <h1 className="text-3xl">Payout account</h1>
-      <p className="mt-3 text-muted-foreground">
-        Where we send your pay. We keep only the bank name and the last 4 digits; your full account number stays with
-        Paystack.
-      </p>
-      <div className="mt-8">
+      <Band title="Payout account">
+        <p className="mt-1 max-w-2xl text-white/75">
+          Where we send your pay. We keep only the bank name and the last 4 digits; your full account number stays with Paystack.
+        </p>
+      </Band>
+      <Lift>
         <Panel>{body}</Panel>
-      </div>
+      </Lift>
     </>
   )
 }

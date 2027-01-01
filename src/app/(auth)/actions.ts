@@ -1,6 +1,7 @@
 "use server"
 
 import { cookies } from "next/headers"
+import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import type { AuthError } from "@supabase/supabase-js"
 import { createClient } from "@/lib/supabase/server"
@@ -12,17 +13,21 @@ import { clientIp, overLimit, waitMessage } from "@/lib/security/rate-limit"
 import {
   accountSetupSchema,
   codeSchema,
+  emailChangeSchema,
   fieldErrorsFrom,
   forgotPasswordSchema,
   logInSchema,
+  nameSchema,
   phoneSchema,
   resetPasswordSchema,
   signUpSchema,
   type AccountSetupInput,
   type ActionResult,
   type CodeInput,
+  type EmailChangeInput,
   type ForgotPasswordInput,
   type LogInInput,
+  type NameInput,
   type PhoneInput,
   type ResetPasswordInput,
   type SignUpInput,
@@ -227,6 +232,65 @@ export async function completeAccountSetup(input: AccountSetupInput): Promise<Ac
   // Back to what they were doing (a booking in progress), if it suits the side they chose.
   const next = safeNextPath(parsed.data.next)
   redirect(next && (parsed.data.role === "family" || !next.startsWith("/book")) ? next : "/dashboard")
+}
+
+// Account settings: the signed-in person changes their own details. Each returns a message instead
+// of leaving the page.
+
+export async function updateName(input: NameInput): Promise<ActionResult> {
+  const parsed = nameSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+  const session = await getSession()
+  if (!session) redirect("/log-in")
+  const supabase = await createClient()
+  const { error } = await supabase.from("profiles").update({ full_name: parsed.data.fullName }).eq("id", session.profile.id)
+  if (error) return { ok: false, message: "We could not save your name. Try again in a moment." }
+  revalidatePath("/", "layout")
+  return { ok: true, message: "Your name is saved." }
+}
+
+export async function changeEmail(input: EmailChangeInput): Promise<ActionResult> {
+  const parsed = emailChangeSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+  const session = await getSession()
+  if (!session) redirect("/log-in")
+  if (parsed.data.email === session.profile.email?.toLowerCase()) return { ok: false, fieldErrors: { email: "This is already your email address" } }
+  const wait = await overLimit([{ name: "emailChangeUser", key: session.profile.id }])
+  if (wait) return { ok: false, message: waitMessage(wait) }
+  const supabase = await createClient()
+  const { error } = await supabase.auth.updateUser({ email: parsed.data.email }, { emailRedirectTo: `${siteUrl()}/auth/callback?next=/dashboard` })
+  if (error) return { ok: false, message: friendly(error) }
+  return { ok: true, message: `We have emailed a link to ${parsed.data.email}. Your email address changes once you open it. If we also email your current address, open that link too.` }
+}
+
+export async function changePassword(input: ResetPasswordInput): Promise<ActionResult> {
+  const parsed = resetPasswordSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error) }
+  const session = await getSession()
+  if (!session) redirect("/log-in")
+  const wait = await overLimit([{ name: "newPasswordUser", key: session.profile.id }])
+  if (wait) return { ok: false, message: waitMessage(wait) }
+  const supabase = await createClient()
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password })
+  if (error) return { ok: false, message: friendly(error) }
+  return { ok: true, message: "Your new password is saved. Use it next time you log in." }
+}
+
+/** The second step of changing a phone number from account settings: stays on the page. */
+export async function confirmPhoneChange(input: PhoneInput & CodeInput): Promise<ActionResult> {
+  const phoneParsed = phoneSchema.safeParse(input)
+  const codeParsed = codeSchema.safeParse(input)
+  if (!phoneParsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(phoneParsed.error) }
+  if (!codeParsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(codeParsed.error) }
+  const session = await getSession()
+  if (!session) redirect("/log-in")
+  const wait = await overLimit([{ name: "phoneVerifyUser", key: session.profile.id }])
+  if (wait) return { ok: false, fieldErrors: { code: waitMessage(wait) } }
+  const supabase = await createClient()
+  const { error } = await supabase.auth.verifyOtp({ phone: normalisePhone(phoneParsed.data.phone)!, token: codeParsed.data.code, type: "phone_change" })
+  if (error) return { ok: false, fieldErrors: { code: friendly(error) } }
+  revalidatePath("/", "layout")
+  return { ok: true, message: "Your new number is verified and saved." }
 }
 
 export async function signOut(): Promise<void> {

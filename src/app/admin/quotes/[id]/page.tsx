@@ -123,7 +123,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
             )}
             <Panel title="The quote">
               <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[12rem_1fr]">
-                <dt className="font-bold">Family</dt>
+                <dt className="font-bold">Customer</dt>
                 <dd>
                   {q.full_name ? `${q.full_name}, ` : ""}
                   {q.email}
@@ -139,7 +139,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
                 <dd className="whitespace-pre-line">{q.description || "Nothing more was written."}</dd>
                 <dt className="font-bold">Care price</dt>
                 <dd>{formatNaira(q.price_kobo)}</dd>
-                <dt className="font-bold">Family pays</dt>
+                <dt className="font-bold">Customer pays</dt>
                 <dd>{formatNaira(q.price_kobo + fee)} with the local booking fee</dd>
                 <dt className="font-bold">Commission</dt>
                 <dd>

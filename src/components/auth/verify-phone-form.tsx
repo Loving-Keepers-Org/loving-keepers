@@ -17,7 +17,19 @@ const schema = phoneSchema.extend(codeSchema.shape)
 type Values = z.infer<typeof schema>
 
 // Two stages on one screen: send a code to the number, then type the code in.
-export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
+export function VerifyPhoneForm({
+  initialPhone,
+  verify = verifyPhoneCode,
+  submitLabel = "Verify my number",
+  compact,
+}: {
+  initialPhone: string
+  /** The second step. By default it finishes sign-up and moves on; account settings pass one that stays. */
+  verify?: (values: Values) => Promise<ActionResult | void>
+  submitLabel?: string
+  /** Normal-width buttons, for use inside a settings card. */
+  compact?: boolean
+}) {
   const [sent, setSent] = useState<ActionResult | null>(null)
   const [sending, startSending] = useTransition()
   const [wait, setWait] = useState(0)
@@ -26,7 +38,7 @@ export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
     resolver: zodResolver(sent?.ok ? schema : phoneSchema.extend({ code: z.string() })),
     defaultValues: { phone: initialPhone, code: "" },
   })
-  const { pending, result, onSubmit } = useActionForm(form, verifyPhoneCode)
+  const { pending, result, onSubmit } = useActionForm(form, verify)
   const errors = form.formState.errors
 
   useEffect(() => {
@@ -48,9 +60,9 @@ export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
     <form onSubmit={sent?.ok ? onSubmit : send} noValidate className="flex flex-col gap-5">
       {sent && !sent.ok && sent.message && <FormMessage tone="error">{sent.message}</FormMessage>}
       {sent?.ok && <FormMessage tone="info">{sent.message}</FormMessage>}
-      {result?.message && <FormMessage tone="error">{result.message}</FormMessage>}
+      {result?.message && <FormMessage tone={result.ok ? "info" : "error"}>{result.message}</FormMessage>}
 
-      <Field id="phone" label="Mobile number" error={errors.phone?.message}>
+      <Field float="fixed" id="phone" label="Mobile number" error={errors.phone?.message}>
         {(a) => (
           <PhoneField {...a} value={form.watch("phone")} readOnly={sent?.ok} onChange={(v) => form.setValue("phone", v, { shouldValidate: form.formState.isSubmitted })} />
         )}
@@ -70,8 +82,8 @@ export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
               />
             )}
           </Field>
-          <Button type="submit" size="full" loading={pending}>
-            Verify my number
+          <Button type="submit" size={compact ? "default" : "full"} loading={pending}>
+            {submitLabel}
           </Button>
           <div className="flex flex-wrap gap-x-6">
             <Button type="button" variant="link" disabled={wait > 0 || sending} onClick={() => send()}>
@@ -83,7 +95,7 @@ export function VerifyPhoneForm({ initialPhone }: { initialPhone: string }) {
           </div>
         </>
       ) : (
-        <Button type="submit" size="full" loading={sending}>
+        <Button type="submit" size={compact ? "default" : "full"} loading={sending} className={compact ? "self-start" : undefined}>
           Text me a code
         </Button>
       )}

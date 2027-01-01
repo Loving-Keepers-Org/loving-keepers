@@ -187,7 +187,7 @@ export function ShortlistTable({
 
       {open && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="font-bold">Send to the family</legend>
+          <legend className="font-bold">Send to the customer</legend>
           {blockedByReview ? (
             <p>This is a sensitive request. Record your review above before sending any profile.</p>
           ) : sendable.length === 0 ? (

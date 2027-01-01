@@ -1,7 +1,7 @@
 // Messages to families and care circle members. Text messages carry no notes or health details.
 import { SITE, at, email, naira, signOff, when, type Payload, type Rendered } from "./format"
 
-const booking = (p: Payload) => `${SITE}/family/bookings/${p.s("booking_id")}`
+const booking = (p: Payload) => `${SITE}/account/bookings/${p.s("booking_id")}`
 
 export const familyTemplates = {
   // Our team needs more information. The email carries the question; the text does not.
@@ -11,10 +11,10 @@ export const familyTemplates = {
       p.hello,
       `Before we can match a caregiver for ${p.s("recipient", "your relative")}, our team needs a little more information:`,
       p.s("question"),
-      `Answer here: ${SITE}/family/requests/${p.s("request_id")}`,
+      `Answer here: ${SITE}/account/requests/${p.s("request_id")}`,
       signOff,
     ),
-    sms: `Loving Keepers: we need a little more information about your care request. ${SITE}/family/requests/${p.s("request_id")}`,
+    sms: `Loving Keepers: we need a little more information about your care request. ${SITE}/account/requests/${p.s("request_id")}`,
   }),
 
   shortlist_ready: (p: Payload): Rendered => {
@@ -24,11 +24,11 @@ export const familyTemplates = {
       text: email(
         p.hello,
         `${n === 1 ? "A checked caregiver is" : `${n} checked caregivers are`} free for ${p.care} from ${when(p.s("start_at"))}. Read ${n === 1 ? "their profile" : "their profiles"} and choose who you would like.`,
-        `${SITE}/family/requests/${p.s("request_id")}`,
+        `${SITE}/account/requests/${p.s("request_id")}`,
         "Nothing is charged until you choose and pay.",
         signOff,
       ),
-      sms: `Loving Keepers: ${n === 1 ? "a caregiver is" : `${n} caregivers are`} ready for ${p.s("recipient", "your relative")}. Choose here: ${SITE}/family/requests/${p.s("request_id")}`,
+      sms: `Loving Keepers: ${n === 1 ? "a caregiver is" : `${n} caregivers are`} ready for ${p.s("recipient", "your relative")}. Choose here: ${SITE}/account/requests/${p.s("request_id")}`,
     }
   },
 
@@ -39,10 +39,10 @@ export const familyTemplates = {
       `We are sorry: we could not find a suitable caregiver for ${p.care} from ${when(p.s("start_at"))}.`,
       p.s("reason") || null,
       "Nothing was charged. You can send a new request with different times.",
-      `${SITE}/family`,
+      `${SITE}/account`,
       signOff,
     ),
-    sms: `Loving Keepers: sorry, we could not find a caregiver for ${when(p.s("start_at"))}. Nothing was charged. ${SITE}/family`,
+    sms: `Loving Keepers: sorry, we could not find a caregiver for ${when(p.s("start_at"))}. Nothing was charged. ${SITE}/account`,
   }),
 
   booking_confirmed_family: (p: Payload): Rendered => ({
@@ -154,7 +154,7 @@ export const familyTemplates = {
         hasAccount
           ? "Log in to join the care circle or decline."
           : `To join, create a free account using this email address (${p.s("invite_email")}). You will see the invitation and can join or decline.`,
-        hasAccount ? `${SITE}/family` : `${SITE}/sign-up`,
+        hasAccount ? `${SITE}/account` : `${SITE}/sign-up`,
         "You will not see their address or health details, and you will not be charged anything for joining.",
         `If you do not know ${inviter}, you can ignore this email.`,
         signOff,
@@ -169,7 +169,7 @@ export const familyTemplates = {
       p.hello,
       `Thank you. We have your request for ${p.care} from ${when(p.s("start_at"))}.`,
       "Our team will phone suitable caregivers to check they are free, then send you 1 to 3 profiles to choose from. Nothing is charged until you choose and pay.",
-      `${SITE}/family/requests/${p.s("request_id")}`,
+      `${SITE}/account/requests/${p.s("request_id")}`,
       signOff,
     ),
     sms: `Loving Keepers: we have your request for ${when(p.s("start_at"))}. We will send you caregivers to choose from.`,
@@ -233,7 +233,7 @@ export const familyTemplates = {
     text: email(
       p.hello,
       `${p.s("member", "Someone you invited")} accepted your invitation and is now in the care circle for ${p.s("recipient", "your relative")}.`,
-      `You can change what they can do, or remove them, at any time:\n${SITE}/family/people/${p.s("recipient_id")}`,
+      `You can change what they can do, or remove them, at any time:\n${SITE}/account/people/${p.s("recipient_id")}`,
       signOff,
     ),
     sms: `Loving Keepers: ${p.s("member", "someone")} joined ${p.s("recipient", "your relative")}'s care circle.`,
@@ -248,7 +248,7 @@ export const familyTemplates = {
       p.b("was_member")
         ? `${p.s("member", "Someone")} has left the care circle for ${p.s("recipient", "your relative")}. They no longer get updates.`
         : `${p.s("member", "Someone you invited")} declined your invitation to the care circle for ${p.s("recipient", "your relative")}.`,
-      `${SITE}/family/people/${p.s("recipient_id")}`,
+      `${SITE}/account/people/${p.s("recipient_id")}`,
       signOff,
     ),
     sms: `Loving Keepers: ${p.s("member", "someone")} ${p.b("was_member") ? "left" : "declined"} ${p.s("recipient", "your relative")}'s care circle.`,

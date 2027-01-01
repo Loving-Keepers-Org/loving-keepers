@@ -20,6 +20,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // The customer area moved from /family to /account. Links in emails already sent keep working.
+  async redirects() {
+    return [
+      { source: "/family", destination: "/account", permanent: true },
+      { source: "/family/:path*", destination: "/account/:path*", permanent: true },
+    ];
+  },
 };
 
 // Readable stack traces in Sentry: source maps are uploaded at build time when the Sentry build

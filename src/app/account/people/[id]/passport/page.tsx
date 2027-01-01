@@ -25,7 +25,7 @@ export default async function PassportPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <BackLink href={`/family/people/${r.id}`}>{first}</BackLink>
+      <BackLink href={`/account/people/${r.id}`}>{first}</BackLink>
       <h1 className="mt-1 text-3xl">{first}&apos;s Support Passport</h1>
       <p className="mt-3 text-muted-foreground">
         Write it the way you would explain {first} to someone new. Each save gets a new version number, and their caregiver

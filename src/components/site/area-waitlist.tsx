@@ -87,7 +87,7 @@ export function AreaWaitlist({ serviceCode, lat, lng, onClose }: { serviceCode: 
         <Field id="aw-email" label="Email address" error={errors.email}>
           {(a) => <Input {...a} type="email" autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} />}
         </Field>
-        <Field id="aw-phone" label="Phone number (optional)" error={errors.phone}>
+        <Field float="fixed" id="aw-phone" label="Phone number (optional)" error={errors.phone}>
           {(a) => <PhoneField {...a} value={f.phone} onChange={(v) => set("phone", v)} />}
         </Field>
       </div>

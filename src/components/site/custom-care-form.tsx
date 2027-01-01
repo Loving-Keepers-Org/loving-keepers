@@ -299,7 +299,7 @@ export function CustomCareForm({ offer, today }: { offer: CustomCareOffer; today
           {(a) => <Input {...a} autoComplete="name" maxLength={120} value={f.fullName} onChange={(e) => set("fullName", e.target.value)} />}
         </Field>
         <FieldRow>
-          <Field aligned id="cc-phone" label="Phone number" error={errors.phone}>
+          <Field float="fixed" aligned id="cc-phone" label="Phone number" error={errors.phone}>
             {(a) => <PhoneField {...a} value={f.phone} onChange={(v) => set("phone", v)} />}
           </Field>
           <Field aligned id="cc-email" label="Email address" hint="Your quote is sent here" error={errors.email}>

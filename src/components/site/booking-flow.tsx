@@ -360,7 +360,7 @@ export function BookingFlow({
       const res = await sendBooking(draft)
       if (res.ok) {
         clearDraft()
-        router.push(`/family/requests/${res.requestId}?sent=1`)
+        router.push(`/account/requests/${res.requestId}?sent=1`)
         return
       }
       if (res.reason === "invalid") {
@@ -876,7 +876,7 @@ export function BookingFlow({
                           <Input {...a} className={FIELD} value={draft.emergencyContactName} onChange={(e) => set("emergencyContactName", e.target.value)} />
                         )}
                       </Field>
-                      <Field id="emergencyContactPhone" label="Mobile number" error={errors.emergencyContactPhone}>
+                      <Field float="fixed" id="emergencyContactPhone" label="Mobile number" error={errors.emergencyContactPhone}>
                         {(a) => <PhoneField {...a} value={draft.emergencyContactPhone} onChange={(v) => set("emergencyContactPhone", v)} />}
                       </Field>
                     </div>

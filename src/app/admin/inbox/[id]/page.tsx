@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Conversation | Loving Keepers admin" }
 
-const ROLE = { family: "Family", caregiver: "Caregiver", coordinator: "Coordinator", admin: "Admin" } as const
+const ROLE = { family: "Customer", caregiver: "Caregiver", coordinator: "Coordinator", admin: "Admin" } as const
 const REQUEST_STATUS: Record<string, string> = {
   requested: "To match",
   shortlisted: "Choosing a caregiver",

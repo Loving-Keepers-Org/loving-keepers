@@ -54,7 +54,8 @@ export function ChatReplyForm({ id, closed }: { id: string; closed: boolean }) {
       }}
       className="flex flex-col gap-3"
     >
-      <label htmlFor="reply" className="font-bold">
+      <div className="float-field" data-float="auto">
+      <label htmlFor="reply" className="float-label">
         Your reply
       </label>
       <Textarea
@@ -73,6 +74,7 @@ export function ChatReplyForm({ id, closed }: { id: string; closed: boolean }) {
         aria-invalid={!!error || undefined}
         placeholder={closed ? "Replying opens the conversation again" : "Write to them as you would on the phone"}
       />
+      </div>
       <p id="reply-hint" className="text-base text-muted-foreground">
         They see your first name. They are emailed your reply if they have left the chat. Ctrl or ⌘ + Enter sends.
       </p>
@@ -107,8 +109,8 @@ export function ChatStatusButton({ id, closed }: { id: string; closed: boolean }
 export function ChatOwnerSelect({ id, ownerId, staff }: { id: string; ownerId: string | null; staff: { id: string; name: string }[] }) {
   const [pending, start] = useTransition()
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor="owner" className="font-bold">
+    <div className="float-field" data-float="auto">
+      <label htmlFor="owner" className="float-label">
         Owner
       </label>
       <Select

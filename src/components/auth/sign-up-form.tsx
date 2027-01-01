@@ -6,11 +6,12 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
+import { PasswordStrength } from "@/components/ui/password-strength"
 import { Field, FormMessage } from "@/components/ui/field"
 import { useActionForm } from "@/hooks/use-action-form"
 import { CountryAndPhone } from "@/components/auth/country-and-phone"
 import { BotCheck } from "@/components/auth/bot-check"
-import { PASSWORD_MIN, signUpSchema, type SignUpInput } from "@/lib/validation/auth"
+import { signUpSchema, type SignUpInput } from "@/lib/validation/auth"
 import { signUp } from "@/app/(auth)/actions"
 
 export function SignUpForm({ role, next }: { role: "family" | "caregiver"; next?: string }) {
@@ -41,9 +42,12 @@ export function SignUpForm({ role, next }: { role: "family" | "caregiver"; next?
         onPhone={(v) => form.setValue("phone", v, { shouldValidate: form.formState.isSubmitted })}
         errors={{ country: errors.country?.message, phone: errors.phone?.message }}
       />
-      <Field id="password" label="Password" hint={`At least ${PASSWORD_MIN} characters.`} error={errors.password?.message}>
-        {(a) => <PasswordInput {...a} autoComplete="new-password" {...form.register("password")} />}
-      </Field>
+      <div className="flex flex-col gap-2">
+        <Field id="password" label="Create a password" hint="One you do not use anywhere else." error={errors.password?.message}>
+          {(a) => <PasswordInput {...a} autoComplete="new-password" {...form.register("password")} />}
+        </Field>
+        <PasswordStrength value={form.watch("password") ?? ""} />
+      </div>
 
       <p className="text-base text-muted-foreground">
         By creating an account you agree to our <Link className="underline" href="/terms">terms</Link> and{" "}
@@ -51,7 +55,7 @@ export function SignUpForm({ role, next }: { role: "family" | "caregiver"; next?
       </p>
       <BotCheck trap={form.register("trap")} onToken={(t) => form.setValue("captchaToken", t)} resetKey={result} />
       <Button type="submit" size="full" loading={pending}>
-        {role === "caregiver" ? "Create caregiver account" : "Create family account"}
+        {role === "caregiver" ? "Create caregiver account" : "Create my account"}
       </Button>
     </form>
   )

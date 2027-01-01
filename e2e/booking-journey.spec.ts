@@ -60,9 +60,9 @@ test("a family books, pays and the caregiver is paid the right amount", async ({
     await page.getByLabel("Email").fill(people.family)
     await page.getByLabel("Password").fill(password)
     await page.getByRole("button", { name: "Log in" }).click()
-    await expect(page).toHaveURL(/\/family/)
+    await expect(page).toHaveURL(/\/account/)
 
-    await page.goto("/family/people/new")
+    await page.goto("/account/people/new")
     await page.locator("#name").fill("Mama Journey")
     await page.locator("#ageBand").selectOption("older_adult")
     await page.locator("#areaId").selectOption({ label: "Lekki and Victoria Island" })
@@ -70,7 +70,7 @@ test("a family books, pays and the caregiver is paid the right amount", async ({
     await page.locator("#emergencyContactName").fill("Tunde Journey")
     await page.locator("#emergencyContactPhone").fill("08030002222")
     await page.getByRole("button", { name: "Add this person" }).click()
-    await expect(page).toHaveURL(/\/family\/people\/[0-9a-f-]{36}/)
+    await expect(page).toHaveURL(/\/account\/people\/[0-9a-f-]{36}/)
     const recipientId = page.url().match(/people\/([0-9a-f-]{36})/)![1]
 
     await page.locator('input[name="basis"]').first().check()
@@ -79,7 +79,7 @@ test("a family books, pays and the caregiver is paid the right amount", async ({
     await page.getByRole("button", { name: "Record consent" }).click()
     await expect(page.getByRole("button", { name: "Record consent" })).toHaveCount(0)
 
-    await page.goto(`/family/requests/new?recipient=${recipientId}`)
+    await page.goto(`/account/requests/new?recipient=${recipientId}`)
     await page.getByRole("radio", { name: /Companionship, home and elderly support/ }).check()
     await page.getByRole("button", { name: "Continue" }).click()
     const start = new Date(Date.now() + 4 * 86_400_000).toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" })
@@ -91,7 +91,7 @@ test("a family books, pays and the caregiver is paid the right amount", async ({
     await page.getByRole("button", { name: "Continue" }).click()
     await expect(page.getByText("₦10,000").first()).toBeVisible() // the server's quote: 5 hours at ₦2,000
     await page.getByRole("button", { name: "Send request" }).click()
-    await expect(page).toHaveURL(/\/family\/requests\/[0-9a-f-]{36}\?sent=1/)
+    await expect(page).toHaveURL(/\/account\/requests\/[0-9a-f-]{36}\?sent=1/)
     const requestId = page.url().match(/requests\/([0-9a-f-]{36})/)![1]
 
     // ---- Coordinator (two-step sign-in): shortlist the caregiver and send the profile
@@ -102,7 +102,7 @@ test("a family books, pays and the caregiver is paid the right amount", async ({
     expect((await staff.rpc("send_shortlist", { p_request_id: requestId, p_shortlist_ids: [sl] })).error).toBeNull()
 
     // ---- Family: choose the caregiver and pay on Paystack's test checkout
-    await page.goto(`/family/requests/${requestId}`)
+    await page.goto(`/account/requests/${requestId}`)
     await page.getByRole("button", { name: "Choose Journey" }).click()
     await page.getByRole("button", { name: "Yes, choose Journey" }).click()
     await expect
@@ -112,7 +112,7 @@ test("a family books, pays and the caregiver is paid the right amount", async ({
     expect(booking!.service_kobo).toBe(1_000_000)
     expect(booking!.caregiver_net_kobo).toBe(800_000)
 
-    await page.goto(`/family/bookings/${booking!.id}`)
+    await page.goto(`/account/bookings/${booking!.id}`)
     await page.getByRole("button", { name: /^Pay ₦10,300/ }).click()
     await page.waitForURL(/checkout\.paystack\.com/, { timeout: 30_000 })
     // Paystack's success test card: no PIN or OTP.

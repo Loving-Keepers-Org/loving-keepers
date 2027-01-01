@@ -68,7 +68,7 @@ export function QuoteForm({
       }}
     >
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-2 text-xl font-bold">The family</legend>
+        <legend className="mb-2 text-xl font-bold">The customer</legend>
         <Field id="q-email" label="Email address" hint="The family signs in with this email to open the quote." error={errors.email}>
           {(a) => <Input {...a} type="email" autoComplete="off" value={v.email} onChange={(e) => set("email", e.target.value)} />}
         </Field>
@@ -168,7 +168,7 @@ export function QuoteForm({
         </div>
         {price !== null && commissionOk && (
           <dl className="grid max-w-md grid-cols-[1fr_auto] gap-x-4 gap-y-1 rounded-xl bg-mist p-4">
-            <dt>Family pays (with the {familyFeeBps / 100}% booking fee)</dt>
+            <dt>Customer pays (with the {familyFeeBps / 100}% booking fee)</dt>
             <dd className="text-right font-bold">{formatNaira(price + applyBps(price, familyFeeBps))}</dd>
             <dt>Caregiver earns</dt>
             <dd className="text-right">{formatNaira(price - applyBps(price, Math.round(commission * 100)))}</dd>

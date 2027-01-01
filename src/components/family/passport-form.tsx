@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 import { useActionForm } from "@/hooks/use-action-form"
-import { savePassport } from "@/app/family/actions"
+import { savePassport } from "@/app/account/actions"
 import { PASSPORT_FIELDS, passportSchema, type PassportInput } from "@/lib/validation/family"
 
 export function PassportForm({ recipientId, defaults }: { recipientId: string; defaults: PassportInput }) {

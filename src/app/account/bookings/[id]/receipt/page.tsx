@@ -79,7 +79,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         </tbody>
       </table>
       <p className="text-base text-muted-foreground">Paid through Paystack. Amounts in Nigerian naira.</p>
-      <Link href={`/family/bookings/${b.id}`} className="inline-flex min-h-11 items-center underline underline-offset-4 print:hidden">
+      <Link href={`/account/bookings/${b.id}`} className="inline-flex min-h-11 items-center underline underline-offset-4 print:hidden">
         Back to the booking
       </Link>
     </article>

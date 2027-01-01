@@ -50,7 +50,7 @@ export function AboutForm({
       <Field id="fullName" label="Full name" hint="As it appears on your ID." error={errors.fullName?.message}>
         {(a) => <Input {...a} autoComplete="name" {...form.register("fullName")} />}
       </Field>
-      <Field id="dateOfBirth" label="Date of birth" error={errors.dateOfBirth?.message}>
+      <Field float="outside" id="dateOfBirth" label="Date of birth" error={errors.dateOfBirth?.message}>
         {(a) => <Controller control={form.control} name="dateOfBirth" render={({ field }) => <DateOfBirthPicker {...a} value={field.value ?? ""} onChange={field.onChange} />} />}
       </Field>
       <Field id="homeAreaId" label="Area you live in" error={errors.homeAreaId?.message}>

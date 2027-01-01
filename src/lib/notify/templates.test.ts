@@ -196,7 +196,7 @@ describe("every template", () => {
   it("sends the family a quote link and the address to sign in with", () => {
     const m = render("quote_sent", { ...sample, to_address: "ngozi@example.test" })!
     expect(m.subject).toContain("Overnight care for two weeks")
-    expect(m.text).toContain("/family/quotes/q1")
+    expect(m.text).toContain("/account/quotes/q1")
     expect(m.text).toMatch(/250,000/)
     expect(m.text).toContain("20 January 2027")
   })
@@ -222,7 +222,7 @@ describe("every template", () => {
 
   it("sends someone with an account to their family page, without booking rights unless given", () => {
     const m = render("care_circle_invite", { ...sample, has_account: true, can_manage: false })!
-    expect(m.text).toContain("/family")
+    expect(m.text).toContain("/account")
     expect(m.text).not.toContain("/sign-up")
     expect(m.text).not.toContain("request and cancel care")
   })

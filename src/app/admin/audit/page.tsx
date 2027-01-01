@@ -76,8 +76,8 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       </p>
 
       <form method="get" className="mt-6 grid gap-4 rounded-xl bg-card p-5 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="entity">What</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="entity" className="float-label">What</Label>
           <Select id="entity" name="entity" defaultValue={f.entity ?? ""}>
             <option value="">Everything</option>
             {ENTITY_GROUPS.map((g) => (
@@ -92,8 +92,8 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             ))}
           </Select>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="actor">Who</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="actor" className="float-label">Who</Label>
           <Select id="actor" name="actor" defaultValue={f.actor ?? ""}>
             <option value="">Anyone</option>
             <option value="system">The system (payments, schedules)</option>
@@ -104,12 +104,12 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             ))}
           </Select>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="from">From</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="from" className="float-label">From</Label>
           <DateFilter id="from" name="from" defaultValue={f.from ?? ""} min="2026-01-01" max={new Date().toISOString().slice(0, 10)} />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="to">To</Label>
+        <div className="float-field" data-float="auto">
+          <Label htmlFor="to" className="float-label">To</Label>
           <DateFilter id="to" name="to" defaultValue={f.to ?? ""} min="2026-01-01" max={new Date().toISOString().slice(0, 10)} />
         </div>
         <Button type="submit" variant="outline">
