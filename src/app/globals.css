@@ -238,6 +238,12 @@
   line-height: 1.5rem;
   font-weight: 400;
 }
+.float-field[data-float="auto"][data-empty]:not(:focus-within) > .float-label {
+  top: 1rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+}
 .float-field:has(button) > .float-label {
   max-width: calc(100% - 3.75rem); /* room for a chevron or Show button on the right */
 }
@@ -261,4 +267,11 @@
 .float-field .lk-trigger {
   min-height: 3.5rem;
   padding-top: 1.25rem;
+}
+.float-field.lk-compact > .float-label {
+  left: 0.75rem;
+  max-width: calc(100% - 2.5rem);
+}
+.float-field[data-empty] .lk-trigger {
+  padding-top: 0;
 }

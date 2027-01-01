@@ -32,6 +32,7 @@ export function Dropdown({
   placeholder = "Choose",
   icon,
   pill,
+  compact,
   ...aria
 }: FieldAria & {
   value: string
@@ -39,6 +40,8 @@ export function Dropdown({
   options: DropdownOption[]
   placeholder?: string
   icon?: React.ReactNode
+  /** Tighter padding and a smaller arrow, for narrow boxes side by side. */
+  compact?: boolean
   /** Show as a small button with this text instead of a full-width field. */
   pill?: string
 }) {
@@ -52,11 +55,11 @@ export function Dropdown({
           <ChevronDown aria-hidden className="size-4 transition-transform duration-150 in-data-popup-open:rotate-180" />
         </Select.Trigger>
       ) : (
-        <Select.Trigger className={trigger} {...aria}>
+        <Select.Trigger className={cn(trigger, compact && "gap-1.5 px-3")} {...aria}>
           {icon && <span className="shrink-0 text-muted-foreground">{icon}</span>}
           <Select.Value className="min-w-0 flex-1 truncate data-placeholder:text-muted-foreground" placeholder={placeholder} />
           <Select.Icon className="shrink-0 transition-transform duration-150 in-data-popup-open:rotate-180">
-            <ChevronDown aria-hidden className="size-5" />
+            <ChevronDown aria-hidden className={compact ? "size-4" : "size-5"} />
           </Select.Icon>
         </Select.Trigger>
       )}
@@ -310,7 +313,24 @@ export function DatePicker({
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 /** A date of birth as day, month and year lists: quicker than paging a calendar back decades. Emits "YYYY-MM-DD", or "" until all three are chosen. */
-export function DateOfBirthPicker({ value, onChange, minAge = 18, maxAge = 80, ...aria }: FieldAria & { value: string; onChange: (value: string) => void; minAge?: number; maxAge?: number }) {
+/** Day, month and year boxes side by side, each with its label inside, for a date of birth. */
+export function DateOfBirthPicker({
+  id,
+  value,
+  onChange,
+  hint = "Your date of birth, as it appears on your ID.",
+  error,
+  minAge = 18,
+  maxAge = 80,
+}: {
+  id: string
+  value: string
+  onChange: (value: string) => void
+  hint?: string
+  error?: string
+  minAge?: number
+  maxAge?: number
+}) {
   const [parts, setParts] = React.useState(() => {
     const [y = "", m = "", d = ""] = value ? value.split("-") : []
     return { y, m, d }
@@ -318,6 +338,9 @@ export function DateOfBirthPicker({ value, onChange, minAge = 18, maxAge = 80, .
   const thisYear = new Date().getUTCFullYear()
   const years = Array.from({ length: maxAge - minAge + 1 }, (_, i) => String(thisYear - minAge - i))
   const daysIn = parts.y && parts.m ? new Date(Date.UTC(Number(parts.y), Number(parts.m), 0)).getUTCDate() : 31
+  const hintId = hint ? `${id}-hint` : undefined
+  const errorId = error ? `${id}-error` : undefined
+  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined
 
   function set(key: "y" | "m" | "d", v: string) {
     const next = { ...parts, [key]: v }
@@ -327,12 +350,36 @@ export function DateOfBirthPicker({ value, onChange, minAge = 18, maxAge = 80, .
     onChange(next.y && next.m && next.d ? `${next.y}-${next.m}-${next.d}` : "")
   }
 
+  const boxes = [
+    { key: "d" as const, boxId: id, label: "Day", options: Array.from({ length: daysIn }, (_, i) => ({ value: String(i + 1).padStart(2, "0"), label: String(i + 1) })) },
+    { key: "m" as const, boxId: `${id}-month`, label: "Month", options: MONTHS.map((m, i) => ({ value: String(i + 1).padStart(2, "0"), label: m })) },
+    { key: "y" as const, boxId: `${id}-year`, label: "Year", options: years.map((y) => ({ value: y, label: y })) },
+  ]
+
   return (
-    <div className="grid grid-cols-[5rem_1fr_6.5rem] gap-2 sm:max-w-md">
-      <Dropdown {...aria} value={parts.d} onChange={(v) => set("d", v)} placeholder="Day" options={Array.from({ length: daysIn }, (_, i) => ({ value: String(i + 1).padStart(2, "0"), label: String(i + 1) }))} />
-      <Dropdown id={`${aria.id}-month`} aria-describedby={aria["aria-describedby"]} aria-invalid={aria["aria-invalid"]} value={parts.m} onChange={(v) => set("m", v)} placeholder="Month" options={MONTHS.map((m, i) => ({ value: String(i + 1).padStart(2, "0"), label: m }))} />
-      <Dropdown id={`${aria.id}-year`} aria-describedby={aria["aria-describedby"]} aria-invalid={aria["aria-invalid"]} value={parts.y} onChange={(v) => set("y", v)} placeholder="Year" options={years.map((y) => ({ value: y, label: y }))} />
-    </div>
+    <fieldset aria-describedby={describedBy} className="flex min-w-0 flex-col gap-1.5">
+      <legend className="sr-only">Date of birth</legend>
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.2fr)] gap-2 sm:max-w-md">
+        {boxes.map((b) => (
+          <div key={b.key} className="float-field lk-compact" data-float="auto" data-empty={parts[b.key] ? undefined : ""}>
+            <Dropdown compact id={b.boxId} aria-describedby={describedBy} aria-invalid={error ? true : undefined} value={parts[b.key]} onChange={(v) => set(b.key, v)} placeholder="" options={b.options} />
+            <label htmlFor={b.boxId} className="float-label">
+              {b.label}
+            </label>
+          </div>
+        ))}
+      </div>
+      {hint && (
+        <p id={hintId} className="text-base text-muted-foreground">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="text-base font-bold text-destructive">
+          {error}
+        </p>
+      )}
+    </fieldset>
   )
 }
 
