@@ -13,18 +13,27 @@ export function PhotoUpload({ currentUrl }: { currentUrl: string | null }) {
   const router = useRouter()
   const [pending, start] = useTransition()
   const [error, setError] = useState<string | null>(null)
+  const [done, setDone] = useState(false)
 
   function upload(file: File) {
     setError(null)
+    setDone(false)
     start(async () => {
-      const blob = await shrinkImage(file, 1200)
-      const ticket = await createPhotoUpload({ contentType: blob.type || file.type, size: blob.size })
-      if (!ticket.ok) return setError(ticket.message)
-      const uploaded = await uploadToSignedUrl("caregiver-photos", ticket.path, ticket.token, blob)
-      if (!uploaded) return setError("The upload stopped. Check your connection and try again.")
-      const saved = await setPhoto(ticket.path)
-      if (!saved.ok) return setError(saved.message ?? "We could not save the photo.")
-      router.refresh()
+      try {
+        const blob = await shrinkImage(file, 1200)
+        const ticket = await createPhotoUpload({ contentType: blob.type || file.type, size: blob.size })
+        if (!ticket.ok) return setError(ticket.message)
+        const uploaded = await uploadToSignedUrl("caregiver-photos", ticket.path, ticket.token, blob)
+        if (!uploaded) return setError("The upload stopped. Check your connection and try again.")
+        const saved = await setPhoto(ticket.path)
+        if (!saved.ok) return setError(saved.message ?? "We could not save the photo.")
+        setDone(true)
+        router.refresh()
+      } catch {
+        setError("Something went wrong with the upload. Refresh the page and try again.")
+      } finally {
+        if (input.current) input.current.value = ""
+      }
     })
   }
 
@@ -54,6 +63,11 @@ export function PhotoUpload({ currentUrl }: { currentUrl: string | null }) {
           {currentUrl ? "Change photo" : "Add photo"}
         </Button>
       </div>
+      {done && !pending && (
+        <p role="status" className="font-bold text-primary">
+          Photo saved.
+        </p>
+      )}
       {error && <FormMessage tone="error">{error}</FormMessage>}
     </div>
   )

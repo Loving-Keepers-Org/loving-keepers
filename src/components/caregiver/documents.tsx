@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { Upload } from "lucide-react"
+import { CheckCircle2, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FormMessage } from "@/components/ui/field"
 import { uploadToSignedUrl } from "@/lib/upload"
@@ -20,31 +20,43 @@ const STATUS_TEXT: Record<Doc["status"], string> = {
   expired: "Expired: upload a new one",
 }
 
-export function DocumentUploader({ type, hint }: { type: DocType; hint: string }) {
+export function DocumentUploader({ type, hint, docs = [] }: { type: DocType; hint: string; docs?: Doc[] }) {
   const input = useRef<HTMLInputElement>(null)
   const router = useRouter()
   const [pending, start] = useTransition()
   const [error, setError] = useState<string | null>(null)
+  const [done, setDone] = useState(false)
+  const mine = docs.filter((d) => d.type === type)
 
   function upload(file: File) {
     setError(null)
+    setDone(false)
     start(async () => {
-      const blob = await shrinkImage(file, 2000)
-      const contentType = blob.type || file.type
-      const ticket = await createDocumentUpload({ type, contentType, size: blob.size })
-      if (!ticket.ok) return setError(ticket.message)
-      const uploaded = await uploadToSignedUrl("caregiver-documents", ticket.path, ticket.token, blob)
-      if (!uploaded) return setError("The upload stopped. Check your connection and try again.")
-      const saved = await recordDocument({ type, path: ticket.path })
-      if (!saved.ok) return setError(saved.message ?? "We could not save the document.")
-      if (input.current) input.current.value = ""
-      router.refresh()
+      try {
+        const blob = await shrinkImage(file, 2000)
+        const contentType = blob.type || file.type
+        const ticket = await createDocumentUpload({ type, contentType, size: blob.size })
+        if (!ticket.ok) return setError(ticket.message)
+        const uploaded = await uploadToSignedUrl("caregiver-documents", ticket.path, ticket.token, blob)
+        if (!uploaded) return setError("The upload stopped. Check your connection and try again.")
+        const saved = await recordDocument({ type, path: ticket.path })
+        if (!saved.ok) return setError(saved.message ?? "We could not save the document.")
+        setDone(true)
+        router.refresh()
+      } catch {
+        setError("Something went wrong with the upload. Refresh the page and try again.")
+      } finally {
+        if (input.current) input.current.value = ""
+      }
     })
   }
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="font-bold">{DOCUMENT_LABEL[type]}</p>
+      <p className="flex items-center gap-2 font-bold">
+        {DOCUMENT_LABEL[type]}
+        {mine.length > 0 && <CheckCircle2 aria-label="Uploaded" className="size-5 text-primary" />}
+      </p>
       <p className="text-base text-muted-foreground">{hint}</p>
       <input
         ref={input}
@@ -54,16 +66,24 @@ export function DocumentUploader({ type, hint }: { type: DocType; hint: string }
         className="sr-only"
         onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
       />
+      {mine.length > 0 && <DocumentList docs={mine} />}
       <Button type="button" variant="outline" className="self-start" loading={pending} onClick={() => input.current?.click()}>
         <Upload aria-hidden />
-        {pending ? "Uploading" : `Upload ${DOCUMENT_LABEL[type].toLowerCase()}`}
+        {pending ? "Uploading" : mine.length ? "Upload another" : `Upload ${DOCUMENT_LABEL[type].toLowerCase()}`}
       </Button>
+      {done && !pending && (
+        <p role="status" className="flex items-center gap-2 font-bold text-primary">
+          <CheckCircle2 aria-hidden className="size-5" />
+          Uploaded. Our team will check it.
+        </p>
+      )}
       {error && <FormMessage tone="error">{error}</FormMessage>}
     </div>
   )
 }
 
 export function DocumentList({ docs }: { docs: Doc[] }) {
+  // Shown under each uploader, and at the end for types without one.
   const router = useRouter()
   const [busy, start] = useTransition()
   const [error, setError] = useState<string | null>(null)

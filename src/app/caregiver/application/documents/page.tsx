@@ -6,6 +6,9 @@ import { ConsentAndContinue } from "@/components/caregiver/consent-and-continue"
 import { getMissing, getMyCaregiver } from "@/lib/caregiver/data"
 import { stepHref } from "@/lib/caregiver/steps"
 
+// Each uploader lists its own files; anything else uploaded (from before) is listed at the end.
+const SHOWN = new Set(["id", "caregiver_certificate", "bls_certificate", "certificate", "police_certificate"])
+
 export const metadata: Metadata = { title: "Documents and references | Caregiver application | Loving Keepers" }
 
 export default async function DocumentsStep() {
@@ -30,14 +33,16 @@ export default async function DocumentsStep() {
     >
       <Panel title="Documents">
         <div className="flex flex-col gap-6">
-          <DocumentUploader type="id" hint="Required. NIN slip, national ID card, international passport, driver's licence or voter's card." />
-          <DocumentUploader type="caregiver_certificate" hint="Required. A certificate from a caregiving course or training programme." />
+          <DocumentUploader docs={docs ?? []} type="id" hint="Required. NIN slip, national ID card, international passport, driver's licence or voter's card." />
+          <DocumentUploader docs={docs ?? []} type="caregiver_certificate" hint="Required. A certificate from a caregiving course or training programme." />
           <DocumentUploader
+            docs={docs ?? []}
             type="bls_certificate"
             hint="Required. A current Basic Life Support (BLS) or CPR certificate. If you don't have one yet, take a BLS course before you apply."
           />
-          <DocumentUploader type="certificate" hint="Optional. Any other training, such as childcare, first aid or special-needs support." />
+          <DocumentUploader docs={docs ?? []} type="certificate" hint="Optional. Any other training, such as childcare, first aid or special-needs support." />
           <DocumentUploader
+            docs={docs ?? []}
             type="police_certificate"
             hint="Optional, but recommended. Caregivers with a police character certificate have a higher chance of being hired."
           />
@@ -57,10 +62,12 @@ export default async function DocumentsStep() {
               Apply for a police character certificate (opens possap.gov.ng)
             </a>
           </div>
-          <div>
-            <h3 className="mb-2 font-bold">Uploaded</h3>
-            <DocumentList docs={docs ?? []} />
-          </div>
+          {(docs ?? []).some((d) => !SHOWN.has(d.type)) && (
+            <div>
+              <h3 className="mb-2 font-bold">Other uploads</h3>
+              <DocumentList docs={(docs ?? []).filter((d) => !SHOWN.has(d.type))} />
+            </div>
+          )}
         </div>
       </Panel>
       <Panel title="Two references">
