@@ -54,10 +54,10 @@ export function AppShell({
   return (
     <div className={cn("flex min-h-dvh flex-col bg-bg lg:pl-68", bar && "max-lg:[--tabbar:4.25rem]")}>
       {/* Side menu: laptops and desktops */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-68 flex-col gap-6 overflow-y-auto bg-sidebar p-5 text-white lg:flex">
-        <Wordmark href={home} tone="white" className="text-lg" />
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-68 flex-col gap-6 overflow-y-auto border-r border-line bg-card p-5 text-foreground lg:flex">
+        <Wordmark href={home} className="text-lg" />
         {action && (
-          <Link href={action.href} className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 font-bold text-sidebar hover:bg-mist">
+          <Link href={action.href} className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 font-bold text-white hover:bg-primary/90">
             <Plus aria-hidden className="size-5" />
             {action.label}
           </Link>
@@ -72,11 +72,11 @@ export function AppShell({
                   <Link
                     href={t.href}
                     aria-current={on ? "page" : undefined}
-                    className={cn("flex min-h-11 items-center gap-3 rounded-xl px-3 transition-colors", on ? "bg-white/15 font-bold text-white" : "text-white/75 hover:bg-white/10 hover:text-white")}
+                    className={cn("flex min-h-11 items-center gap-3 rounded-xl px-3 transition-colors", on ? "bg-primary/10 font-bold text-primary" : "text-muted-foreground hover:bg-mist hover:text-foreground")}
                   >
                     <Icon aria-hidden className="size-5 shrink-0" />
                     <span className="flex-1">{t.label}</span>
-                    {!!t.badge && <span className="min-w-5 rounded-full bg-white px-1.5 text-center text-xs font-bold text-sidebar">{t.badge}</span>}
+                    {!!t.badge && <span className="min-w-5 rounded-full bg-destructive px-1.5 text-center text-xs font-bold text-white">{t.badge}</span>}
                   </Link>
                 </li>
               )
@@ -84,21 +84,21 @@ export function AppShell({
           </ul>
         </nav>
         <div className="mt-auto flex flex-col gap-3">
-          <Link href="/faq" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-white/75 hover:bg-white/10 hover:text-white">
+          <Link href="/faq" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-muted-foreground hover:bg-mist hover:text-foreground">
             <LifeBuoy aria-hidden className="size-5" />
             Help
           </Link>
-          <div className="rounded-xl bg-white/10 p-2">
+          <div className="rounded-xl bg-mist p-2">
             <div className="flex items-center gap-3 p-1">
-              <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-white/15 font-bold">
+              <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-white">
                 {initials || "?"}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-bold">{name}</span>
-                {subtitle && <span className="block truncate text-sm text-white/65">{subtitle}</span>}
+                {subtitle && <span className="block truncate text-sm text-muted-foreground">{subtitle}</span>}
               </span>
             </div>
-            <div className="mt-1 [&_button]:text-white/80 [&_button:hover]:bg-white/10 [&_button:hover]:text-white">{signOut}</div>
+            <div className="mt-1">{signOut}</div>
           </div>
         </div>
       </aside>
