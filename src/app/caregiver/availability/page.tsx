@@ -1,24 +1,25 @@
 import type { Metadata } from "next"
-import { Panel } from "@/components/caregiver/wizard-shell"
+import { CalendarDays, CalendarOff } from "lucide-react"
 import { AvailabilityEditor } from "@/components/caregiver/availability-editor"
 import { BlockedDates } from "@/components/caregiver/blocked-dates"
+import { Card } from "@/components/family/page-ui"
 import { loadAvailability } from "@/lib/caregiver/data"
 
-export const metadata: Metadata = { title: "Working times and days off | Loving Keepers" }
+export const metadata: Metadata = { title: "My week | Loving Keepers" }
 
 export default async function AvailabilityPage() {
   const { slots, blocks } = await loadAvailability()
   return (
     <>
-      <h1 className="text-3xl">Working times and days off</h1>
-      <p className="mt-3 text-muted-foreground">We only offer you bookings inside these times.</p>
-      <div className="mt-8 flex flex-col gap-8">
-        <Panel title="Your usual week">
+      <h1 className="text-3xl">My week</h1>
+      <p className="mt-1 text-muted-foreground">We only offer you bookings inside your working times, and never on your days off.</p>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <Card title="Working times" icon={CalendarDays}>
           <AvailabilityEditor initial={slots} />
-        </Panel>
-        <Panel title="Days off">
+        </Card>
+        <Card title="Days off" icon={CalendarOff} className="lg:sticky lg:top-24">
           <BlockedDates blocks={blocks} />
-        </Panel>
+        </Card>
       </div>
     </>
   )

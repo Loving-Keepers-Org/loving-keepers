@@ -34,10 +34,10 @@ export function BlockedDates({ blocks }: { blocks: { id: string; starts_on: stri
       {blocks.length ? (
         <ul className="flex flex-col gap-2">
           {blocks.map((b) => (
-            <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-mist px-3 py-2">
-              <span>
-                {b.starts_on === b.ends_on ? fmt(b.starts_on) : `${fmt(b.starts_on)} to ${fmt(b.ends_on)}`}
-                {b.reason && <span className="text-muted-foreground"> · {b.reason}</span>}
+            <li key={b.id} className="flex items-center justify-between gap-2 rounded-xl bg-mist py-2 pr-1 pl-3">
+              <span className="min-w-0">
+                <span className="block font-bold">{b.starts_on === b.ends_on ? fmt(b.starts_on) : `${fmt(b.starts_on)} to ${fmt(b.ends_on)}`}</span>
+                {b.reason && <span className="block truncate text-base text-muted-foreground">{b.reason}</span>}
               </span>
               <Button
                 type="button"
@@ -54,9 +54,10 @@ export function BlockedDates({ blocks }: { blocks: { id: string; starts_on: stri
         <p className="text-muted-foreground">No days off added. Add days you cannot work, such as travel or exams.</p>
       )}
 
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4 border-t border-line pt-5">
+        <p className="font-bold">Add days off</p>
         {result?.message && <FormMessage tone="error">{result.message}</FormMessage>}
-        <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+        <div className="grid gap-4 [&>*]:min-w-0">
           <Field id="startsOn" label="First day off" error={errors.startsOn?.message}>
             {(a) => <Controller control={form.control} name="startsOn" render={({ field }) => <DatePicker {...a} value={field.value} onChange={field.onChange} min={today} max={addDays(today, 365)} />} />}
           </Field>
@@ -67,7 +68,7 @@ export function BlockedDates({ blocks }: { blocks: { id: string; starts_on: stri
         <Field id="reason" label="Reason (optional)" hint="Only our team sees this.">
           {(a) => <Input {...a} maxLength={200} {...form.register("reason")} />}
         </Field>
-        <Button type="submit" variant="outline" className="self-start" loading={pending}>
+        <Button type="submit" variant="outline" className="w-full" loading={pending}>
           Add days off
         </Button>
       </form>
