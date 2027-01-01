@@ -15,6 +15,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <AppShell
       home="/account"
       name={access.session.profile.full_name}
+      subtitle="Customer account"
       tabs={[
         { href: "/account", label: "Home", icon: "home" },
         { href: "/account/bookings", label: "Bookings", icon: "bookings", badge: waiting, also: ["/account/requests", "/account/quotes"] },

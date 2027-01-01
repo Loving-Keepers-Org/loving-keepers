@@ -2,12 +2,13 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Banknote, CalendarClock, CalendarDays, ClipboardList, Home, Inbox, Plus, Receipt, UserRound, Users, type LucideIcon } from "lucide-react"
+import { Banknote, CalendarClock, CalendarDays, ClipboardList, Home, Inbox, LifeBuoy, Plus, Receipt, UserRound, Users, type LucideIcon } from "lucide-react"
 import { cn } from "cn"
 import { Wordmark } from "@/components/brand/wordmark"
 
-// The frame for the family and caregiver areas: a top bar with the main sections on wide screens,
-// and a tab bar along the bottom on phones, where caregivers mostly use the app.
+// The frame for the customer and caregiver areas. Laptops and desktops: a dark teal menu down the
+// left side. Phones and tablets: a dark top bar and a tab bar along the bottom, where caregivers
+// mostly use the app.
 
 const ICONS = { home: Home, offers: Inbox, today: CalendarClock, earnings: Banknote, week: CalendarDays, plus: Plus, bookings: ClipboardList, people: Users, payments: Receipt, account: UserRound } satisfies Record<string, LucideIcon>
 
@@ -22,6 +23,7 @@ function isOn(path: string, tab: AppTab, home: string) {
 export function AppShell({
   home,
   name,
+  subtitle,
   tabs,
   action,
   menu = [],
@@ -30,10 +32,12 @@ export function AppShell({
 }: {
   home: string
   name: string
+  /** Under the name in the side menu, e.g. "Customer account". */
+  subtitle?: string
   tabs: AppTab[]
-  /** A main button in the top bar, such as "Request care". */
+  /** The main button, such as "Request care". */
   action?: { href: string; label: string }
-  /** Links in the account menu, above "Sign out". */
+  /** Links in the phone account menu, above "Log out". */
   menu?: { href: string; label: string }[]
   signOut: React.ReactNode
   children: React.ReactNode
@@ -48,31 +52,61 @@ export function AppShell({
   const bar = tabs.length > 1
 
   return (
-    <div className={cn("flex min-h-dvh flex-col bg-bg", bar && "max-lg:[--tabbar:4.25rem]")}>
-      <header className="sticky top-0 z-40 bg-sidebar text-white">
+    <div className={cn("flex min-h-dvh flex-col bg-bg lg:pl-68", bar && "max-lg:[--tabbar:4.25rem]")}>
+      {/* Side menu: laptops and desktops */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-68 flex-col gap-6 overflow-y-auto bg-sidebar p-5 text-white lg:flex">
+        <Wordmark href={home} tone="white" className="text-lg" />
+        {action && (
+          <Link href={action.href} className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 font-bold text-sidebar hover:bg-mist">
+            <Plus aria-hidden className="size-5" />
+            {action.label}
+          </Link>
+        )}
+        <nav aria-label="Main">
+          <ul className="flex flex-col gap-1">
+            {tabs.map((t) => {
+              const on = isOn(path, t, home)
+              const Icon = ICONS[t.icon]
+              return (
+                <li key={t.href}>
+                  <Link
+                    href={t.href}
+                    aria-current={on ? "page" : undefined}
+                    className={cn("flex min-h-11 items-center gap-3 rounded-xl px-3 transition-colors", on ? "bg-white/15 font-bold text-white" : "text-white/75 hover:bg-white/10 hover:text-white")}
+                  >
+                    <Icon aria-hidden className="size-5 shrink-0" />
+                    <span className="flex-1">{t.label}</span>
+                    {!!t.badge && <span className="min-w-5 rounded-full bg-white px-1.5 text-center text-xs font-bold text-sidebar">{t.badge}</span>}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+        <div className="mt-auto flex flex-col gap-3">
+          <Link href="/faq" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-white/75 hover:bg-white/10 hover:text-white">
+            <LifeBuoy aria-hidden className="size-5" />
+            Help
+          </Link>
+          <div className="rounded-xl bg-white/10 p-2">
+            <div className="flex items-center gap-3 p-1">
+              <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-white/15 font-bold">
+                {initials || "?"}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-bold">{name}</span>
+                {subtitle && <span className="block truncate text-sm text-white/65">{subtitle}</span>}
+              </span>
+            </div>
+            <div className="mt-1 [&_button]:text-white/80 [&_button:hover]:bg-white/10 [&_button:hover]:text-white">{signOut}</div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Top bar: phones and tablets */}
+      <header className="sticky top-0 z-40 bg-sidebar text-white lg:hidden">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center gap-4 px-4 sm:px-6">
           <Wordmark href={home} tone="white" className="text-lg" />
-          {bar && (
-            <nav aria-label="Main" className="ml-4 hidden lg:block">
-              <ul className="flex gap-1">
-                {tabs.map((t) => {
-                  const on = isOn(path, t, home)
-                  return (
-                    <li key={t.href}>
-                      <Link
-                        href={t.href}
-                        aria-current={on ? "page" : undefined}
-                        className={cn("inline-flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-white/10", on ? "bg-white/15 font-bold text-white" : "text-white/75 hover:text-white")}
-                      >
-                        {t.label}
-                        {!!t.badge && <span className="min-w-5 rounded-full bg-white px-1.5 text-center text-xs font-bold text-sidebar">{t.badge}</span>}
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
-            </nav>
-          )}
           <div className="ml-auto flex items-center gap-2">
             {action && (
               <Link href={action.href} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 font-bold whitespace-nowrap text-sidebar hover:bg-mist">
@@ -102,7 +136,7 @@ export function AppShell({
         </div>
       </header>
 
-      <main className={cn("mx-auto w-full max-w-5xl flex-1 px-4 pt-6 sm:px-6 lg:pt-8", bar ? "pb-28 lg:pb-16" : "pb-16")}>{children}</main>
+      <main className={cn("mx-auto w-full max-w-5xl flex-1 px-4 pt-6 sm:px-6 lg:px-10 lg:pt-8", bar ? "pb-28 lg:pb-16" : "pb-16")}>{children}</main>
 
       {bar && (
         <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">

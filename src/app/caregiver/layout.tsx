@@ -26,7 +26,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     ]
   }
   return (
-    <AppShell home="/caregiver" name={access.session.profile.full_name} tabs={tabs} signOut={<MenuSignOut />}>
+    <AppShell home="/caregiver" name={access.session.profile.full_name} subtitle={approved ? "Caregiver" : "Caregiver applicant"} tabs={tabs} signOut={<MenuSignOut />}>
       {children}
       <SupportChat area="caregiver" />
     </AppShell>
