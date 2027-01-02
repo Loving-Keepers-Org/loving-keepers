@@ -203,3 +203,24 @@ export const CARE_PACKAGE_DETAIL: Record<string, CarePackageDetail> = {
     note: "Made for families living outside Nigeria, but anyone can book it. Cards issued outside Nigeria pay the international payment fee.",
   },
 }
+
+/** Each service's own page: /services/elderly-care and so on. Keyed by service code. */
+export const SERVICE_SLUG: Record<string, string> = {
+  companionship: "elderly-care",
+  personal_care: "personal-care",
+  childcare: "childcare",
+  postpartum: "mother-and-baby-support",
+  special_needs_companion: "special-needs-care",
+  domestic_help: "daily-living-help",
+  appointment_accompaniment: "hospital-support",
+}
+
+/** The page for a service, or the services page section when it has no page of its own. */
+export function serviceHref(code: string): string {
+  const slug = SERVICE_SLUG[code]
+  return slug ? `/services/${slug}` : `/services#${code}`
+}
+
+export function serviceCodeForSlug(slug: string): string | undefined {
+  return Object.entries(SERVICE_SLUG).find(([, s]) => s === slug)?.[0]
+}

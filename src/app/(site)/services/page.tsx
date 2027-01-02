@@ -1,12 +1,12 @@
 import Image from "next/image"
 import Link from "next/link"
-import { X } from "lucide-react"
-import { CallToAction, CarePackageCards, CheckList, MoreLink, NonClinicalNotice, PageIntro } from "@/components/site/blocks"
+import { CallToAction, CarePackageCards, MoreLink, NonClinicalNotice, PageIntro } from "@/components/site/blocks"
 import { CUSTOM_PLACEMENT_HREF, HOSPITAL_SUPPORT_HREF } from "@/components/site/links"
 import { primaryButton, secondaryButton } from "@/components/site/site-header"
-import { HOSPITAL_SERVICE, SERVICE_DETAIL, SERVICE_GROUPS } from "@/content/services"
-import { formatNaira } from "@/lib/money"
-import { getPublicRates, type PublicRates } from "@/lib/public/rates"
+import { HOSPITAL_SERVICE, SERVICE_DETAIL, SERVICE_GROUPS, serviceHref } from "@/content/services"
+import { fromLine } from "@/lib/public/from-price"
+import { ServiceDetailBody } from "@/components/site/service-detail"
+import { getPublicRates } from "@/lib/public/rates"
 import { pageMetadata } from "@/lib/site/metadata"
 import { servicePhoto } from "@/lib/site/service-photos"
 
@@ -18,19 +18,6 @@ export const metadata = pageMetadata({
     "Elderly care and companionship, personal care, childcare, mother and baby support, special-needs support, daily living help, hospital accompaniment and custom caregiver placement in Nigeria.",
   path: "/services",
 })
-
-type Service = PublicRates["services"][number]
-
-/** "From ₦18,000 a day", from the service's own plans. */
-function fromLine(rates: PublicRates | null, code: string) {
-  if (!rates) return null
-  const plans = rates.packages.filter((p) => p.serviceCode === code || p.serviceCode === null)
-  const daily = plans.filter((p) => p.kind === "shift")
-  const pool = daily.length ? daily : plans
-  if (!pool.length) return null
-  const low = pool.reduce((a, b) => (b.priceKobo < a.priceKobo ? b : a))
-  return `From ${formatNaira(low.priceKobo)} ${low.kind === "monthly" ? "a month" : low.kind === "weekly" ? "a week" : "a day"}`
-}
 
 export default async function ServicesPage() {
   const rates = await getPublicRates()
@@ -63,7 +50,7 @@ export default async function ServicesPage() {
             <p className="mt-2 font-bold text-white/90">{hospital.name}</p>
             <p className="mt-4 max-w-[60ch] text-lg text-white/85">{SERVICE_DETAIL[hospital.code]?.intro ?? hospital.description}</p>
             <div className="mt-8">
-              <ServiceDetailBody service={hospital} tone="dark" />
+              <ServiceDetailBody code={hospital.code} description={hospital.description} tone="dark" />
             </div>
             <p className="mt-6 text-white/85">
               Day shift: 12 hours. Night shift: 12 hours. Round-the-clock care: two caregivers on separate 12-hour shifts.
@@ -87,15 +74,20 @@ export default async function ServicesPage() {
           <article key={s.code} id={s.code} className="scroll-mt-4 grid gap-6 rounded-[20px] bg-surface p-6 ring-1 ring-line sm:p-8 lg:grid-cols-[1fr_1.5fr]">
             <div>
               <Image src={servicePhoto(s.code)} alt="" placeholder="blur" sizes="(min-width: 1024px) 400px, 100vw" className="aspect-[3/2] w-full rounded-xl object-cover" />
-              <h2 className="mt-5 text-2xl sm:text-3xl">{s.name}</h2>
+              <h2 className="mt-5 text-2xl sm:text-3xl">
+                <Link href={serviceHref(s.code)} className="underline-offset-4 hover:underline">{s.name}</Link>
+              </h2>
               {fromLine(rates, s.code) && <p className="mt-2 font-bold">{fromLine(rates, s.code)}</p>}
               <p className="mt-3">{SERVICE_DETAIL[s.code]?.intro ?? s.description}</p>
               {s.needsReview && <p className="mt-3 text-muted-foreground">Our team reviews the request with you before matching.</p>}
               <Link href={`/book?service=${s.code}`} className={`${secondaryButton} mt-6`}>
                 Book this service
               </Link>
+              <div className="mt-4">
+                <MoreLink href={serviceHref(s.code)}>More about {s.name.toLowerCase()}</MoreLink>
+              </div>
             </div>
-            <ServiceDetailBody service={s} />
+            <ServiceDetailBody code={s.code} description={s.description} />
           </article>
         ))}
 
@@ -141,33 +133,5 @@ export default async function ServicesPage() {
         secondary={{ href: "/pricing", label: "See prices" }}
       />
     </>
-  )
-}
-
-function ServiceDetailBody({ service, tone = "light" }: { service: Service; tone?: "light" | "dark" }) {
-  const detail = SERVICE_DETAIL[service.code]
-  if (!detail) return <p>{service.description}</p>
-  const muted = tone === "dark" ? "text-white/80" : "text-muted-foreground"
-  return (
-    <div>
-      <div className="grid gap-6 sm:grid-cols-2">
-        <div>
-          <h3 className="font-bold">Possible support includes</h3>
-          <CheckList className="mt-3" tone={tone === "dark" ? "inherit" : "accent"} items={detail.includes} />
-        </div>
-        <div>
-          <h3 className="font-bold">Not included</h3>
-          <ul className="mt-3 flex flex-col gap-3">
-            {detail.notIncluded.map((n) => (
-              <li key={n} className={`flex gap-3 ${muted}`}>
-                <X aria-hidden className="mt-1 size-5 shrink-0" />
-                {n}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      {detail.note && <p className={`mt-6 ${muted}`}>{detail.note}</p>}
-    </div>
   )
 }

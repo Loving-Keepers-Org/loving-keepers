@@ -12,6 +12,8 @@ export const NAV = [
 export const MORE = [
   { href: "/faq", label: "Questions" },
   { href: "/about", label: "About us" },
+  { href: "/blog", label: "Blog" },
+  { href: "/care-in", label: "Where we provide care" },
 ] as const
 
 export const LEGAL = [
@@ -38,7 +40,7 @@ export type ServiceGroupMenu = { title: string; icon: MenuIcon; links: MenuLink[
 export const SERVICES_SIDE: MenuLink[] = [
   { href: "/services", label: "All services", description: "What each service includes", icon: "prices" },
   { href: "/services#care-packages", label: "Care packages", description: "Combined monthly care, one caregiver", icon: "circle" },
-  { href: "/services#appointment_accompaniment", label: "Hospital support", description: "Appointments and bedside company", icon: "packages" },
+  { href: "/services/hospital-support", label: "Hospital support", description: "Appointments and bedside company", icon: "packages" },
   { href: "/build-your-care", label: "Build your care", description: "Any mix of help, any schedule", icon: "steps" },
   { href: "/custom-placement", label: "Custom caregiver placement", description: "Long-term, live-in or relocation", icon: "home" },
   { href: "/pricing", label: "Pricing", description: "Daily, weekly and monthly prices", icon: "estimate" },
@@ -48,7 +50,9 @@ export const HOW_IT_WORKS_MENU: MenuLink[] = [
   { href: "/how-it-works", label: "How booking works", description: "From your request to the first visit", icon: "steps" },
   { href: "/how-it-works#from-abroad", label: "Booking from abroad", description: "Arrange care for a parent in Nigeria", icon: "abroad" },
   { href: "/how-it-works#care-circle", label: "Family Care Circle", description: "Extra updates for families far away", icon: "circle" },
+  { href: "/care-in", label: "Where we provide care", description: "The areas open for bookings now", icon: "home" },
   { href: "/faq", label: "Questions", description: "Payments, cancelling, what if plans change", icon: "questions" },
+  { href: "/blog", label: "Blog", description: "Guides and advice on care at home", icon: "about" },
   { href: "/about", label: "About us", description: "Who we are and how we work", icon: "about" },
 ]
 

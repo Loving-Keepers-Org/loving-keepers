@@ -21,7 +21,7 @@ function addDays(iso: string, days: number) {
 }
 
 // The public booking flow. Anyone can fill it in; an account is needed only to send it.
-export default async function BookPage({ searchParams }: { searchParams: Promise<{ resume?: string; service?: string }> }) {
+export default async function BookPage({ searchParams }: { searchParams: Promise<{ resume?: string; service?: string; area?: string }> }) {
   const params = await searchParams
   const resume = params.resume === "1"
   const session = await getSession()
@@ -91,6 +91,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
     <BookingFlow
       rates={flowRates}
       initialService={typeof params.service === "string" ? params.service : undefined}
+      initialArea={typeof params.area === "string" && /^[0-9a-f-]{36}$/i.test(params.area) ? params.area : undefined}
       minDate={addDays(today, Math.ceil(rates.minLeadTimeHours / 24))}
       reviewMinDate={addDays(today, Math.ceil(rates.reviewLeadTimeHours / 24))}
       maxDate={addDays(today, rates.maxAdvanceDays)}

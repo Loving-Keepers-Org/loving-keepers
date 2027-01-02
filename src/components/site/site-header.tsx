@@ -1,5 +1,5 @@
 import { getPublicRates } from "@/lib/public/rates"
-import { SERVICE_GROUPS } from "@/content/services"
+import { SERVICE_GROUPS, serviceHref } from "@/content/services"
 import { HeaderBar } from "./header-bar"
 import type { MenuIcon, ServiceGroupMenu } from "./links"
 
@@ -20,7 +20,7 @@ export async function SiteHeader() {
     icon: GROUP_ICON(g.title),
     links: g.codes.flatMap((code) => {
       const s = byCode.get(code)
-      return s ? [{ href: `/services#${code}`, label: s.name }] : []
+      return s ? [{ href: serviceHref(code), label: s.name }] : []
     }),
   }))
   return <HeaderBar services={services} />

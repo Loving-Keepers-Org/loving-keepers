@@ -175,6 +175,7 @@ export function BookingFlow({
   account,
   resume,
   initialService,
+  initialArea,
 }: {
   rates: FlowRates
   minDate: string
@@ -185,6 +186,8 @@ export function BookingFlow({
   resume: boolean
   /** From /book?service=…, e.g. the "Request hospital support" buttons. */
   initialService?: string
+  /** An open LGA's id, from a "care in" page: the location starts there. */
+  initialArea?: string
 }) {
   const router = useRouter()
   const [draft, setDraft] = useState<BookingDraft>(EMPTY)
@@ -256,6 +259,8 @@ export function BookingFlow({
       setStep(0)
       setPicking(true)
     }
+    const startArea = initialArea && rates.areas.find((a) => a.id === initialArea && a.open)
+    if (startArea && !resume) setDraft((d) => (d.areaId ? d : { ...d, areaId: startArea.id }))
     setLoaded(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

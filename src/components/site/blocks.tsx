@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { formatNaira } from "@/lib/money"
 import { PACKAGE_KINDS, PACKAGE_KIND_LABEL } from "@/lib/packages"
 import { percent, rateCardLayout, type CancellationRule, type PublicRates } from "@/lib/public/rates"
-import { CARE_PACKAGE_DETAIL, SERVICE_GROUPS } from "@/content/services"
+import { CARE_PACKAGE_DETAIL, SERVICE_GROUPS, serviceHref } from "@/content/services"
 import { ChildIcon, HomeHelpIcon, OlderParentIcon } from "@/components/brand/care-icons"
 import { primaryButton, secondaryButton } from "./site-header"
 import { BOOK_CARE_HREF } from "./links"
@@ -136,7 +136,7 @@ export function ServiceGroups({ rates, linkToDetail = false }: { rates: PublicRa
                 <li key={s.code}>
                   <p className="flex flex-col">
                     {linkToDetail ? (
-                      <Link href={`/services#${s.code}`} className="font-bold underline-offset-4 hover:underline">
+                      <Link href={serviceHref(s.code)} className="font-bold underline-offset-4 hover:underline">
                         {s.name}
                       </Link>
                     ) : (

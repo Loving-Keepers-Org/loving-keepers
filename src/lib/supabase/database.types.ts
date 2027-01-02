@@ -205,6 +205,72 @@ export type Database = {
           },
         ]
       }
+      blog_posts: {
+        Row: {
+          author_profile_id: string | null
+          content: NonNullable<Json>
+          cover_alt: string
+          cover_path: string | null
+          created_at: string
+          excerpt: string
+          id: string
+          published_at: string | null
+          reading_minutes: number
+          seo_description: string
+          seo_title: string
+          slug: string
+          status: Database["public"]["Enums"]["blog_post_status"]
+          tags: string[]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_profile_id?: string | null
+          content?: NonNullable<Json>
+          cover_alt?: string
+          cover_path?: string | null
+          created_at?: string
+          excerpt?: string
+          id?: string
+          published_at?: string | null
+          reading_minutes?: number
+          seo_description?: string
+          seo_title?: string
+          slug: string
+          status?: Database["public"]["Enums"]["blog_post_status"]
+          tags?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          author_profile_id?: string | null
+          content?: NonNullable<Json>
+          cover_alt?: string
+          cover_path?: string | null
+          created_at?: string
+          excerpt?: string
+          id?: string
+          published_at?: string | null
+          reading_minutes?: number
+          seo_description?: string
+          seo_title?: string
+          slug?: string
+          status?: Database["public"]["Enums"]["blog_post_status"]
+          tags?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_posts_author_profile_id_fkey"
+            columns: ["author_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_requests: {
         Row: {
           area_id: string | null
@@ -3984,6 +4050,7 @@ export type Database = {
     }
     Enums: {
       age_band: "infant" | "child" | "teen" | "adult" | "older_adult"
+      blog_post_status: "draft" | "published"
       booking_status:
         | "awaiting_payment"
         | "confirmed"
@@ -4207,6 +4274,7 @@ export const Constants = {
   public: {
     Enums: {
       age_band: ["infant", "child", "teen", "adult", "older_adult"],
+      blog_post_status: ["draft", "published"],
       booking_status: [
         "awaiting_payment",
         "confirmed",

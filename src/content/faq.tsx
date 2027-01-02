@@ -27,7 +27,13 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
     },
     {
       q: "Where do you operate?",
-      a: "We confirm service locations and caregiver availability when you book. Contact us to check whether we can arrange care in your area.",
+      a: (
+        <>
+          We open an area once enough caregivers there have passed our checks.{" "}
+          <Link href="/care-in">See the areas open now</Link>. If yours isn&apos;t listed, start a request and choose it: you
+          can join the waiting list and we&apos;ll email you when it opens.
+        </>
+      ),
     },
     {
       q: "Are the caregivers employed by Loving Keepers?",
@@ -141,7 +147,7 @@ export function faqGroups(rates: PublicRates | null): QAGroup[] {
       a: (
         <>
           Yes. We offer non-clinical appointment accompaniment and bedside companionship, subject to the hospital&apos;s
-          rules and caregiver availability. <Link href="/services#appointment_accompaniment">Hospital support</Link>.
+          rules and caregiver availability. <Link href="/services/hospital-support">Hospital support</Link>.
         </>
       ),
     },

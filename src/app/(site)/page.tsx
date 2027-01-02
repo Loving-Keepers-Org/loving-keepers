@@ -8,7 +8,7 @@ import { CareQuiz, type QuizAudience, type QuizRates } from "@/components/site/c
 import { BECOME_CAREGIVER_HREF, BOOK_CARE_HREF, CUSTOM_PLACEMENT_HREF, HOSPITAL_SUPPORT_HREF } from "@/components/site/links"
 import { primaryButton, secondaryButton } from "@/components/site/site-header"
 import { faqGroups } from "@/content/faq"
-import { HOSPITAL_SERVICE, SERVICE_DETAIL } from "@/content/services"
+import { HOSPITAL_SERVICE, SERVICE_DETAIL, serviceHref } from "@/content/services"
 import { formatNaira } from "@/lib/money"
 import { getPublicRates, type PublicRates } from "@/lib/public/rates"
 import { servicePhoto } from "@/lib/site/service-photos"
@@ -234,7 +234,7 @@ function Hospital({ rates }: { rates: PublicRates | null }) {
             <Link href={HOSPITAL_SUPPORT_HREF} className={primaryButton}>
               Request hospital support
             </Link>
-            <MoreLink href={`/services#${HOSPITAL_SERVICE}`}>Learn more</MoreLink>
+            <MoreLink href={serviceHref(HOSPITAL_SERVICE)}>Learn more</MoreLink>
           </div>
         </div>
         <Image
@@ -267,7 +267,7 @@ function Services({ rates }: { rates: PublicRates | null }) {
                 <Image src={servicePhoto(s.code)} alt="" placeholder="blur" sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="aspect-[3/2] w-full object-cover" />
                 <div className="flex flex-1 flex-col p-6">
                   <h3 className="text-xl">
-                    <Link href={`/services#${s.code}`} className="underline-offset-4 hover:underline">
+                    <Link href={serviceHref(s.code)} className="underline-offset-4 hover:underline">
                       {s.name}
                     </Link>
                   </h3>

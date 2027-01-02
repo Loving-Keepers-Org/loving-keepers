@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   ListOrdered,
   MapPin,
+  Newspaper,
   Menu,
   Settings,
   ShieldAlert,
@@ -68,6 +69,7 @@ const GROUPS: { title: string; links: NavLink[] }[] = [
     title: "Setup",
     links: [
       { href: "/admin/areas", label: "Areas", icon: MapPin },
+      { href: "/admin/blog", label: "Blog", icon: Newspaper },
       { href: "/admin/settings", label: "Settings", icon: Settings },
       { href: "/admin/audit", label: "Audit log", icon: History },
     ],
