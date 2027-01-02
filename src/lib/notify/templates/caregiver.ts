@@ -119,6 +119,56 @@ export const caregiverTemplates = {
     sms: "Loving Keepers: your checks are done. Our team will phone you to arrange your interview.",
   }),
 
+  // Booked (or moved) in Admin › Caregivers. The place and notes stay out of the text message.
+  interview_scheduled: (p: Payload): Rendered => {
+    const moved = p.b("changed")
+    const video = p.s("mode") === "video"
+    return {
+      subject: moved ? `Your interview has moved: ${when(p.s("start_at"))}` : `Your interview: ${when(p.s("start_at"))}`,
+      text: email(
+        p.hello,
+        moved
+          ? `We have changed your interview and short practical assessment. The new time is ${when(p.s("start_at"))}.`
+          : `Your interview and short practical assessment are booked for ${when(p.s("start_at"))}. It takes about an hour.`,
+        video
+          ? `It is a video call. At the time, join here: ${p.s("place", "the link we send you")}\nUse a phone or laptop with a camera, somewhere quiet with good light. Keep your ID close: we will ask to see it at the start.`
+          : `Where: ${p.s("place", "we will send you the address")}\nPlease arrive a few minutes early.`,
+        p.s("details") ? `Please note: ${p.s("details")}` : "Please bring your original ID and your certificates, and wear comfortable clothes.",
+        `If you can't make this time, contact us as soon as you can: ${SITE}/contact`,
+        `You can also see the details on your dashboard: ${SITE}/caregiver`,
+        signOff,
+      ),
+      sms: `Loving Keepers: your interview ${moved ? "has moved to" : "is booked for"} ${when(p.s("start_at"))}${video ? " (video call)" : ""}. Details in your email and at ${SITE}/caregiver`,
+    }
+  },
+
+  interview_cancelled: (p: Payload): Rendered => ({
+    subject: "Your interview is cancelled",
+    text: email(
+      p.hello,
+      `Your interview on ${when(p.s("start_at"))} is cancelled. Our team will contact you to arrange a new time.`,
+      `${SITE}/caregiver`,
+      signOff,
+    ),
+    sms: `Loving Keepers: your interview on ${when(p.s("start_at"))} is cancelled. We'll contact you to arrange a new time.`,
+  }),
+
+  interview_reminder: (p: Payload): Rendered => {
+    const video = p.s("mode") === "video"
+    return {
+      subject: `Reminder: your interview, ${when(p.s("start_at"))}`,
+      text: email(
+        p.hello,
+        `A reminder that your interview and short practical assessment are at ${when(p.s("start_at"))}.`,
+        video ? `Join the video call here: ${p.s("place", "the link in your booking email")}` : `Where: ${p.s("place", "the address in your booking email")}`,
+        p.s("details") ? `Please note: ${p.s("details")}` : "Please bring your original ID and your certificates.",
+        `If you can't make it, contact us now: ${SITE}/contact`,
+        signOff,
+      ),
+      sms: `Loving Keepers: reminder, your interview is at ${when(p.s("start_at"))}${video ? " (video call)" : ""}. Details: ${SITE}/caregiver`,
+    }
+  },
+
   caregiver_rejected: (p: Payload): Rendered => ({
     subject: "Your Loving Keepers application",
     text: email(

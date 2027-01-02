@@ -72,7 +72,7 @@ export async function loadApplicant(id: string) {
     .eq("id", id)
     .maybeSingle()
   if (!cg) return null
-  const [docs, refs, checks, services, slots, events, consent, checklist] = await Promise.all([
+  const [docs, refs, checks, services, slots, events, consent, checklist, interview] = await Promise.all([
     db.from("caregiver_documents").select("*").eq("caregiver_id", id).order("created_at", { ascending: false }),
     db.from("caregiver_references").select("*").eq("caregiver_id", id).order("created_at"),
     db.from("caregiver_checks").select("*, profiles:checked_by(full_name)").eq("caregiver_id", id).order("created_at", { ascending: false }),
@@ -89,6 +89,7 @@ export async function loadApplicant(id: string) {
       .limit(1)
       .maybeSingle(),
     cg.application_submitted_at ? db.rpc("caregiver_checklist", { p_caregiver_id: id }) : Promise.resolve({ data: [] as { stage: Stage; item: string; done: boolean }[] }),
+    db.from("caregiver_interviews").select("id, starts_at, mode, place, details").eq("caregiver_id", id).eq("status", "scheduled").maybeSingle(),
   ])
   const photoUrl = cg.photo_path ? (await db.storage.from("caregiver-photos").createSignedUrl(cg.photo_path, 600)).data?.signedUrl ?? null : null
   return {
@@ -102,6 +103,7 @@ export async function loadApplicant(id: string) {
     events: events.data ?? [],
     consent: consent.data,
     checklist: checklist.data ?? [],
+    interview: interview.data,
   }
 }
 export type Applicant = NonNullable<Awaited<ReturnType<typeof loadApplicant>>>

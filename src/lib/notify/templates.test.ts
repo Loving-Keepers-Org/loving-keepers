@@ -146,6 +146,9 @@ describe("every template", () => {
         "care_circle_joined",
         "care_circle_left",
         "caregiver_interview",
+        "interview_scheduled",
+        "interview_cancelled",
+        "interview_reminder",
         "caregiver_rejected",
         "caregiver_replaced_family",
         "caregiver_suspended",
@@ -187,6 +190,19 @@ describe("every template", () => {
       expect(sms).not.toContain("rude")
       expect(sms).not.toContain("Bishop")
     }
+  })
+
+  it("tells a caregiver where their interview is, but keeps the place out of the text", () => {
+    const booked = { ...sample, mode: "in_person", place: "12 Admiralty Way, Lekki", details: "Bring your BLS card" }
+    const m = render("interview_scheduled", booked)!
+    expect(m.text).toContain("12 Admiralty Way, Lekki")
+    expect(m.text).toContain("Bring your BLS card")
+    expect(m.sms).not.toContain("Admiralty")
+    const moved = render("interview_scheduled", { ...booked, changed: true })!
+    expect(moved.subject).toMatch(/has moved/)
+    const video = render("interview_reminder", { ...booked, mode: "video", place: "https://meet.example.test/x" })!
+    expect(video.text).toContain("https://meet.example.test/x")
+    expect(video.sms).toContain("video call")
   })
 
   it("puts the receipt details in the family's confirmation", () => {

@@ -793,6 +793,7 @@ export type Database = {
           notes: string
           provider_ref: string | null
           result: Database["public"]["Enums"]["check_result"]
+          scores: Json | null
           updated_at: string
         }
         ComputedFields: never
@@ -806,6 +807,7 @@ export type Database = {
           notes?: string
           provider_ref?: string | null
           result?: Database["public"]["Enums"]["check_result"]
+          scores?: Json | null
           updated_at?: string
         }
         Update: {
@@ -818,6 +820,7 @@ export type Database = {
           notes?: string
           provider_ref?: string | null
           result?: Database["public"]["Enums"]["check_result"]
+          scores?: Json | null
           updated_at?: string
         }
         Relationships: [
@@ -886,6 +889,61 @@ export type Database = {
           {
             foreignKeyName: "caregiver_documents_reviewed_by_fkey"
             columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      caregiver_interviews: {
+        Row: {
+          caregiver_id: string
+          created_at: string
+          created_by: string | null
+          details: string
+          id: string
+          mode: string
+          place: string
+          starts_at: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          caregiver_id: string
+          created_at?: string
+          created_by?: string | null
+          details?: string
+          id?: string
+          mode: string
+          place: string
+          starts_at: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          caregiver_id?: string
+          created_at?: string
+          created_by?: string | null
+          details?: string
+          id?: string
+          mode?: string
+          place?: string
+          starts_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregiver_interviews_caregiver_id_fkey"
+            columns: ["caregiver_id"]
+            isOneToOne: false
+            referencedRelation: "caregivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caregiver_interviews_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]

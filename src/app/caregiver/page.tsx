@@ -97,6 +97,53 @@ async function IdCheckPanel({ returned }: { returned: boolean }) {
   )
 }
 
+/** The caregiver's booked interview, if there is one coming up. */
+async function InterviewPanel() {
+  const { caregiver, supabase } = await getMyCaregiver()
+  if (!["applied", "checks", "interview"].includes(caregiver.status)) return null
+  const { data: iv } = await supabase
+    .from("caregiver_interviews")
+    .select("starts_at, mode, place, details")
+    .eq("caregiver_id", caregiver.id)
+    .eq("status", "scheduled")
+    .gte("starts_at", new Date(Date.now() - 2 * 3_600_000).toISOString())
+    .maybeSingle()
+  if (!iv) return null
+  const when = new Intl.DateTimeFormat("en-NG", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" }).format(new Date(iv.starts_at))
+  const video = iv.mode === "video"
+  return (
+    <Panel title="Your interview">
+      <p className="flex items-start gap-2 text-lg font-bold">
+        <CalendarCheck aria-hidden className="mt-1 size-5 shrink-0 text-accent" />
+        {when}
+      </p>
+      <p className="mt-1 text-muted-foreground">Your interview and a short practical assessment. It takes about an hour.</p>
+      <p className="mt-3 flex items-start gap-2">
+        <MapPin aria-hidden className="mt-1 size-5 shrink-0 text-accent" />
+        {video ? (
+          <span>
+            Video call:{" "}
+            <a href={iv.place} target="_blank" rel="noopener noreferrer" className="font-bold break-all underline underline-offset-4">
+              join here at the time
+            </a>
+            . Use a phone or laptop with a camera, and keep your ID close.
+          </span>
+        ) : (
+          <span>{iv.place}</span>
+        )}
+      </p>
+      {iv.details && <p className="mt-3 whitespace-pre-line">{iv.details}</p>}
+      <p className="mt-3 text-muted-foreground">
+        Can&apos;t make it?{" "}
+        <Link href="/contact" className={textLink}>
+          Contact us
+        </Link>{" "}
+        as soon as you can.
+      </p>
+    </Panel>
+  )
+}
+
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-2xl bg-card p-5 ring-1 ring-line sm:p-6">
@@ -368,6 +415,7 @@ export default async function CaregiverHome({ searchParams }: { searchParams: Pr
             )}
 
             <IdCheckPanel returned={id_check === "done"} />
+            <InterviewPanel />
 
             {approved && (
               <section aria-labelledby="offers-h">

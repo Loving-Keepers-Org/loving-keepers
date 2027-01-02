@@ -12,6 +12,7 @@ import { lagosDate, lagosDateTime } from "@/lib/dates"
 import { OpenFile } from "@/components/admin/caregiver-controls"
 import { ReviewQueue } from "@/components/admin/review/queue"
 import { ReviewPanel, type CheckItem, type DocItem, type ReviewData } from "@/components/admin/review/review-panel"
+import { evaluate, sheetSchema } from "@/lib/admin/assessment"
 
 export const metadata: Metadata = { title: "Applicant | Loving Keepers admin" }
 
@@ -38,6 +39,10 @@ const TABS = [
 type Tab = (typeof TABS)[number]["key"]
 
 const hhmm = (t: string) => t.slice(0, 5)
+const parseSheet = (scores: unknown) => {
+  const r = sheetSchema.safeParse(scores)
+  return r.success ? r.data : null
+}
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -80,6 +85,14 @@ export default async function ApplicantPage({ params, searchParams }: { params: 
       doc: d && { id: d.id, path: d.storage_path, status: d.status, note: d.review_note, expiresOn: d.expires_on && lagosDate(d.expires_on), uploaded: lagosDate(d.created_at) },
     }
   }
+  // The latest practical sheet, if it was recorded as a pass, may rule some services out.
+  const atRiskServices = () => {
+    const latest = a.checks.find((c) => c.check_type === "practical")
+    const sheet = latest?.result === "passed" ? parseSheet(latest.scores) : null
+    if (!sheet) return []
+    const codes = evaluate(sheet).servicesAtRisk
+    return a.services.filter((s) => codes.includes(s.service_code)).map((s) => s.id)
+  }
   const optionalTypes = [...new Set(a.docs.map((d) => d.type).filter((t) => !REQUIRED_DOCS.some((r) => r.type === t)))]
   const data: ReviewData = {
     caregiverId: id,
@@ -92,11 +105,22 @@ export default async function ApplicantPage({ params, searchParams }: { params: 
         type: c.type,
         label: c.label,
         done: Boolean(done.get(c.item)),
-        latest: l ? { result: l.result, notes: l.notes, when: lagosDate(l.checked_at ?? l.created_at), by: l.profiles?.full_name ?? null } : null,
+        latest: l ? { result: l.result, notes: l.notes, when: lagosDate(l.checked_at ?? l.created_at), by: l.profiles?.full_name ?? null, sheet: parseSheet(l.scores) } : null,
       }
     }),
     refs: a.refs.map((r) => ({ id: r.id, name: r.name, relationship: r.relationship, phone: r.phone, called: r.contacted_at })),
-    services: a.services.map((s) => ({ id: s.id, name: names[s.service_code] ?? s.service_code, status: s.status })),
+    services: a.services.map((s) => ({ id: s.id, code: s.service_code, name: names[s.service_code] ?? s.service_code, status: s.status })),
+    interview: a.interview && {
+      id: a.interview.id,
+      startsAt: a.interview.starts_at,
+      label: lagosDateTime(a.interview.starts_at),
+      local: new Date(new Date(a.interview.starts_at).getTime() + 3_600_000).toISOString().slice(0, 16),
+      mode: a.interview.mode === "video" ? "video" : "in_person",
+      place: a.interview.place,
+      details: a.interview.details,
+      past: new Date(a.interview.starts_at).getTime() < Date.now(),
+    },
+    atRisk: atRiskServices(),
     next: nextRow && nextRow.id !== id ? { id: nextRow.id, name: nextRow.name } : null,
   }
   const name = cg.profiles?.full_name || "No name yet"
