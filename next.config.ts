@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   // Pin the project root: there are other lockfiles higher up on this machine.
   outputFileTracingRoot: path.join(__dirname),
   poweredByHeader: false,
+  // Preview images drawn on request (per service, area and post) read these fonts at run time.
+  outputFileTracingIncludes: { "/**": ["./src/assets/fonts/*.woff"] },
   // Blog pictures live in the public blog-images bucket.
   images: { remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/blog-images/**" }] },
   async headers() {
