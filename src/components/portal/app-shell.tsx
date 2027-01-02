@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { Banknote, CalendarClock, CalendarDays, ClipboardList, Home, Inbox, LifeBuoy, Plus, Receipt, UserRound, Users, type LucideIcon } from "lucide-react"
 import { cn } from "cn"
 import { Wordmark } from "@/components/brand/wordmark"
+import { NotificationBell, NotificationsProvider } from "@/components/notifications/bell"
 
 // The frame for the customer and caregiver areas. Laptops and desktops: a dark teal menu down the
 // left side. Phones and tablets: a dark top bar and a tab bar along the bottom, where caregivers
@@ -28,6 +29,7 @@ export function AppShell({
   action,
   menu = [],
   signOut,
+  unread,
   children,
 }: {
   home: string
@@ -40,6 +42,8 @@ export function AppShell({
   /** Links in the phone account menu, above "Log out". */
   menu?: { href: string; label: string }[]
   signOut: React.ReactNode
+  /** Unread notifications when the page loaded; the bell keeps it up to date. */
+  unread: number
   children: React.ReactNode
 }) {
   const path = usePathname()
@@ -52,10 +56,14 @@ export function AppShell({
   const bar = tabs.length > 1
 
   return (
+    <NotificationsProvider initialUnread={unread} home={home}>
     <div className={cn("flex min-h-dvh flex-col bg-bg lg:pl-68", bar && "max-lg:[--tabbar:4.25rem]")}>
       {/* Side menu: laptops and desktops */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-68 flex-col gap-6 overflow-y-auto border-r border-line bg-card p-5 text-foreground lg:flex">
-        <Wordmark href={home} className="text-lg" />
+        <div className="flex items-center justify-between gap-2">
+          <Wordmark href={home} className="text-lg" />
+          <NotificationBell place="menu" />
+        </div>
         {action && (
           <Link href={action.href} className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 font-bold text-white hover:bg-primary/90">
             <Plus aria-hidden className="size-5" />
@@ -105,14 +113,16 @@ export function AppShell({
 
       {/* Top bar: phones and tablets */}
       <header className="sticky top-0 z-40 bg-sidebar text-white lg:hidden">
-        <div className="mx-auto flex h-16 w-full max-w-5xl items-center gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 w-full max-w-5xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
           <Wordmark href={home} tone="white" className="text-lg" />
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <NotificationBell place="bar" tone="dark" />
             {action && (
-              <Link href={action.href} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 font-bold whitespace-nowrap text-sidebar hover:bg-mist">
+              <Link href={action.href} aria-label={action.label} className="inline-flex size-11 items-center justify-center gap-1.5 rounded-full bg-white font-bold whitespace-nowrap text-sidebar hover:bg-mist min-[440px]:w-auto min-[440px]:px-4">
                 <Plus aria-hidden className="size-5" />
-                <span className="sm:hidden">{action.label.split(" ")[0]}</span>
-                <span className="hidden sm:inline">{action.label}</span>
+                {/* Just the plus on narrow phones, so the bell and account menu still fit. */}
+                <span aria-hidden className="hidden min-[440px]:inline sm:hidden">{action.label.split(" ")[0]}</span>
+                <span aria-hidden className="hidden sm:inline">{action.label}</span>
               </Link>
             )}
             <details className="group relative">
@@ -160,5 +170,6 @@ export function AppShell({
         </nav>
       )}
     </div>
+    </NotificationsProvider>
   )
 }

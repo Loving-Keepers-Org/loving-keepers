@@ -5,7 +5,6 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
   Banknote,
-  Bell,
   Briefcase,
   CalendarCheck,
   ClipboardList,
@@ -28,6 +27,7 @@ import {
 } from "lucide-react"
 import { cn } from "cn"
 import { Wordmark } from "@/components/brand/wordmark"
+import { NotificationBell, NotificationsProvider } from "@/components/notifications/bell"
 
 type NavLink = { href: string; label: string; icon: LucideIcon }
 
@@ -163,7 +163,7 @@ function Panel({ current, counts, name, role, signOut, onClose }: { current: str
 const dateLabel = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "long", day: "numeric", month: "long" })
 
 /** The admin app frame: a fixed sidebar on wide screens, a drawer on phones, and a top bar. */
-export function AdminChrome({ name, role, counts, signOut, children }: { name: string; role: string; counts: Counts; signOut: React.ReactNode; children: React.ReactNode }) {
+export function AdminChrome({ name, role, counts, unread, signOut, children }: { name: string; role: string; counts: Counts; unread: number; signOut: React.ReactNode; children: React.ReactNode }) {
   const path = usePathname()
   const section = sectionFor(path)
   const [open, setOpen] = useState(false)
@@ -178,9 +178,14 @@ export function AdminChrome({ name, role, counts, signOut, children }: { name: s
       document.body.style.overflow = ""
     }
   }, [open])
-  const alerts = counts.issues + counts.inbox
+
+  const pinned = [
+    ...(counts.issues ? [{ label: `${counts.issues} open ${counts.issues === 1 ? "issue" : "issues"}`, href: "/admin/issues" }] : []),
+    ...(counts.inbox ? [{ label: `${counts.inbox} ${counts.inbox === 1 ? "chat" : "chats"} waiting`, href: "/admin/inbox" }] : []),
+  ]
 
   return (
+    <NotificationsProvider initialUnread={unread} home="/admin" pinned={pinned}>
     <div className="min-h-dvh bg-bg lg:pl-64">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block">
         <Panel current={section.href} counts={counts} name={name} role={role} signOut={signOut} />
@@ -204,19 +209,13 @@ export function AdminChrome({ name, role, counts, signOut, children }: { name: s
           <span className="font-bold">{section.label}</span>
         </p>
         <span className="hidden text-muted-foreground md:inline">{dateLabel.format(new Date())}</span>
-        <Link
-          href={counts.issues ? "/admin/issues" : "/admin/inbox"}
-          className="relative inline-flex size-11 items-center justify-center rounded-full hover:bg-mist"
-          aria-label={alerts ? `${counts.issues} open issues and ${counts.inbox} chats waiting` : "No alerts"}
-        >
-          <Bell aria-hidden className="size-5" />
-          {alerts > 0 && <span className="absolute top-1.5 right-1.5 min-w-5 rounded-full bg-destructive px-1 text-center text-xs font-bold text-white">{alerts}</span>}
-        </Link>
+        <NotificationBell place="header" />
       </header>
 
       <main className="px-4 pt-6 pb-16 sm:px-6 lg:px-10 lg:pt-8">
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
     </div>
+    </NotificationsProvider>
   )
 }

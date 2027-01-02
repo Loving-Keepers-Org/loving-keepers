@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_notifications: {
+        Row: {
+          created_at: string
+          dedupe_key: string
+          id: string
+          payload: NonNullable<Json>
+          profile_id: string
+          read_at: string | null
+          template: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dedupe_key: string
+          id?: string
+          payload?: NonNullable<Json>
+          profile_id: string
+          read_at?: string | null
+          template: string
+        }
+        Update: {
+          created_at?: string
+          dedupe_key?: string
+          id?: string
+          payload?: NonNullable<Json>
+          profile_id?: string
+          read_at?: string | null
+          template?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_notifications_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
