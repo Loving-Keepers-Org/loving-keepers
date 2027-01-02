@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useState } from "react"
 import { cn } from "cn"
 import { STAGE_LABEL } from "@/lib/admin/pipeline"
-import { QUEUE_FILTERS, type QueueFilter, type QueueRow } from "@/lib/admin/review"
+import { QUEUE_FILTERS, type QueueFilter, type QueueRow } from "@/lib/admin/review-queue"
 
 function daysAgo(iso: string) {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)

@@ -5,19 +5,12 @@ import type { Stage } from "./pipeline"
 
 // Data for the caregiver review screen: the queue on the left and one applicant's checklist on the right.
 
-export type QueueFilter = "waiting" | "approved" | "suspended" | "rejected" | "draft"
-export const QUEUE_FILTERS: { key: QueueFilter; label: string }[] = [
-  { key: "waiting", label: "Waiting" },
-  { key: "approved", label: "Approved" },
-  { key: "suspended", label: "Suspended" },
-  { key: "rejected", label: "Rejected" },
-  { key: "draft", label: "Not sent" },
-]
+import { type QueueFilter, type QueueRow } from "./review-queue"
+export { QUEUE_FILTERS, type QueueFilter, type QueueRow } from "./review-queue"
 const WAITING: Stage[] = ["applied", "checks", "interview"]
 /** Checklist items that come from the review itself; "service_approved" is decided when approving. */
 export const CHECK_ITEMS = ["id_document_verified", "caregiver_certificate_verified", "bls_certificate_verified", "id_check", "address_check", "reference_check", "interview", "practical"] as const
 
-export type QueueRow = { id: string; name: string; area: string | null; status: Stage; since: string; done: number | null; total: number }
 
 export const queueCounts = cache(async (): Promise<Record<QueueFilter, number>> => {
   const db = await createClient()
