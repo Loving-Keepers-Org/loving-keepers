@@ -1,342 +1,262 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Check, X } from "lucide-react"
+import { ChevronLeft, MapPin } from "lucide-react"
+import { cn } from "cn"
 import { requireArea } from "@/lib/auth/session"
-import { createClient } from "@/lib/supabase/server"
 import { serviceNames } from "@/lib/admin/data"
-import { CHECK_LABEL, CHECKLIST_LABEL, STAGE_LABEL, STAGES, type Stage } from "@/lib/admin/pipeline"
+import { CHECK_LABEL, STAGE_LABEL, type Stage } from "@/lib/admin/pipeline"
+import { CHECK_ITEMS, filterFor, loadApplicant, loadQueue, queueCounts } from "@/lib/admin/review"
 import { AGE_BAND_LABEL, DOCUMENT_LABEL, ageOn, lagosToday } from "@/lib/validation/caregiver"
 import { lagosDate, lagosDateTime } from "@/lib/dates"
-import {
-  CheckForm,
-  DocumentReview,
-  OpenFile,
-  ReferenceCall,
-  ServiceDecision,
-  StageMover,
-} from "@/components/admin/caregiver-controls"
+import { OpenFile } from "@/components/admin/caregiver-controls"
+import { ReviewQueue } from "@/components/admin/review/queue"
+import { ReviewPanel, type CheckItem, type DocItem, type ReviewData } from "@/components/admin/review/review-panel"
 
 export const metadata: Metadata = { title: "Applicant | Loving Keepers admin" }
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0]
-const DOC_STATUS = { uploaded: "Waiting for review", verified: "Verified", rejected: "Rejected", expired: "Expired" } as const
-const SERVICE_STATUS = { pending: "Waiting for review", approved: "Approved", rejected: "Not approved" } as const
-const RESULT = { pending: "Waiting on result", passed: "Passed", failed: "Failed" } as const
+const RESULT = { pending: "Started, waiting on result", passed: "Passed", failed: "Failed" } as const
+const REQUIRED_DOCS = [
+  { type: "id", item: "id_document_verified" },
+  { type: "caregiver_certificate", item: "caregiver_certificate_verified" },
+  { type: "bls_certificate", item: "bls_certificate_verified" },
+] as const
+const CHECKS: { type: CheckItem["type"]; item: string; label: string }[] = [
+  { type: "id", item: "id_check", label: "ID check" },
+  { type: "address", item: "address_check", label: "Address check" },
+  { type: "reference", item: "reference_check", label: "References" },
+  { type: "interview", item: "interview", label: "Interview" },
+  { type: "practical", item: "practical", label: "Practical assessment" },
+]
+const TABS = [
+  { key: "checklist", label: "Checklist" },
+  { key: "application", label: "Application" },
+  { key: "history", label: "History" },
+] as const
+type Tab = (typeof TABS)[number]["key"]
 
 const hhmm = (t: string) => t.slice(0, 5)
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mt-6 rounded-xl bg-card p-6" aria-labelledby={title.replace(/\W+/g, "-").toLowerCase()}>
-      <h2 id={title.replace(/\W+/g, "-").toLowerCase()} className="text-xl">
-        {title}
-      </h2>
-      <div className="mt-4">{children}</div>
-    </section>
-  )
-}
-
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-1 py-2 sm:grid-cols-[12rem_1fr]">
+    <div className="grid gap-1 py-2.5 sm:grid-cols-[11rem_1fr]">
       <dt className="font-bold">{label}</dt>
       <dd>{children}</dd>
     </div>
   )
 }
 
-function Done({ done, label }: { done: boolean; label: string }) {
-  return (
-    <li className="flex items-start gap-2">
-      {done ? (
-        <Check aria-hidden className="mt-0.5 size-5 shrink-0 text-primary" />
-      ) : (
-        <X aria-hidden className="mt-0.5 size-5 shrink-0 text-destructive" />
-      )}
-      <span>
-        <span className="sr-only">{done ? "Done: " : "Not done: "}</span>
-        {label}
-      </span>
-    </li>
-  )
-}
-
-export default async function ApplicantPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ApplicantPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const access = await requireArea("admin")
   if (!access.allowed) return null
   const { id } = await params
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound()
+  const rawTab = (await searchParams).tab
+  const tab: Tab = TABS.some((t) => t.key === rawTab) ? (rawTab as Tab) : "checklist"
 
-  const supabase = await createClient()
-  const { data: cg } = await supabase
-    .from("caregivers")
-    .select("*, profiles(full_name, phone, email, phone_verified), service_areas(name)")
-    .eq("id", id)
-    .maybeSingle()
-  if (!cg) notFound()
-
-  const [docs, refs, checks, services, slots, events, consent, checklist, names] = await Promise.all([
-    supabase.from("caregiver_documents").select("*").eq("caregiver_id", id).order("created_at"),
-    supabase.from("caregiver_references").select("*").eq("caregiver_id", id).order("created_at"),
-    supabase.from("caregiver_checks").select("*, profiles:checked_by(full_name)").eq("caregiver_id", id).order("created_at", { ascending: false }),
-    supabase.from("caregiver_services").select("*").eq("caregiver_id", id).order("created_at"),
-    supabase.from("availability").select("weekday, start_time, end_time").eq("caregiver_id", id).order("start_time"),
-    supabase
-      .from("caregiver_status_events")
-      .select("*, profiles:actor_id(full_name)")
-      .eq("caregiver_id", id)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("consents")
-      .select("given_at, wording_version")
-      .eq("profile_id", cg.profile_id)
-      .eq("subject", "background_checks")
-      .is("withdrawn_at", null)
-      .order("given_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    cg.application_submitted_at
-      ? supabase.rpc("caregiver_checklist", { p_caregiver_id: id })
-      : Promise.resolve({ data: [] as { stage: Stage; item: string; done: boolean }[] }),
-    serviceNames(),
-  ])
-
-  const name = cg.profiles?.full_name || "No name yet"
+  const a = await loadApplicant(id)
+  if (!a) notFound()
+  const { cg } = a
   const stage = cg.status as Stage
   const submitted = Boolean(cg.application_submitted_at)
-  const stageInfo = STAGES.find((s) => s.key === stage)!
-  const checkItems = (checklist.data ?? []).filter((i) => i.stage === "checks")
-  const interviewItems = (checklist.data ?? []).filter((i) => i.stage === "interview")
+  const filter = filterFor(stage, submitted)
+  const [rows, counts, names] = await Promise.all([loadQueue(filter), queueCounts(), serviceNames()])
+
+  const done = new Map(a.checklist.map((c) => [c.item, c.done]))
+  const doneCount = CHECK_ITEMS.filter((i) => done.get(i)).length
+  const at = rows.findIndex((r) => r.id === id)
+  const nextRow = at >= 0 ? rows[at + 1] : rows.find((r) => r.id !== id)
+
+  const latestDoc = (type: string) => a.docs.find((d) => d.type === type) ?? null
+  const docItem = (type: string, required: boolean, item?: string): DocItem => {
+    const d = latestDoc(type)
+    return {
+      key: type,
+      label: DOCUMENT_LABEL[type as keyof typeof DOCUMENT_LABEL] ?? "Document",
+      required,
+      done: item ? Boolean(done.get(item)) : d?.status === "verified",
+      doc: d && { id: d.id, path: d.storage_path, status: d.status, note: d.review_note, expiresOn: d.expires_on && lagosDate(d.expires_on), uploaded: lagosDate(d.created_at) },
+    }
+  }
+  const optionalTypes = [...new Set(a.docs.map((d) => d.type).filter((t) => !REQUIRED_DOCS.some((r) => r.type === t)))]
+  const data: ReviewData = {
+    caregiverId: id,
+    stage,
+    submitted,
+    docs: [...REQUIRED_DOCS.map((r) => docItem(r.type, true, r.item)), ...optionalTypes.map((t) => docItem(t, false))],
+    checks: CHECKS.map((c) => {
+      const l = a.checks.find((x) => x.check_type === c.type)
+      return {
+        type: c.type,
+        label: c.label,
+        done: Boolean(done.get(c.item)),
+        latest: l ? { result: l.result, notes: l.notes, when: lagosDate(l.checked_at ?? l.created_at), by: l.profiles?.full_name ?? null } : null,
+      }
+    }),
+    refs: a.refs.map((r) => ({ id: r.id, name: r.name, relationship: r.relationship, phone: r.phone, called: r.contacted_at })),
+    services: a.services.map((s) => ({ id: s.id, name: names[s.service_code] ?? s.service_code, status: s.status })),
+    next: nextRow && nextRow.id !== id ? { id: nextRow.id, name: nextRow.name } : null,
+  }
+  const name = cg.profiles?.full_name || "No name yet"
 
   return (
     <>
-      <p>
-        <Link
-          href={`/admin/caregivers?stage=${submitted ? stage : "draft"}`}
-          className="inline-flex min-h-11 items-center underline underline-offset-4"
-        >
-          Back to {submitted ? STAGE_LABEL[stage] : "started applications"}
-        </Link>
-      </p>
-      <h1 className="text-3xl">{name}</h1>
-      <p className="mt-2 text-lg">
-        <span className="rounded-md bg-mist px-2 py-1 font-bold">{submitted ? STAGE_LABEL[stage] : "Not sent yet"}</span>{" "}
-        <span className="text-muted-foreground">{submitted ? stageInfo.description : `On step ${cg.application_step} of the form`}</span>
-      </p>
+      <h1 className="sr-only">Caregivers</h1>
+      <div className="grid overflow-hidden rounded-xl bg-card ring-1 ring-line lg:h-[calc(100vh-6rem)] lg:grid-cols-[320px_1fr]">
+        <div className="hidden min-h-0 border-r border-line lg:block">
+          <ReviewQueue filter={filter} rows={rows} counts={counts} currentId={id} />
+        </div>
 
-      {submitted && (
-        <Section title="Next step">
-          {(stage === "checks" || stage === "interview") && (
-            <div className="mb-6 grid gap-6 sm:grid-cols-2">
-              <div>
-                <h3 className="font-bold">Before the interview</h3>
-                <ul className="mt-2 flex flex-col gap-1">
-                  {checkItems.map((i) => (
-                    <Done key={i.item} done={i.done} label={CHECKLIST_LABEL[i.item] ?? i.item} />
-                  ))}
-                </ul>
-              </div>
-              {stage === "interview" && (
-                <div>
-                  <h3 className="font-bold">Before approval</h3>
-                  <ul className="mt-2 flex flex-col gap-1">
-                    {interviewItems.map((i) => (
-                      <Done key={i.item} done={i.done} label={CHECKLIST_LABEL[i.item] ?? i.item} />
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
-          <StageMover caregiverId={id} from={stage} />
-        </Section>
-      )}
-
-      <Section title="About">
-        <dl className="divide-y divide-border">
-          <Row label="Phone">
-            {cg.profiles?.phone ?? "Not given"}
-            {cg.profiles?.phone && !cg.profiles.phone_verified && " (not verified)"}
-          </Row>
-          <Row label="Email">{cg.profiles?.email ?? "Not given"}</Row>
-          <Row label="Photo">
-            {cg.photo_path ? <OpenFile bucket="caregiver-photos" path={cg.photo_path} label="View photo" /> : "Not uploaded"}
-          </Row>
-          <Row label="Age">
-            {cg.date_of_birth ? `${ageOn(cg.date_of_birth, lagosToday())} (born ${lagosDate(cg.date_of_birth)})` : "Not given"}
-          </Row>
-          <Row label="Experience">{cg.years_experience == null ? "Not given" : `${cg.years_experience} years`}</Row>
-          <Row label="Languages">{cg.languages.join(", ") || "Not given"}</Row>
-          <Row label="Cares for">
-            {cg.age_groups.map((a) => AGE_BAND_LABEL[a]).join(", ") || "Not given"}
-          </Row>
-          <Row label="Area">
-            {cg.service_areas?.name ?? "Not chosen"}, travels up to {cg.travel_radius_km} km
-          </Row>
-          <Row label="About them">
-            <span className="whitespace-pre-line">{cg.bio || "Not written"}</span>
-          </Row>
-          <Row label="Check consent">
-            {consent.data ? `Given ${lagosDateTime(consent.data.given_at)} (wording ${consent.data.wording_version})` : "Not given"}
-          </Row>
-          <Row label="Application">
-            {cg.application_submitted_at ? `Sent ${lagosDateTime(cg.application_submitted_at)}` : "Not sent"}
-          </Row>
-          {cg.agreement_accepted_at && (
-            <Row label="Agreement">
-              Version {cg.agreement_version} accepted {lagosDateTime(cg.agreement_accepted_at)}
-            </Row>
-          )}
-          <Row label="Payouts">
-            {cg.paystack_subaccount_code || cg.paystack_recipient_code ? `${cg.bank_name} account ending ${cg.account_last4}` : "Not set up"}
-          </Row>
-        </dl>
-      </Section>
-
-      <Section title="Documents">
-        {!docs.data?.length ? (
-          <p className="text-muted-foreground">No documents uploaded.</p>
-        ) : (
-          <ul className="flex flex-col gap-6">
-            {docs.data.map((d) => (
-              <li key={d.id} className="flex flex-col gap-3 border-b border-border pb-6 last:border-0 last:pb-0">
-                <div className="flex flex-wrap items-center gap-x-4">
-                  <span className="font-bold">{DOCUMENT_LABEL[d.type]}</span>
-                  <span className="text-muted-foreground">
-                    {DOC_STATUS[d.status]} · uploaded {lagosDate(d.created_at)}
-                    {d.expires_on && ` · expires ${lagosDate(d.expires_on)}`}
-                  </span>
-                  <OpenFile bucket="caregiver-documents" path={d.storage_path} label="Open document" />
-                </div>
-                <DocumentReview
-                  caregiverId={id}
-                  documentId={d.id}
-                  status={d.status}
-                  reviewNote={d.review_note}
-                  expiresOn={d.expires_on}
+        <div className="min-h-0 overflow-y-auto">
+          <div className="px-5 pt-5 sm:px-6">
+            <Link href={`/admin/caregivers?show=${filter}`} className="-ml-1 inline-flex min-h-11 items-center gap-1 font-bold lg:hidden">
+              <ChevronLeft aria-hidden className="size-5" /> All applicants
+            </Link>
+            <div className="flex flex-wrap items-start gap-4">
+              {cg.photo_path && (
+                <OpenFile
+                  bucket="caregiver-photos"
+                  path={cg.photo_path}
+                  title={`Photo of ${name}`}
+                  className="inline-flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-lg font-bold text-primary ring-2 ring-primary/20 hover:ring-primary focus-visible:outline-3 focus-visible:outline-ring"
+                  // eslint-disable-next-line @next/next/no-img-element
+                  label={a.photoUrl ? <img src={a.photoUrl} alt="View photo" className="size-full object-cover" /> : <span aria-label="View photo">{name.slice(0, 1)}</span>}
                 />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-
-      <Section title="References">
-        {!refs.data?.length ? (
-          <p className="text-muted-foreground">No references given.</p>
-        ) : (
-          <ul className="flex flex-col gap-6">
-            {refs.data.map((r) => (
-              <li key={r.id} className="flex flex-col gap-3 border-b border-border pb-6 last:border-0 last:pb-0">
-                <div>
-                  <p className="font-bold">{r.name}</p>
-                  <p>
-                    {r.relationship} ·{" "}
-                    <a href={`tel:${r.phone}`} className="underline underline-offset-4">
-                      {r.phone}
-                    </a>
-                  </p>
-                  <p className="text-muted-foreground">
-                    {r.contacted_at ? `Called ${lagosDateTime(r.contacted_at)}` : "Not called yet"}
-                  </p>
-                </div>
-                <ReferenceCall caregiverId={id} referenceId={r.id} called={Boolean(r.contacted_at)} />
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mt-4 text-muted-foreground">
-          After calling, record a reference check below as passed or failed, with what they said in the notes. Caregivers cannot see checks.
-        </p>
-      </Section>
-
-      <Section title="Checks">
-        {checks.data?.length ? (
-          <ul className="mb-6 flex flex-col gap-2">
-            {checks.data.map((c) => (
-              <li key={c.id} className="rounded-md bg-mist px-3 py-2">
-                <span className="font-bold">
-                  {CHECK_LABEL[c.check_type]}: {RESULT[c.result]}
-                </span>
-                <span className="block text-muted-foreground">
-                  {c.checked_at ? lagosDateTime(c.checked_at) : lagosDateTime(c.created_at)}
-                  {c.profiles?.full_name && ` by ${c.profiles.full_name}`}
-                  {c.provider_ref && ` · ref ${c.provider_ref}`}
-                </span>
-                {c.notes && <span className="block whitespace-pre-line">{c.notes}</span>}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mb-6 text-muted-foreground">No checks recorded yet.</p>
-        )}
-        <h3 className="mb-3 font-bold">Record a check</h3>
-        <CheckForm caregiverId={id} />
-      </Section>
-
-      <Section title="Services">
-        <p className="mb-4 text-muted-foreground">
-          Approve each service on its own. Offers only go to caregivers for services approved here.
-        </p>
-        {!services.data?.length ? (
-          <p className="text-muted-foreground">No services chosen.</p>
-        ) : (
-          <ul className="flex flex-col gap-6">
-            {services.data.map((s) => (
-              <li key={s.id} className="flex flex-col gap-3 border-b border-border pb-6 last:border-0 last:pb-0">
-                <p>
-                  <span className="font-bold">{names[s.service_code] ?? s.service_code}</span>{" "}
-                  <span className="text-muted-foreground">
-                    {SERVICE_STATUS[s.status]}
-                    {s.approved_at && s.status === "approved" && ` ${lagosDate(s.approved_at)}`}
-                  </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <h2 className="text-3xl">{name}</h2>
+                <p className="text-muted-foreground">
+                  <MapPin aria-hidden className="mr-1 inline size-4" />
+                  {cg.service_areas?.name ?? "No area"} · {submitted ? `Applied ${lagosDate(cg.application_submitted_at!)}` : `Not sent · on step ${cg.application_step}`}
+                  {cg.profiles?.phone && (
+                    <>
+                      {" · "}
+                      <a href={`tel:${cg.profiles.phone}`} className="underline underline-offset-4">{cg.profiles.phone}</a>
+                    </>
+                  )}
                 </p>
-                <ServiceDecision caregiverId={id} serviceId={s.id} status={s.status} notes={s.notes} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-
-      <Section title="Usual weekly hours">
-        {!slots.data?.length ? (
-          <p className="text-muted-foreground">No hours set.</p>
-        ) : (
-          <dl>
-            {MONDAY_FIRST.filter((d) => slots.data.some((s) => s.weekday === d)).map((d) => (
-              <Row key={d} label={DAYS[d]}>
-                {slots.data
-                  .filter((s) => s.weekday === d)
-                  .map((s) => `${hhmm(s.start_time)} to ${hhmm(s.end_time)}`)
-                  .join(", ")}
-              </Row>
-            ))}
-          </dl>
-        )}
-      </Section>
-
-      <Section title="History">
-        {!events.data?.length ? (
-          <p className="text-muted-foreground">No stage changes yet.</p>
-        ) : (
-          <ol className="flex flex-col gap-3">
-            {events.data.map((e) => (
-              <li key={e.id}>
-                <span className="font-bold">
-                  {STAGE_LABEL[e.from_status]} to {STAGE_LABEL[e.to_status]}
+              </div>
+              <div className="flex flex-col items-end gap-1.5">
+                <span className={cn("rounded-full px-3 py-1 text-sm font-bold", stage === "approved" ? "bg-primary/10 text-primary" : stage === "rejected" ? "bg-destructive/10 text-destructive" : stage === "suspended" ? "bg-amber-100 text-amber-900" : "bg-mist")}>
+                  {submitted ? (filter === "waiting" ? "Waiting for review" : STAGE_LABEL[stage]) : "Not sent"}
                 </span>
-                <span className="block text-muted-foreground">
-                  {lagosDateTime(e.created_at)}
-                  {e.profiles?.full_name && ` by ${e.profiles.full_name}`}
-                </span>
-                {e.note && <span className="block whitespace-pre-line">{e.note}</span>}
-              </li>
-            ))}
-          </ol>
-        )}
-      </Section>
+                {submitted && (
+                  <span className="flex items-center gap-2 text-base font-bold tabular-nums">
+                    <span className="h-2 w-24 overflow-hidden rounded-full bg-mist"><span className="block h-full rounded-full bg-primary" style={{ width: `${(doneCount / CHECK_ITEMS.length) * 100}%` }} /></span>
+                    {doneCount} of {CHECK_ITEMS.length} done
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <nav aria-label="Applicant" className="mt-4 flex gap-1 border-b border-line">
+              {TABS.map((t) => (
+                <Link
+                  key={t.key}
+                  href={`/admin/caregivers/${id}${t.key === "checklist" ? "" : `?tab=${t.key}`}`}
+                  aria-current={t.key === tab ? "page" : undefined}
+                  className={cn("-mb-px inline-flex min-h-11 items-center border-b-2 px-4 font-bold", t.key === tab ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}
+                >
+                  {t.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <div className="px-5 pt-4 sm:px-6">
+            {tab === "checklist" && <ReviewPanel key={id} data={data} />}
+
+            {tab === "application" && (
+              <div className="pb-8">
+                <dl className="divide-y divide-border">
+                  <Row label="Email">{cg.profiles?.email ?? "Not given"}</Row>
+                  <Row label="Phone">
+                    {cg.profiles?.phone ?? "Not given"}
+                    {cg.profiles?.phone && !cg.profiles.phone_verified && " (not verified)"}
+                  </Row>
+                  <Row label="Photo">{cg.photo_path ? <OpenFile bucket="caregiver-photos" path={cg.photo_path} title={`Photo of ${name}`} label="View photo" /> : "Not uploaded"}</Row>
+                  <Row label="Age">{cg.date_of_birth ? `${ageOn(cg.date_of_birth, lagosToday())} (born ${lagosDate(cg.date_of_birth)})` : "Not given"}</Row>
+                  <Row label="Experience">{cg.years_experience == null ? "Not given" : `${cg.years_experience} years`}</Row>
+                  <Row label="Languages">{cg.languages.join(", ") || "Not given"}</Row>
+                  <Row label="Cares for">{cg.age_groups.map((g) => AGE_BAND_LABEL[g]).join(", ") || "Not given"}</Row>
+                  <Row label="Area">{cg.service_areas?.name ?? "Not chosen"}, travels up to {cg.travel_radius_km} km</Row>
+                  <Row label="Services">{a.services.map((s) => names[s.service_code] ?? s.service_code).join(", ") || "None chosen"}</Row>
+                  <Row label="About them"><span className="whitespace-pre-line">{cg.bio || "Not written"}</span></Row>
+                  <Row label="Usual hours">
+                    {!a.slots.length
+                      ? "No hours set"
+                      : MONDAY_FIRST.filter((d) => a.slots.some((s) => s.weekday === d)).map((d) => (
+                          <span key={d} className="block">
+                            <span className="inline-block w-28">{DAYS[d]}</span>
+                            {a.slots.filter((s) => s.weekday === d).map((s) => `${hhmm(s.start_time)}–${hhmm(s.end_time)}`).join(", ")}
+                          </span>
+                        ))}
+                  </Row>
+                  <Row label="Check consent">{a.consent ? `Given ${lagosDateTime(a.consent.given_at)} (wording ${a.consent.wording_version})` : "Not given"}</Row>
+                  {cg.agreement_accepted_at && <Row label="Agreement">Version {cg.agreement_version} accepted {lagosDateTime(cg.agreement_accepted_at)}</Row>}
+                  <Row label="Payouts">{cg.paystack_subaccount_code || cg.paystack_recipient_code ? `${cg.bank_name} account ending ${cg.account_last4}` : "Not set up"}</Row>
+                </dl>
+              </div>
+            )}
+
+            {tab === "history" && (
+              <div className="grid gap-8 pb-8 md:grid-cols-2">
+                <section>
+                  <h3 className="text-lg">Decisions</h3>
+                  {!a.events.length ? (
+                    <p className="mt-2 text-muted-foreground">No stage changes yet.</p>
+                  ) : (
+                    <ol className="mt-2 flex flex-col gap-3">
+                      {a.events.map((e) => (
+                        <li key={e.id} className="rounded-lg bg-mist/60 px-3 py-2">
+                          <span className="font-bold">{STAGE_LABEL[e.from_status]} → {STAGE_LABEL[e.to_status]}</span>
+                          <span className="block text-base text-muted-foreground">{lagosDateTime(e.created_at)}{e.profiles?.full_name && ` by ${e.profiles.full_name}`}</span>
+                          {e.note && <span className="block whitespace-pre-line">{e.note}</span>}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </section>
+                <section>
+                  <h3 className="text-lg">Checks recorded</h3>
+                  {!a.checks.length ? (
+                    <p className="mt-2 text-muted-foreground">No checks recorded yet.</p>
+                  ) : (
+                    <ol className="mt-2 flex flex-col gap-3">
+                      {a.checks.map((c) => (
+                        <li key={c.id} className="rounded-lg bg-mist/60 px-3 py-2">
+                          <span className="font-bold">{CHECK_LABEL[c.check_type]}: {c.notes === "Reopened" ? "Reopened" : RESULT[c.result]}</span>
+                          <span className="block text-base text-muted-foreground">
+                            {lagosDateTime(c.checked_at ?? c.created_at)}
+                            {c.profiles?.full_name && ` by ${c.profiles.full_name}`}
+                            {c.provider_ref && ` · ref ${c.provider_ref}`}
+                          </span>
+                          {c.notes && c.notes !== "Reopened" && <span className="block whitespace-pre-line">{c.notes}</span>}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  <h3 className="mt-6 text-lg">All uploads</h3>
+                  <ul className="mt-2 flex flex-col gap-2">
+                    {a.docs.map((d) => (
+                      <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-mist/60 px-3 py-1">
+                        <span>
+                          <span className="font-bold">{DOCUMENT_LABEL[d.type]}</span>
+                          <span className="text-base text-muted-foreground"> · {d.status} · {lagosDate(d.created_at)}</span>
+                        </span>
+                        <OpenFile bucket="caregiver-documents" path={d.storage_path} title={DOCUMENT_LABEL[d.type]} label="View" />
+                      </li>
+                    ))}
+                    {!a.docs.length && <li className="text-muted-foreground">Nothing uploaded.</li>}
+                  </ul>
+                </section>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </>
   )
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import { FileViewerButton } from "@/components/ui/file-viewer"
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { CheckCircle2, Upload } from "lucide-react"
@@ -104,20 +105,14 @@ export function DocumentList({ docs }: { docs: Doc[] }) {
               </span>
             </span>
             <span className="flex gap-4">
-              <Button
-                type="button"
-                variant="link"
+              <FileViewerButton
+                title={DOCUMENT_LABEL[d.type]}
+                getUrl={() => documentLink(d.id)}
                 disabled={busy}
-                onClick={() =>
-                  start(async () => {
-                    const { url } = await documentLink(d.id)
-                    if (url) window.open(url, "_blank", "noopener")
-                    else setError("We could not open that document.")
-                  })
-                }
+                className="inline-flex min-h-11 items-center font-bold text-foreground underline underline-offset-4 hover:text-accent-hover disabled:opacity-60"
               >
                 View
-              </Button>
+              </FileViewerButton>
               {d.status === "uploaded" && (
                 <Button
                   type="button"

@@ -129,7 +129,7 @@ export default async function AdminHome() {
           {STAGES.map((s) => (
             <li key={s.key}>
               <Link
-                href={`/admin/caregivers?stage=${s.key}`}
+                href={`/admin/caregivers?show=${s.key === "applied" || s.key === "checks" || s.key === "interview" ? "waiting" : s.key}`}
                 className="flex h-full flex-col rounded-lg bg-mist p-4 hover:ring-1 hover:ring-foreground focus-visible:outline-3 focus-visible:outline-ring"
               >
                 <span className="text-2xl font-bold tabular-nums">{counts[s.key]}</span>
@@ -138,7 +138,7 @@ export default async function AdminHome() {
             </li>
           ))}
         </ul>
-        <More href="/admin/caregivers?stage=draft">{`${counts.draft} started but not sent`}</More>
+        <More href="/admin/caregivers?show=draft">{`${counts.draft} started but not sent`}</More>
       </section>
     </>
   )

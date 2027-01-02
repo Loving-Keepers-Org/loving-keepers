@@ -161,3 +161,43 @@ export async function staffFileLink(input: { bucket: "caregiver-documents" | "ca
   return { url: data?.signedUrl ?? null }
 }
 
+
+/**
+ * Approves an applicant in one step: the ticked services are approved and the rest marked not
+ * approved, then the applicant moves through Checks and Interview to Approved. Each move goes
+ * through move_caregiver_stage, so the database still checks the whole checklist.
+ */
+export async function approveCaregiver(input: { caregiverId: string; approve: string[] }): Promise<ActionResult> {
+  const parsed = z.object({ caregiverId: uuid, approve: z.array(uuid).max(50) }).safeParse(input)
+  if (!parsed.success) return FAILED
+  const { caregiverId, approve } = parsed.data
+  if (!approve.length) return { ok: false, message: "Tick at least one service to approve." }
+  const supabase = await staff()
+  const { data: cg } = await supabase.from("caregivers").select("status").eq("id", caregiverId).maybeSingle()
+  if (!cg) return FAILED
+  const path: Record<string, Stage[]> = { applied: ["checks", "interview", "approved"], checks: ["interview", "approved"], interview: ["approved"], suspended: ["approved"] }
+  const moves = path[cg.status]
+  if (!moves) return { ok: false, message: "This caregiver can't be approved from here." }
+
+  const { data: services } = await supabase.from("caregiver_services").select("id, status").eq("caregiver_id", caregiverId)
+  for (const s of services ?? []) {
+    const next = approve.includes(s.id) ? "approved" : "rejected"
+    if (next === s.status) continue
+    const { error } = await supabase.from("caregiver_services").update({ status: next }).eq("id", s.id).eq("caregiver_id", caregiverId)
+    if (error) return FAILED
+  }
+
+  for (const to of moves) {
+    const { error } = await supabase.rpc("move_caregiver_stage", { p_caregiver_id: caregiverId, p_to: to, p_note: "" })
+    if (error) {
+      refresh(caregiverId)
+      if (error.hint === "checklist") {
+        const items = error.message.replace(/^.*?:\s*/, "").split(", ")
+        return { ok: false, message: `Finish the checklist first: ${items.map((i) => CHECKLIST_LABEL[i] ?? i).join("; ")}.` }
+      }
+      return { ok: false, message: error.message }
+    }
+  }
+  refresh(caregiverId)
+  return { ok: true }
+}
