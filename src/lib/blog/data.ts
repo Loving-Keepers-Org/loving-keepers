@@ -2,6 +2,7 @@ import "server-only"
 import { cache } from "react"
 import { cleanDoc, slugify, type Doc } from "@/lib/blog/content"
 import { blogImagePrefix, blogImageUrl } from "@/lib/blog/images"
+import { topicHref } from "@/lib/blog/topics"
 import { createPublicClient } from "@/lib/supabase/public"
 
 // Published posts for the public blog. Row level security already hides drafts and posts scheduled
@@ -55,10 +56,7 @@ export const getLivePosts = cache(async (): Promise<PostCard[]> => {
   return (data ?? []).map(toCard)
 })
 
-/** A topic's address is its tag as a slug: "Elderly care" is /blog/topic/elderly-care. */
-export function topicHref(tag: string) {
-  return `/blog/topic/${slugify(tag)}`
-}
+export { topicHref }
 
 /** The tag a topic slug stands for, and its posts. */
 export async function getTopic(slug: string): Promise<{ tag: string; posts: PostCard[] } | null> {

@@ -39,7 +39,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
             <Image src={cover} alt={p.cover_alt} fill sizes="768px" className="object-cover" />
           </div>
         )}
-        <div className="mt-10">
+        <div className="blog-editorial mt-10">
           <BlogContent doc={cleanDoc(p.content, blogImagePrefix())} />
         </div>
       </article>

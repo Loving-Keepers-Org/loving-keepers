@@ -1,12 +1,17 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { ArrowRight } from "lucide-react"
 import { CallToAction } from "@/components/site/blocks"
 import { primaryButton } from "@/components/site/site-header"
 import { Breadcrumbs } from "@/components/seo/breadcrumbs"
 import { BlogContent } from "@/components/blog/blog-content"
-import { PostGrid, PostMeta, TagChips } from "@/components/blog/post-card"
+import { PostCover, PostGrid, PostMeta, TagChips } from "@/components/blog/post-card"
+import { ArticleToc, ReadingProgress } from "@/components/blog/article-chrome"
+import { SERVICE_DETAIL, serviceHref } from "@/content/services"
+import { fromLine } from "@/lib/public/from-price"
+import { getPublicRates } from "@/lib/public/rates"
+import { serviceForTags } from "@/lib/blog/topics"
 import { headings } from "@/lib/blog/content"
 import { getLivePost, getLivePosts, relatedPosts } from "@/lib/blog/data"
 import { JsonLd, ORGANIZATION_REF, SITE_URL } from "@/lib/seo/json-ld"
@@ -32,8 +37,11 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const post = await getLivePost((await params).slug)
   if (!post) notFound()
   const toc = headings(post.content).filter((h) => h.level === 2)
-  const related = await relatedPosts(post)
+  const [related, rates] = await Promise.all([relatedPosts(post), getPublicRates()])
   const url = `${SITE_URL}/blog/${post.slug}`
+  const code = serviceForTags(post.tags)
+  const service = code ? rates?.services.find((s) => s.code === code) : undefined
+  const price = code && service ? fromLine(rates, code) : null
 
   return (
     <>
@@ -53,53 +61,72 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           ...(post.coverUrl && { image: post.coverUrl }),
         }}
       />
+      <ReadingProgress target="article-body" />
       <article>
-        <header className="mx-auto max-w-3xl px-5 pt-10 sm:pt-14">
+        <header className="mx-auto max-w-6xl px-5 pt-10 sm:pt-14">
           <Breadcrumbs items={[{ name: "Blog", path: "/blog" }, { name: post.title, path: `/blog/${post.slug}` }]} />
-          <div className="mt-6">
-            <TagChips tags={post.tags} small />
-          </div>
-          <h1 className="mt-4 text-4xl sm:text-5xl">{post.title}</h1>
-          {post.excerpt && <p className="mt-4 text-xl text-muted-foreground">{post.excerpt}</p>}
-          <div className="mt-4">
-            <PostMeta post={post} />
+          <div className={`mt-6 grid gap-8 ${post.coverUrl ? "lg:grid-cols-[1.25fr_1fr] lg:items-center" : "max-w-3xl"}`}>
+            <div>
+              <TagChips tags={post.tags} />
+              <h1 className="mt-4 text-4xl leading-tight sm:text-5xl">{post.title}</h1>
+              {post.excerpt && <p className="mt-4 text-xl text-muted-foreground">{post.excerpt}</p>}
+              <div className="mt-5">
+                <PostMeta post={post} byline />
+              </div>
+            </div>
+            {post.coverUrl && <PostCover post={post} priority sizes="(min-width: 1024px) 480px, 100vw" className="aspect-[4/3] rounded-[20px]" />}
           </div>
         </header>
-        {post.coverUrl && (
-          <figure className="mx-auto mt-8 max-w-5xl px-5">
-            <div className="relative aspect-[16/9] overflow-hidden rounded-[20px] bg-mist">
-              <Image src={post.coverUrl} alt={post.coverAlt} fill priority sizes="(min-width: 1024px) 1000px, 100vw" className="object-cover" />
-            </div>
-          </figure>
-        )}
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:py-14 lg:grid-cols-[1fr_280px]">
-          <div className="mx-auto w-full max-w-3xl lg:mx-0">
-            <BlogContent doc={post.content} />
-          </div>
-          <aside className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
+
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:py-14 lg:grid-cols-[220px_minmax(0,1fr)_260px]">
+          <div className="hidden lg:block">
             {toc.length > 1 && (
-              <nav aria-labelledby="toc" className="rounded-xl bg-surface p-5 ring-1 ring-line">
-                <h2 id="toc" className="text-base font-bold">On this page</h2>
-                <ol className="mt-3 flex flex-col gap-2">
+              <div className="sticky top-24">
+                <ArticleToc items={toc} />
+              </div>
+            )}
+          </div>
+
+          <div className="min-w-0">
+            {toc.length > 1 && (
+              <details className="mb-8 rounded-xl bg-surface ring-1 ring-line lg:hidden">
+                <summary className="flex min-h-12 cursor-pointer items-center px-5 font-bold">On this page</summary>
+                <ol className="flex flex-col gap-2 px-5 pb-5">
                   {toc.map((h) => (
                     <li key={h.id}>
-                      <a href={`#${h.id}`} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                        {h.text}
-                      </a>
+                      <a href={`#${h.id}`} className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{h.text}</a>
                     </li>
                   ))}
                 </ol>
-              </nav>
+              </details>
             )}
+            <div id="article-body" className="blog-editorial mx-auto max-w-[680px]">
+              <BlogContent doc={post.content} />
+            </div>
+          </div>
+
+          <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+            {code && service ? (
+              <div className="rounded-xl bg-primary p-5 text-white">
+                <p className="font-heading text-lg font-extrabold text-white">{service.name}</p>
+                <p className="mt-2 text-sm text-white/85">{SERVICE_DETAIL[code]?.summary ?? service.description}</p>
+                {price && <p className="mt-3 font-bold text-white">{price}</p>}
+                <Link href={serviceHref(code)} className="mt-4 inline-flex min-h-11 items-center gap-1 rounded-full bg-white px-4 font-bold text-foreground hover:bg-white/90">
+                  See the service <ArrowRight aria-hidden className="size-4" />
+                </Link>
+              </div>
+            ) : null}
             <div className="rounded-xl bg-mist p-5">
               <p className="font-heading text-lg font-extrabold">Need a caregiver?</p>
-              <p className="mt-2 text-muted-foreground">Screened caregivers at home, booked and paid online.</p>
+              <p className="mt-2 text-sm text-muted-foreground">Screened caregivers at home, booked and paid online.</p>
               <Link href="/book" className={`${primaryButton} mt-4 w-full`}>
                 Request care
               </Link>
-              <Link href="/services" className="mt-3 inline-flex min-h-11 items-center font-bold underline underline-offset-4">
-                See services
-              </Link>
+              {!service && (
+                <Link href="/services" className="mt-3 inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+                  See services
+                </Link>
+              )}
             </div>
           </aside>
         </div>
