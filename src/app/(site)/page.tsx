@@ -17,7 +17,6 @@ import heroPhoto from "@/assets/photos/family-care.jpg"
 import caregiverTeam from "@/assets/photos/caregiver-team.jpg"
 import childPhoto from "@/assets/photos/childcare.jpg"
 import extraNeeds from "@/assets/photos/special-needs.jpg"
-import { COMPANY } from "@/content/company"
 import newMother from "@/assets/photos/mother-and-baby.jpg"
 import olderParents from "@/assets/photos/elderly-companionship.jpg"
 import careCoordination from "@/assets/photos/care-coordination.jpg"
@@ -33,28 +32,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 }
 
-/** Tells search engines who we are. Only facts: no ratings or review counts. */
-function OrganizationData() {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lovingkeepers.com"
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Loving Keepers",
-    url: site,
-    logo: `${site}/brand/mark-1024.png`,
-    slogan: "Care you can trust. People who truly care.",
-    areaServed: { "@type": "Country", name: "Nigeria" },
-    ...(COMPANY.email ? { email: COMPANY.email } : {}),
-    ...(COMPANY.phone ? { telephone: COMPANY.phone } : {}),
-  }
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
-}
-
 export default async function Home() {
   const rates = await getPublicRates()
   return (
     <>
-      <OrganizationData />
       <Hero />
       <Hospital rates={rates} />
       <Services rates={rates} />

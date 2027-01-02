@@ -9,7 +9,7 @@ import { getSession, nextStepFor } from "@/lib/auth/session"
 import { safeNextPath } from "@/lib/auth/roles"
 import { BECOME_CAREGIVER_HREF } from "@/components/site/links"
 
-export const metadata: Metadata = { title: "Log in | Loving Keepers" }
+export const metadata: Metadata = { title: "Log in | Loving Keepers", robots: { index: false, follow: true } }
 
 const REASONS: Record<string, { tone: "info" | "error"; text: string }> = {
   inactive: { tone: "info", text: "You were logged out after 30 days away. Log in again to carry on." },

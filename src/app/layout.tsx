@@ -17,6 +17,11 @@ export const metadata: Metadata = {
     description: "Screened, trained and suitable caregivers for families in Nigeria.",
   },
   twitter: { card: "summary_large_image" },
+  // Search Console and Bing Webmaster Tools ownership codes, set in the hosting environment.
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION && { google: process.env.GOOGLE_SITE_VERIFICATION }),
+    ...(process.env.BING_SITE_VERIFICATION && { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } }),
+  },
   description:
     "Loving Keepers sources, screens and matches caregivers in Nigeria for elderly care, childcare, mother and baby support, special needs, daily living help and hospital companionship.",
 };

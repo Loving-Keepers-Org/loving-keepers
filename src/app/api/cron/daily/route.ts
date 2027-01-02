@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin"
 import { listSuccessfulTransactions, paystackConfigured } from "@/lib/paystack/client"
 import { dispatchOutbox } from "@/lib/notify/outbox"
+import { pingIndexNow } from "@/lib/seo/indexnow"
 
 // Daily job (Vercel cron, 06:00 UTC = 07:00 Lagos):
 // 1. Reconciliation: Paystack's successful transactions for the last two days against our payments.
@@ -83,6 +84,12 @@ export async function GET(request: Request) {
   // 5. Old rate-limit counters (older than two days) are cleared.
   const { data: purged, error: purgeError } = await db.rpc("purge_rate_hits")
   result.rateLimits = purgeError ? { error: "failed" } : { cleared: purged }
+
+  // Posts that went live or changed in the last day (scheduled ones included) go to IndexNow.
+  const since = new Date(Date.now() - 26 * 3_600_000).toISOString()
+  const { data: fresh } = await db.from("blog_posts").select("slug").eq("status", "published").lte("published_at", new Date().toISOString()).or(`published_at.gte.${since},updated_at.gte.${since}`).limit(500)
+  if (fresh?.length) await pingIndexNow([...fresh.map((p) => `/blog/${p.slug}`), "/blog"])
+  result.indexnow = fresh?.length ?? 0
 
   const { data: scheduler } = await db.rpc("scheduler_status")
   result.scheduler = scheduler

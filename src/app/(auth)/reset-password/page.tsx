@@ -5,7 +5,7 @@ import { ResetPasswordForm } from "@/components/auth/reset-password-form"
 import { getSession } from "@/lib/auth/session"
 import { isStaff } from "@/lib/auth/roles"
 
-export const metadata: Metadata = { title: "Choose a new password | Loving Keepers" }
+export const metadata: Metadata = { title: "Choose a new password | Loving Keepers", robots: { index: false, follow: true } }
 
 // Reached from the email link, which opens a session first (see /auth/callback). Admins have two-step
 // sign-in, and Supabase only changes their password once the code is entered, so they do that first.

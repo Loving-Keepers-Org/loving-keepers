@@ -5,7 +5,7 @@ import { VerifyPhoneForm } from "@/components/auth/verify-phone-form"
 import { getSession } from "@/lib/auth/session"
 import { homeFor, isStaff } from "@/lib/auth/roles"
 
-export const metadata: Metadata = { title: "Verify your phone | Loving Keepers" }
+export const metadata: Metadata = { title: "Verify your phone | Loving Keepers", robots: { index: false, follow: true } }
 
 export default async function VerifyPhonePage() {
   const session = await getSession()

@@ -6,7 +6,7 @@ import { AccountSetupForm } from "@/components/auth/account-setup-form"
 import { getSession, nextStepFor } from "@/lib/auth/session"
 import { safeNextPath } from "@/lib/auth/roles"
 
-export const metadata: Metadata = { title: "Finish setting up | Loving Keepers" }
+export const metadata: Metadata = { title: "Finish setting up | Loving Keepers", robots: { index: false, follow: true } }
 
 // Accounts made with Google arrive here once, to say whether they book care or apply to work.
 export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ as?: string; next?: string }> }) {

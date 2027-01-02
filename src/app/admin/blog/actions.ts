@@ -2,6 +2,8 @@
 
 import { randomUUID } from "node:crypto"
 import { revalidatePath } from "next/cache"
+import { after } from "next/server"
+import { pingIndexNow } from "@/lib/seo/indexnow"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 import { requireArea } from "@/lib/auth/session"
@@ -27,6 +29,11 @@ function refresh(slug?: string | null) {
   revalidatePath("/sitemap.xml")
   revalidatePath("/blog/rss.xml")
   if (slug) revalidatePath(`/blog/${slug}`)
+}
+
+/** Tells search engines about a live post that changed, appeared or went away. */
+function announce(...slugs: string[]) {
+  after(() => pingIndexNow([...slugs.map((s) => `/blog/${s}`), "/blog"]))
 }
 
 const FAILED = "That did not save. Check your connection and try again."
@@ -106,6 +113,7 @@ export async function savePost(input: SaveInput): Promise<SaveResult> {
   if (current.status === "published") {
     refresh(data.slug)
     if (current.slug !== data.slug) revalidatePath(`/blog/${current.slug}`)
+    announce(data.slug, ...(current.slug !== data.slug ? [current.slug] : []))
   } else revalidatePath("/admin/blog")
   return { ok: true, slug: data.slug, updatedAt: data.updated_at }
 }
@@ -125,6 +133,7 @@ export async function setStatus(input: { id: string; action: "publish" | "schedu
     const { error } = await db.from("blog_posts").update({ status: "draft", published_at: null }).eq("id", id)
     if (error) return { ok: false, message: FAILED }
     refresh(post.slug)
+    announce(post.slug)
     return { ok: true, publishedAt: null }
   }
 
@@ -140,6 +149,7 @@ export async function setStatus(input: { id: string; action: "publish" | "schedu
   const { error } = await db.from("blog_posts").update({ status: "published", published_at: at.toISOString(), excerpt }).eq("id", id)
   if (error) return { ok: false, message: FAILED }
   refresh(post.slug)
+  if (action === "publish") announce(post.slug)
   return { ok: true, publishedAt: at.toISOString() }
 }
 
@@ -152,6 +162,7 @@ export async function deletePost(id: string) {
   const { data: files } = await db.storage.from(BLOG_BUCKET).list(`posts/${id}`, { limit: 1000 })
   if (files?.length) await db.storage.from(BLOG_BUCKET).remove(files.map((f) => `posts/${id}/${f.name}`))
   refresh(post?.slug)
+  if (post?.slug && !post.slug.startsWith("draft-")) announce(post.slug)
   redirect("/admin/blog")
 }
 

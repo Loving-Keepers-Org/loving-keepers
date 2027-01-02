@@ -13,7 +13,7 @@ export type Task = { tone: Tone; title: string; details: string; since: string |
 const TONE_DOT: Record<Tone, string> = { urgent: "bg-destructive", attention: "bg-[#d99a2b]", routine: "bg-accent" }
 const TONE_LABEL: Record<Tone, string> = { urgent: "Urgent", attention: "Soon", routine: "Routine" }
 
-export function OverviewView({ o, tasks, hello, today, period }: { o: Overview | null; tasks: Task[]; hello: string; today: string; period: Period }) {
+export function OverviewView({ o, tasks, hello, period }: { o: Overview | null; tasks: Task[]; hello: string; period: Period }) {
   const info = periodInfo(period)
   const series = o?.series ?? []
   const k = o?.kpi
@@ -45,7 +45,6 @@ export function OverviewView({ o, tasks, hello, today, period }: { o: Overview |
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-muted-foreground">{today}</p>
           <h1 className="text-3xl text-balance sm:text-4xl">{hello}</h1>
         </div>
         <nav aria-label="Period" className="w-full sm:w-auto">

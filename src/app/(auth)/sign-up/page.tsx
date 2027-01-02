@@ -7,7 +7,7 @@ import { GoogleButton } from "@/components/auth/google-button"
 import { getSession, nextStepFor } from "@/lib/auth/session"
 import { safeNextPath } from "@/lib/auth/roles"
 
-export const metadata: Metadata = { title: "Create an account | Loving Keepers" }
+export const metadata: Metadata = { title: "Create an account | Loving Keepers", robots: { index: false, follow: true } }
 
 export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ as?: string; next?: string }> }) {
   const params = await searchParams

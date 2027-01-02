@@ -3,7 +3,7 @@ import Link from "next/link"
 import { AuthShell } from "@/components/auth/auth-shell"
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form"
 
-export const metadata: Metadata = { title: "Reset your password | Loving Keepers" }
+export const metadata: Metadata = { title: "Reset your password | Loving Keepers", robots: { index: false, follow: true } }
 
 export default function ForgotPasswordPage() {
   return (

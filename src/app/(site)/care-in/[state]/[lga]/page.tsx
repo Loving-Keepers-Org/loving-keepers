@@ -6,7 +6,8 @@ import { primaryButton, secondaryButton } from "@/components/site/site-header"
 import { Breadcrumbs } from "@/components/seo/breadcrumbs"
 import { BookingSteps, LgaChips, placeData, ServiceCards } from "@/components/seo/place-blocks"
 import { commonQuestions } from "@/content/seo"
-import { getPublicRates } from "@/lib/public/rates"
+import { formatNaira } from "@/lib/money"
+import { getPublicRates, lowestByKind } from "@/lib/public/rates"
 import { findOpenState, getOpenStates, stateLabel } from "@/lib/seo/areas"
 import { faqData, JsonLd, ORGANIZATION_REF, SITE_URL } from "@/lib/seo/json-ld"
 import { pageMetadata } from "@/lib/site/metadata"
@@ -42,6 +43,7 @@ export default async function LgaPage({ params }: { params: Params }) {
   const { state, lga } = found
   const where = stateLabel(state.state)
   const place = `${lga.name}, ${where}`
+  const low = rates ? lowestByKind(rates) : null
   const book = `/book?area=${lga.id}`
   const questions = commonQuestions(rates, [
     {
@@ -76,6 +78,7 @@ export default async function LgaPage({ params }: { params: Params }) {
           <h1 className="mt-4 text-4xl sm:text-5xl">Home care in {lga.name}</h1>
           <p className="mt-4 max-w-[60ch] text-lg">
             Screened caregivers in {place}, for older parents, children, new mothers and anyone who needs a hand at home.
+            {low?.shift && <> Care starts from {formatNaira(low.shift.priceKobo)} a day{low.monthly ? <>, or {formatNaira(low.monthly.priceKobo)} a month</> : null}, booked and paid online.</>}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href={book} className={primaryButton}>

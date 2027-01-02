@@ -54,6 +54,5 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   tasks.sort((x, y) => TONE_ORDER[x.tone] - TONE_ORDER[y.tone] || (x.since ?? "9").localeCompare(y.since ?? "9"))
 
   const hello = greeting({ name: access.session.profile.full_name ?? "", now: new Date(), urgent: tasks.filter((t) => t.tone === "urgent").length, open: tasks.length, holiday: holiday.data?.name })
-  const today = new Intl.DateTimeFormat("en-NG", { timeZone: "Africa/Lagos", weekday: "long", day: "numeric", month: "long" }).format(new Date())
-  return <OverviewView o={o} tasks={tasks} hello={hello} today={today} period={period} />
+  return <OverviewView o={o} tasks={tasks} hello={hello} period={period} />
 }

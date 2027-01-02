@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
@@ -28,6 +28,7 @@ import {
 } from "lucide-react"
 import { cn } from "cn"
 import { Wordmark } from "@/components/brand/wordmark"
+import { LagosClock } from "@/components/admin/lagos-clock"
 import { NotificationBell, NotificationsProvider } from "@/components/notifications/bell"
 
 type NavLink = { href: string; label: string; icon: LucideIcon }
@@ -90,10 +91,10 @@ type Counts = { inbox: number; issues: number; requests: number }
 function Nav({ current, counts }: { current: string; counts: Counts }) {
   const badge: Record<string, number> = { "/admin/inbox": counts.inbox, "/admin/issues": counts.issues, "/admin/requests": counts.requests }
   return (
-    <nav aria-label="Admin" className="flex flex-col gap-6">
+    <nav aria-label="Admin" className="flex flex-col gap-6 lg:gap-4">
       {GROUPS.map((g) => (
         <div key={g.title}>
-          <p className="px-3 pb-1.5 text-xs font-bold tracking-[0.12em] text-white/50 uppercase">{g.title}</p>
+          <p className="px-3 pb-1.5 text-xs font-bold tracking-[0.12em] text-white/50 uppercase lg:pb-1">{g.title}</p>
           <ul className="flex flex-col gap-0.5">
             {g.links.map((l) => {
               const on = l.href === current
@@ -105,8 +106,8 @@ function Nav({ current, counts }: { current: string; counts: Counts }) {
                     href={l.href}
                     aria-current={on ? "page" : undefined}
                     className={cn(
-                      "relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white",
-                      on && "bg-white/15 font-bold text-white before:absolute before:top-2 before:bottom-2 before:-left-3 before:w-1 before:rounded-r-full before:bg-tint-marigold",
+                      "relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-white/80 lg:min-h-9 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white",
+                      on && "bg-white/15 font-bold text-white before:absolute before:top-2 before:bottom-2 lg:before:top-1.5 lg:before:bottom-1.5 before:-left-3 before:w-1 before:rounded-r-full before:bg-tint-marigold",
                     )}
                   >
                     <Icon aria-hidden className="size-5 shrink-0" />
@@ -128,6 +129,33 @@ function Nav({ current, counts }: { current: string; counts: Counts }) {
   )
 }
 
+/** The scrolling link list, with a fade at the bottom while there are more links below. */
+function ScrollFade({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [more, setMore] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const check = () => setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 8)
+    check()
+    el.addEventListener("scroll", check, { passive: true })
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => {
+      el.removeEventListener("scroll", check)
+      ro.disconnect()
+    }
+  }, [])
+  return (
+    <div className="relative min-h-0 flex-1">
+      <div ref={ref} className="h-full overflow-y-auto px-3 pt-2 pb-6 [scrollbar-color:rgb(255_255_255/0.25)_transparent] [scrollbar-width:thin]">
+        {children}
+      </div>
+      <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-sidebar to-transparent transition-opacity", more ? "opacity-100" : "opacity-0")} />
+    </div>
+  )
+}
+
 function Panel({ current, counts, name, role, signOut, onClose }: { current: string; counts: Counts; name: string; role: string; signOut: React.ReactNode; onClose?: () => void }) {
   const initials = name
     .split(/\s+/)
@@ -145,9 +173,9 @@ function Panel({ current, counts, name, role, signOut, onClose }: { current: str
           </button>
         )}
       </div>
-      <div className="flex-1 overflow-y-auto px-3 pt-2 pb-6">
+      <ScrollFade>
         <Nav current={current} counts={counts} />
-      </div>
+      </ScrollFade>
       <div className="flex shrink-0 items-center gap-3 border-t border-white/10 px-5 py-4">
         <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-tint-sky font-bold text-foreground">
           {initials || "?"}
@@ -161,8 +189,6 @@ function Panel({ current, counts, name, role, signOut, onClose }: { current: str
     </div>
   )
 }
-
-const dateLabel = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "long", day: "numeric", month: "long" })
 
 /** The admin app frame: a fixed sidebar on wide screens, a drawer on phones, and a top bar. */
 export function AdminChrome({ name, role, counts, unread, signOut, children }: { name: string; role: string; counts: Counts; unread: number; signOut: React.ReactNode; children: React.ReactNode }) {
@@ -210,7 +236,7 @@ export function AdminChrome({ name, role, counts, unread, signOut, children }: {
           <span className="hidden text-muted-foreground sm:inline">{section.group} / </span>
           <span className="font-bold">{section.label}</span>
         </p>
-        <span className="hidden text-muted-foreground md:inline">{dateLabel.format(new Date())}</span>
+        <LagosClock className="text-muted-foreground whitespace-nowrap" dateClassName="hidden md:inline" />
         <NotificationBell place="header" />
       </header>
 

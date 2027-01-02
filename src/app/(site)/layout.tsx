@@ -2,7 +2,9 @@ import Script from "next/script"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { SupportChat } from "@/components/support/support-chat"
+import { COMPANY } from "@/content/company"
 import { analyticsDomain } from "@/lib/site/analytics"
+import { JsonLd, siteData } from "@/lib/seo/json-ld"
 
 // The header's Services menu reads the live rate card: rebuild at most every 10 minutes, like the pages.
 export const revalidate = 600
@@ -20,6 +22,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       >
         Skip to main content
       </a>
+      <JsonLd data={siteData(COMPANY)} />
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />
