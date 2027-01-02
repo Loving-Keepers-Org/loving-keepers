@@ -9,6 +9,8 @@ import { loadWaitlist } from "@/lib/admin/waitlist-query"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { NIGERIAN_STATES } from "@/lib/nigeria"
+import { Pager } from "@/components/admin/pager"
+import { paging } from "@/lib/admin/paging"
 import { createClient } from "@/lib/supabase/server"
 import { AVAILABILITY, CERTIFICATES, CERT_ANSWER_SHORT, EXPERIENCE, type CertAnswer } from "@/lib/validation/waitlist"
 
@@ -19,10 +21,11 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
   if (!access.allowed) return null
   const sp = await searchParams
   const f = parseWaitlistFilters(sp)
+  const pg = paging(sp.page)
 
   const supabase = await createClient()
-  const [{ data: rows, error }, { data: services }, { data: all }] = await Promise.all([
-    loadWaitlist(f),
+  const [{ data: rows, error, count: matching }, { data: services }, { data: all }] = await Promise.all([
+    loadWaitlist(f, pg),
     supabase.from("services").select("code, name").order("sort_order"),
     supabase.from("caregiver_waitlist").select("state, status").limit(10000),
   ])
@@ -171,6 +174,7 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
           })}
         </ul>
       )}
+      <Pager path="/admin/waitlist" params={Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v && v !== "all" ? String(v) : null]))} page={pg.page} size={pg.size} total={matching ?? 0} noun="people" />
     </>
   )
 }

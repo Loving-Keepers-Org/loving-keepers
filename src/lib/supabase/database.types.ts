@@ -1617,6 +1617,121 @@ export type Database = {
           },
         ]
       }
+      finance_entries: {
+        Row: {
+          amount_kobo: number
+          category: string
+          counterparty: string
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          kind: string
+          occurred_on: string
+          paid_via: string
+          receipt_path: string | null
+          reference: string
+          updated_at: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kobo: number
+          category: string
+          counterparty?: string
+          created_at?: string
+          created_by?: string | null
+          description: string
+          id?: string
+          kind: string
+          occurred_on: string
+          paid_via?: string
+          receipt_path?: string | null
+          reference?: string
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount_kobo?: number
+          category?: string
+          counterparty?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          kind?: string
+          occurred_on?: string
+          paid_via?: string
+          receipt_path?: string | null
+          reference?: string
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_entries_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_entries_voided_by_fkey"
+            columns: ["voided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_months: {
+        Row: {
+          closed_at: string
+          closed_by: string | null
+          created_at: string
+          id: string
+          month: string
+          note: string
+          summary: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string
+          closed_by?: string | null
+          created_at?: string
+          id?: string
+          month: string
+          note?: string
+          summary: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          closed_at?: string
+          closed_by?: string | null
+          created_at?: string
+          id?: string
+          month?: string
+          note?: string
+          summary?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_months_closed_by_fkey"
+            columns: ["closed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       id_verifications: {
         Row: {
           caregiver_id: string
@@ -3450,6 +3565,7 @@ export type Database = {
         Args: { p_caregiver_id: string; p_request_id: string }
         Returns: string
       }
+      admin_overview: { Args: { p_period?: string }; Returns: Json }
       anonymise_person: {
         Args: { p_profile_id: string; p_reason: string }
         Returns: {
@@ -3592,6 +3708,10 @@ export type Database = {
           transfer_id: string
         }[]
       }
+      close_finance_month: {
+        Args: { p_month: string; p_note?: string }
+        Returns: undefined
+      }
       complete_account_setup: {
         Args: { p_country: string; p_phone: string; p_role: string }
         Returns: undefined
@@ -3681,6 +3801,41 @@ export type Database = {
           severity: Database["public"]["Enums"]["issue_severity"]
         }[]
       }
+      finance_caregiver_totals: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          bookings: number
+          caregiver_id: string
+          full_name: string
+          last_paid_at: string
+          paid_kobo: number
+          transfers: number
+        }[]
+      }
+      finance_ledger: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          booking_id: string
+          category: string
+          description: string
+          money_in: number
+          money_out: number
+          occurred_at: string
+          reference: string
+          source: string
+          source_id: string
+        }[]
+      }
+      finance_months_series: {
+        Args: { p_last_month: string }
+        Returns: {
+          closed: boolean
+          money_in: number
+          money_out: number
+          month: string
+        }[]
+      }
+      finance_summary: { Args: { p_from: string; p_to: string }; Returns: Json }
       finish_notification: {
         Args: {
           p_error: string
@@ -4031,6 +4186,10 @@ export type Database = {
         Args: { p_shortlist_id: string }
         Returns: undefined
       }
+      reopen_finance_month: {
+        Args: { p_month: string; p_reason: string }
+        Returns: undefined
+      }
       reopen_offer: { Args: { p_booking_id: string }; Returns: string }
       replace_caregiver: {
         Args: {
@@ -4133,6 +4292,20 @@ export type Database = {
       }
       sweep_offers: { Args: Record<PropertyKey, never>; Returns: number }
       sync_cron_secret: { Args: { p_secret: string }; Returns: undefined }
+      update_finance_entry: {
+        Args: {
+          p_amount_kobo: number
+          p_category: string
+          p_counterparty: string
+          p_description: string
+          p_id: string
+          p_occurred_on: string
+          p_paid_via: string
+          p_receipt_path: string
+          p_reference: string
+        }
+        Returns: undefined
+      }
       update_issue: {
         Args: {
           p_investigating?: boolean
@@ -4141,6 +4314,10 @@ export type Database = {
           p_owner_id?: string
           p_severity?: string
         }
+        Returns: undefined
+      }
+      void_finance_entry: {
+        Args: { p_id: string; p_reason: string }
         Returns: undefined
       }
       withdraw_quote: { Args: { p_quote_id: string }; Returns: undefined }

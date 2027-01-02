@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { Pager } from "@/components/admin/pager"
+import { paging } from "@/lib/admin/paging"
 import { cn } from "cn"
 import { AutoRefresh } from "@/components/admin/support-controls"
 import { Button } from "@/components/ui/button"
@@ -22,21 +24,24 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams
   const show: Show = sp.show && sp.show in SHOW ? (sp.show as Show) : "waiting"
   const owner = sp.owner === "me" || sp.owner === "none" ? sp.owner : ""
+  const pg = paging(sp.page)
 
   const supabase = await createClient()
   let query = supabase
     .from("support_conversations")
     .select(
       "id, topic, status, guest_name, guest_email, last_message_at, last_message_preview, last_sender, unread_staff, person:profiles!support_conversations_profile_id_fkey(full_name, role), owner:profiles!support_conversations_owner_id_fkey(full_name)",
+      { count: "exact" },
     )
     .order("last_message_at", { ascending: false })
-    .limit(200)
+    .order("id")
+    .range(pg.from, pg.to)
   if (show === "waiting") query = query.eq("status", "open").eq("last_sender", "visitor")
   if (show === "open") query = query.eq("status", "open")
   if (show === "closed") query = query.eq("status", "closed")
   if (owner === "me") query = query.eq("owner_id", access.session.profile.id)
   if (owner === "none") query = query.is("owner_id", null)
-  const { data: rows, error } = await query
+  const { data: rows, error, count: total } = await query
 
   return (
     <>
@@ -119,6 +124,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           })}
         </ul>
       )}
+      <Pager path="/admin/inbox" params={{ show, owner }} page={pg.page} size={pg.size} total={total ?? 0} noun="conversations" />
     </>
   )
 }

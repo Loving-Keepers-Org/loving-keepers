@@ -3,13 +3,15 @@ import { createClient } from "@/lib/supabase/server"
 import type { WaitlistFilters } from "./waitlist"
 
 /** Waitlist rows matching the filters, newest first, read as the signed-in staff member. */
-export async function loadWaitlist(f: WaitlistFilters, limit = 500) {
+/** One page of the waitlist (rows from..to), with the total count for the filters. */
+export async function loadWaitlist(f: WaitlistFilters, range = { from: 0, to: 24 }) {
   const supabase = await createClient()
   let query = supabase
     .from("caregiver_waitlist")
-    .select("id, full_name, phone, whatsapp, email, state, area, services, experience, availability, caregiver_certificate, bls_certificate, police_certificate, note, source, status, staff_note, created_at")
+    .select("id, full_name, phone, whatsapp, email, state, area, services, experience, availability, caregiver_certificate, bls_certificate, police_certificate, note, source, status, staff_note, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
-    .limit(limit)
+    .order("id")
+    .range(range.from, range.to)
   if (f.status !== "all") query = query.eq("status", f.status)
   if (f.state) query = query.eq("state", f.state)
   if (f.service) query = query.contains("services", [f.service])

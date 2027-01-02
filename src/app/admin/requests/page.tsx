@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
+import { Pager } from "@/components/admin/pager"
 import { Badge, Row, RowHead, RowList, StatusTabs, byDay, lagosTime } from "@/components/admin/list-ui"
+import { paging } from "@/lib/admin/paging"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { createClient } from "@/lib/supabase/server"
@@ -18,22 +20,24 @@ const FILTERS = [
 ] as const
 type Filter = (typeof FILTERS)[number]["key"]
 
-export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ status?: string; page?: string }> }) {
   const access = await requireArea("admin")
   if (!access.allowed) return null
-  const { status: raw } = await searchParams
+  const { status: raw, page } = await searchParams
+  const pg = paging(page)
   const status: Filter = FILTERS.some((f) => f.key === raw) ? (raw as Filter) : "requested"
   const open = status === "requested" || status === "shortlisted"
 
   const supabase = await createClient()
-  const [{ data: rows, error }, ...counts] = await Promise.all([
+  const [{ data: rows, error, count: total }, ...counts] = await Promise.all([
     supabase
       .from("booking_requests")
-      .select("id, status, start_at, hours, needs_review, reviewed_at, review_started_at, created_at, care_recipients(name, age_band), services(name), packages:package_code(name), service_areas:area_id(name), shortlists(id, sent_to_family_at)")
+      .select("id, status, start_at, hours, needs_review, reviewed_at, review_started_at, created_at, care_recipients(name, age_band), services(name), packages:package_code(name), service_areas:area_id(name), shortlists(id, sent_to_family_at)", { count: "exact" })
       .eq("status", status)
       // Open requests: the soonest start first. Closed ones: the newest first.
       .order("start_at", { ascending: open })
-      .limit(100),
+      .order("id")
+      .range(pg.from, pg.to),
     ...FILTERS.map((f) => supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", f.key)),
   ])
 
@@ -123,6 +127,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
               </RowList>
             </section>
           ))}
+          <Pager path="/admin/requests" params={{ status }} page={pg.page} size={pg.size} total={total ?? 0} noun="requests" />
         </div>
       )}
     </>

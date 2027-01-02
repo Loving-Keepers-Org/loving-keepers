@@ -1,9 +1,11 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { Pager } from "@/components/admin/pager"
+import { Badge, Row, RowHead, RowList } from "@/components/admin/list-ui"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Select } from "@/components/ui/select"
 import { ISSUE_SEVERITY_LABEL, ISSUE_STATUS_LABEL, ISSUE_TYPE_LABEL, STATES_FOR, parseIssueFilters } from "@/lib/admin/issues"
+import { paging } from "@/lib/admin/paging"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { formatNaira } from "@/lib/money"
@@ -11,12 +13,14 @@ import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Issues | Loving Keepers admin" }
 
-const SEVERITY_ORDER = { critical: 0, high: 1, medium: 2, low: 3 } as const
+const SEVERITY_TONE = { critical: "urgent", high: "warn", medium: "info", low: "quiet" } as const
 
 export default async function IssuesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const access = await requireArea("admin")
   if (!access.allowed) return null
-  const f = parseIssueFilters(await searchParams)
+  const sp = await searchParams
+  const f = parseIssueFilters(sp)
+  const pg = paging(sp.page)
   const me = access.session.profile.id
 
   const supabase = await createClient()
@@ -24,23 +28,19 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
     .from("issues")
     .select(
       "id, type, severity, status, description, disputed_kobo, created_at, booking_id, owner:profiles!issues_owner_id_fkey(full_name), raiser:profiles!issues_raised_by_fkey(full_name, role), bookings(care_recipients(name))",
+      { count: "exact" },
     )
     .in("status", STATES_FOR[f.state])
-    .order("created_at", { ascending: false })
-    .limit(200)
+  // Open issues: the most severe first (emergencies are always critical), then newest.
+  if (f.state === "open") query = query.order("severity", { ascending: false })
+  query = query.order("created_at", { ascending: false }).order("id").range(pg.from, pg.to)
   if (f.type) query = query.eq("type", f.type)
   if (f.severity) query = query.eq("severity", f.severity)
   if (f.owner === "me") query = query.eq("owner_id", me)
   if (f.owner === "none") query = query.is("owner_id", null)
-  const { data: rows, error } = await query
-  // Open issues: emergencies and the most severe first, then newest.
-  const sorted =
-    f.state === "open"
-      ? (rows ?? []).toSorted(
-          (a, b) =>
-            Number(b.type === "emergency") - Number(a.type === "emergency") || SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity],
-        )
-      : (rows ?? [])
+  const { data: rows, error, count: total } = await query
+  const sorted = rows ?? []
+  const params = { state: f.state, type: f.type, severity: f.severity, owner: f.owner }
 
   return (
     <>
@@ -101,31 +101,38 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
       ) : !sorted.length ? (
         <p className="mt-6 rounded-xl bg-card p-6 text-muted-foreground">No issues match.</p>
       ) : (
-        <ul className="mt-6 flex flex-col gap-3">
-          {sorted.map((i) => {
-            const urgent = i.type === "emergency" && (i.status === "open" || i.status === "investigating")
-            return (
-              <li key={i.id}>
-                <Link
-                  href={`/admin/issues/${i.id}`}
-                  className={`flex flex-col gap-1 rounded-xl bg-card p-5 hover:ring-foreground focus-visible:outline-3 focus-visible:outline-ring ${urgent ? "ring-2 ring-destructive" : "ring-1 ring-border"}`}
-                >
-                  <span className="text-lg font-bold">
+        <div className="mt-6">
+          <RowHead cols={COLS}>
+            <span>Issue</span>
+            <span>Severity</span>
+            <span>Status</span>
+            <span>Owner</span>
+            <span className="text-right">Raised</span>
+          </RowHead>
+          <RowList>
+            {sorted.map((i) => (
+              <Row key={i.id} href={`/admin/issues/${i.id}`} cols={COLS}>
+                <span className="min-w-0">
+                  <span className="block font-bold">
                     {ISSUE_TYPE_LABEL[i.type]}
                     {i.bookings?.care_recipients?.name ? ` for ${i.bookings.care_recipients.name}` : ""}
                     {i.disputed_kobo > 0 ? `, ${formatNaira(i.disputed_kobo)} disputed` : ""}
                   </span>
-                  <span className="line-clamp-2">{i.description}</span>
-                  <span className="text-base text-muted-foreground">
-                    {ISSUE_STATUS_LABEL[i.status]} · {ISSUE_SEVERITY_LABEL[i.severity]} severity · {lagosDateTime(i.created_at)} · raised by{" "}
-                    {i.raiser?.full_name ?? "someone"} · {i.owner?.full_name ? `owner ${i.owner.full_name}` : "no owner yet"}
-                  </span>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+                  <span className="line-clamp-1 block text-muted-foreground">{i.description}</span>
+                  <span className="block text-sm text-muted-foreground">Raised by {i.raiser?.full_name ?? "someone"}</span>
+                </span>
+                <span><Badge tone={i.type === "emergency" && (i.status === "open" || i.status === "investigating") ? "urgent" : SEVERITY_TONE[i.severity]}>{ISSUE_SEVERITY_LABEL[i.severity]}</Badge></span>
+                <span>{ISSUE_STATUS_LABEL[i.status]}</span>
+                <span className={i.owner?.full_name ? "" : "text-muted-foreground"}>{i.owner?.full_name ?? "No owner yet"}</span>
+                <span className="text-muted-foreground tabular-nums lg:text-right">{lagosDateTime(i.created_at)}</span>
+              </Row>
+            ))}
+          </RowList>
+          <Pager path="/admin/issues" params={params} page={pg.page} size={pg.size} total={total ?? 0} noun="issues" />
+        </div>
       )}
     </>
   )
 }
+
+const COLS = "lg:grid-cols-[minmax(0,2.4fr)_7rem_minmax(0,1fr)_minmax(0,1fr)_9rem]"

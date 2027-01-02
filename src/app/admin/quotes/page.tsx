@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { cn } from "cn"
+import { Pager, ListSearch } from "@/components/admin/pager"
+import { Badge, Row, RowHead, RowList, StatusTabs } from "@/components/admin/list-ui"
 import { AdminsOnly } from "@/components/admin/quote-admins-only"
 import { buttonVariants } from "@/components/ui/button"
+import { paging } from "@/lib/admin/paging"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDate } from "@/lib/dates"
 import { formatNaira } from "@/lib/money"
@@ -18,21 +20,28 @@ const FILTERS = [
 ] as const
 type Filter = (typeof FILTERS)[number]
 
-export default async function QuotesPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+export default async function QuotesPage({ searchParams }: { searchParams: Promise<{ show?: string; q?: string; page?: string }> }) {
   const access = await requireArea("admin")
   if (!access.allowed) return null
   if (access.session.profile.role !== "admin") return <AdminsOnly />
-  const { show } = await searchParams
-  const filter: Filter = FILTERS.find((f) => f.key === show) ?? FILTERS[0]
+  const sp = await searchParams
+  const filter: Filter = FILTERS.find((f) => f.key === sp.show) ?? FILTERS[0]
+  const q = (sp.q ?? "").trim().slice(0, 80)
+  const term = q.replace(/[,()*%\\]/g, " ").trim()
+  const pg = paging(sp.page)
   const today = lagosToday()
+  const params = { show: filter.key === "open" ? null : filter.key, q: q || null }
 
   const supabase = await createClient()
-  const { data: rows, error } = await supabase
-    .from("quotes")
-    .select("id, email, full_name, title, status, start_date, end_date, price_kobo, expires_on, created_at, services(name)")
-    .in("status", [...filter.statuses])
-    .order("created_at", { ascending: false })
-    .limit(200)
+  const search = <T extends { or: (f: string) => T }>(query: T): T => (term.length >= 2 ? query.or(`title.ilike.*${term}*,full_name.ilike.*${term}*,email.ilike.*${term}*`) : query)
+  const [{ data: rows, error, count: total }, ...counts] = await Promise.all([
+    search(supabase.from("quotes").select("id, email, full_name, title, status, start_date, end_date, price_kobo, expires_on, created_at, services(name)", { count: "exact" }))
+      .in("status", [...filter.statuses])
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(pg.from, pg.to),
+    ...FILTERS.map((f) => search(supabase.from("quotes").select("id", { count: "exact", head: true })).in("status", [...f.statuses])),
+  ])
 
   return (
     <>
@@ -46,55 +55,51 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
         For care the daily, weekly and monthly plans don&apos;t fit, such as overnight care or a hospital stay. The family gets an email, opens the
         quote signed in with that address, and accepts or declines it. Accepting makes a care request at your price, which you then match as usual.
       </p>
-      <nav aria-label="Quote status" className="mt-6">
-        <ul className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => (
-            <li key={f.key}>
-              <Link
-                href={`/admin/quotes?show=${f.key}`}
-                aria-current={f.key === filter.key ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-bold",
-                  f.key === filter.key ? "border-foreground bg-foreground text-background" : "border-input bg-surface hover:bg-mist",
-                )}
-              >
-                {f.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <StatusTabs label="Quote status" tabs={FILTERS.map((f, i) => ({ href: `/admin/quotes?${new URLSearchParams(Object.entries({ q: q || null, show: f.key === "open" ? null : f.key }).filter((e): e is [string, string] => !!e[1])).toString()}`, label: f.label, count: counts[i].count ?? 0, current: f.key === filter.key }))} />
+        <ListSearch path="/admin/quotes" params={params} value={q} label="Find a quote" placeholder="Title, name or email" />
+      </div>
 
       {error ? (
         <p role="alert" className="mt-6 font-bold text-destructive">
           The list could not be loaded. Refresh the page.
         </p>
       ) : !rows?.length ? (
-        <p className="mt-6 rounded-xl bg-card p-6 text-muted-foreground">No quotes here.</p>
+        <p className="mt-6 rounded-xl bg-card p-6 text-muted-foreground">{q ? "No quotes match." : "No quotes here."}</p>
       ) : (
-        <ul className="mt-6 flex flex-col gap-3">
-          {rows.map((q) => {
-            const shown = quoteShownStatus(q, today)
-            return (
-              <li key={q.id}>
-                <Link
-                  href={`/admin/quotes/${q.id}`}
-                  className="flex flex-col gap-1 rounded-xl bg-card p-5 ring-1 ring-border hover:ring-foreground focus-visible:outline-3 focus-visible:outline-ring"
-                >
-                  <span className="text-lg font-bold">{q.title}</span>
-                  <span className="text-muted-foreground">
-                    {q.full_name || q.email} · {q.services?.name} · {formatNaira(q.price_kobo)} · from {lagosDate(`${q.start_date}T12:00:00+01:00`)}
+        <div className="mt-6">
+          <RowHead cols={COLS}>
+            <span>Quote</span>
+            <span>Customer</span>
+            <span>Starts</span>
+            <span>Status</span>
+            <span className="text-right">Price</span>
+          </RowHead>
+          <RowList>
+            {rows.map((r) => {
+              const shown = quoteShownStatus(r, today)
+              return (
+                <Row key={r.id} href={`/admin/quotes/${r.id}`} cols={COLS}>
+                  <span className="min-w-0">
+                    <span className="block font-bold">{r.title}</span>
+                    <span className="block text-muted-foreground">{r.services?.name}</span>
                   </span>
-                  <span className={shown === "expired" ? "font-bold text-destructive" : shown === "draft" ? "font-bold" : undefined}>
-                    {QUOTE_STATUS_LABEL[shown]}
-                    {shown === "sent" && `, open until ${lagosDate(`${q.expires_on}T12:00:00+01:00`)}`}
+                  <span className="min-w-0 break-all">{r.full_name || r.email}</span>
+                  <span className="text-muted-foreground tabular-nums lg:text-foreground">{lagosDate(`${r.start_date}T12:00:00+01:00`)}</span>
+                  <span>
+                    <Badge tone={shown === "expired" ? "urgent" : shown === "accepted" ? "ok" : shown === "sent" ? "info" : shown === "draft" ? "warn" : "quiet"}>{QUOTE_STATUS_LABEL[shown]}</Badge>
+                    {shown === "sent" && <span className="mt-1 block text-sm text-muted-foreground">Open until {lagosDate(`${r.expires_on}T12:00:00+01:00`)}</span>}
                   </span>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+                  <span className="font-bold tabular-nums lg:text-right">{formatNaira(r.price_kobo)}</span>
+                </Row>
+              )
+            })}
+          </RowList>
+          <Pager path="/admin/quotes" params={params} page={pg.page} size={pg.size} total={total ?? 0} noun="quotes" />
+        </div>
       )}
     </>
   )
 }
+
+const COLS = "lg:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_8rem_minmax(0,1.2fr)_8rem]"

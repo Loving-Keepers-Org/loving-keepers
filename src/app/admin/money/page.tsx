@@ -7,7 +7,7 @@ import { lagosDateTime } from "@/lib/dates"
 import { formatNaira } from "@/lib/money"
 import { createClient } from "@/lib/supabase/server"
 
-export const metadata: Metadata = { title: "Money | Loving Keepers admin" }
+export const metadata: Metadata = { title: "Paystack checks | Loving Keepers admin" }
 
 const FLAG_TEXT: Record<string, string> = {
   missing_payment: "Paystack has a successful payment that we have not recorded",
@@ -31,7 +31,7 @@ export default async function MoneyPage() {
 
   return (
     <>
-      <h1 className="text-3xl">Money</h1>
+      <h1 className="text-3xl">Paystack checks</h1>
       <div className="mt-8 flex flex-col gap-8">
         <Panel title="Caregiver payouts">
           <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-2">

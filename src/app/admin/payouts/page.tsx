@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { cn } from "cn"
+import { Pager } from "@/components/admin/pager"
+import { Row, RowHead, RowList, StatusTabs } from "@/components/admin/list-ui"
 import { PayoutQueue, RetryPayout, type QueueRow } from "@/components/admin/money-controls"
+import { paging } from "@/lib/admin/paging"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import { formatNaira } from "@/lib/money"
@@ -19,23 +21,23 @@ const TABS = [
 ] as const
 type Tab = (typeof TABS)[number]["key"]
 
-export default async function PayoutsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+export default async function PayoutsPage({ searchParams }: { searchParams: Promise<{ tab?: string; page?: string }> }) {
   const access = await requireArea("admin")
   if (!access.allowed) return null
-  const { tab: raw } = await searchParams
+  const { tab: raw, page } = await searchParams
+  const pg = paging(page)
   const tab: Tab = TABS.some((t) => t.key === raw) ? (raw as Tab) : "due"
   const supabase = await createClient()
   // Bring completions and due dates up to the minute before showing the queue.
   await supabase.rpc("refresh_payout_queue")
 
-  const [{ data: rows, error }, { data: mode }] = await Promise.all([
-    supabase
-      .from("payouts")
-      .select(
-        "id, booking_id, status, amount_kobo, held_kobo, released_kobo, eligible_at, released_at, hold_reason, bookings(start_at, status, care_recipients(name), booking_requests(services(name))), caregivers(profiles!caregivers_profile_id_fkey(full_name))",
-      )
-      .order("eligible_at", { ascending: true, nullsFirst: false })
-      .limit(500),
+  const COLUMNS =
+    "id, booking_id, status, amount_kobo, held_kobo, released_kobo, eligible_at, released_at, hold_reason, bookings(start_at, status, care_recipients(name), booking_requests(services(name))), caregivers(profiles!caregivers_profile_id_fkey(full_name))"
+  // Open payouts are the working set, loaded whole so the tabs and the queue agree. Paid ones are
+  // history, loaded a page at a time.
+  const [{ data: rows, error }, paid, { data: mode }] = await Promise.all([
+    supabase.from("payouts").select(COLUMNS).neq("status", "released").order("eligible_at", { ascending: true, nullsFirst: false }).limit(2000),
+    supabase.from("payouts").select(COLUMNS, { count: "exact" }).eq("status", "released").order("released_at", { ascending: false, nullsFirst: false }).order("id").range(pg.from, pg.to),
     supabase.from("settings").select("value").eq("key", "payment_mode").maybeSingle(),
   ])
   const now = Date.now()
@@ -50,7 +52,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
     on_hold: all.filter((p) => p.status === "on_hold"),
     pending: all.filter((p) => p.status === "pending" || (p.status === "eligible" && !isDue(p) && releasable(p) > 0)),
     failed: all.filter((p) => p.status === "failed"),
-    released: all.filter((p) => p.status === "released").reverse().slice(0, 100),
+    released: paid.data ?? [],
   }
   // Paying from the Loving Keepers balance, payouts go out by themselves; split mode is marked by hand.
   const automatic = mode?.value === "hold_and_release"
@@ -76,25 +78,9 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
           Payouts are sent automatically from the Loving Keepers Paystack balance once they are due. A failed transfer shows under Failed.
         </p>
       )}
-      <nav aria-label="Payout status" className="mt-6">
-        <ul className="flex flex-wrap gap-2">
-          {TABS.map((t) => (
-            <li key={t.key}>
-              <Link
-                href={`/admin/payouts?tab=${t.key}`}
-                aria-current={t.key === tab ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-bold",
-                  t.key === tab ? "border-foreground bg-foreground text-background" : "border-input bg-surface hover:bg-mist",
-                )}
-              >
-                {t.label}
-                <span className="font-normal">({groups[t.key].length})</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className="mt-6">
+        <StatusTabs label="Payout status" tabs={TABS.map((t) => ({ href: `/admin/payouts?tab=${t.key}`, label: t.label, count: t.key === "released" ? (paid.count ?? 0) : groups[t.key].length, current: t.key === tab, alert: t.key === "failed" }))} />
+      </div>
 
       <div className="mt-6">
         {error ? (
@@ -124,33 +110,37 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
             ))}
           </ul>
         ) : (
-          <ul className="flex flex-col gap-2">
-            {shown.map((p) => (
-              <li key={p.id}>
-                <Link
-                  href={`/admin/bookings/${p.booking_id}`}
-                  className="flex flex-col gap-1 rounded-lg bg-card p-4 ring-1 ring-border hover:ring-foreground focus-visible:outline-3 focus-visible:outline-ring"
-                >
-                  <span className="flex flex-wrap justify-between gap-x-4 font-bold">
-                    <span>{p.caregivers?.profiles?.full_name ?? "Caregiver"}</span>
-                    <span className="tabular-nums">{formatNaira(tab === "released" ? p.released_kobo : p.amount_kobo)}</span>
-                  </span>
-                  <span className="text-base text-muted-foreground">
-                    {describe(p)}.{" "}
+          <>
+            <RowHead cols={COLS}>
+              <span>Caregiver</span>
+              <span>Booking</span>
+              <span>{tab === "released" ? "Paid" : tab === "on_hold" ? "Held" : "Due"}</span>
+              <span className="text-right">Amount</span>
+            </RowHead>
+            <RowList>
+              {shown.map((p) => (
+                <Row key={p.id} href={`/admin/bookings/${p.booking_id}`} cols={COLS}>
+                  <span className="min-w-0 font-bold">{p.caregivers?.profiles?.full_name ?? "Caregiver"}</span>
+                  <span className="min-w-0 text-muted-foreground">{describe(p)}</span>
+                  <span className="text-muted-foreground">
                     {tab === "on_hold"
                       ? `${formatNaira(p.held_kobo)} held for an open issue${p.released_kobo ? `, ${formatNaira(p.released_kobo)} already paid` : ""}`
                       : tab === "released"
-                        ? `Paid ${p.released_at ? lagosDateTime(p.released_at) : ""}`
+                        ? p.released_at ? lagosDateTime(p.released_at) : "Paid"
                         : p.eligible_at
-                          ? `Due ${lagosDateTime(p.eligible_at)}`
-                          : "Due 24 hours after the last check-out"}
+                          ? lagosDateTime(p.eligible_at)
+                          : "24 hours after the last check-out"}
                   </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  <span className="font-bold tabular-nums lg:text-right">{formatNaira(tab === "released" ? p.released_kobo : p.amount_kobo)}</span>
+                </Row>
+              ))}
+            </RowList>
+            {tab === "released" && <Pager path="/admin/payouts" params={{ tab }} page={pg.page} size={pg.size} total={paid.count ?? 0} noun="payouts" />}
+          </>
         )}
       </div>
     </>
   )
 }
+
+const COLS = "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)_minmax(0,1.4fr)_8rem]"

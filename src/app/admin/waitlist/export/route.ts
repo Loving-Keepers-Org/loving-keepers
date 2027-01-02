@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   const access = await requireArea("admin")
   if (!access.allowed) return new Response("Staff only", { status: 403 })
   const f = parseWaitlistFilters(Object.fromEntries(new URL(request.url).searchParams))
-  const { data, error } = await loadWaitlist(f, 5000)
+  const { data, error } = await loadWaitlist(f, { from: 0, to: 9999 })
   if (error) return new Response("The waitlist could not be loaded.", { status: 500 })
 
   const head = ["Joined", "Name", "Phone", "WhatsApp", "Email", "State", "Town or area", "Services", "Experience", "Availability", ...CERTIFICATES.map((c) => c.label), "Note", "Source", "Status", "Staff note"]

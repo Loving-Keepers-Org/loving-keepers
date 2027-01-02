@@ -75,7 +75,7 @@ export const LINKS: Record<string, (p: Payload, area: Area) => Link> = {
   support_message_staff: (p) => ({ href: or("/admin/inbox", "conversation_id", p, "/admin/inbox"), action: "Reply", kind: "message" }),
   visit_log_flagged_staff: () => ({ href: "/admin/bookings", action: "Bookings", kind: "visit" }),
   payout_failed_staff: () => ({ href: "/admin/payouts", action: "Payouts", kind: "payment" }),
-  payment_flag_staff: () => ({ href: "/admin/money", action: "Money", kind: "payment" }),
+  payment_flag_staff: () => ({ href: "/admin/money", action: "Check", kind: "payment" }),
   placement_paid_staff: () => ({ href: "/admin/placements", action: "Placements", kind: "payment" }),
   quote_declined_staff: (p) => ({ href: or("/admin/quotes", "quote_id", p, "/admin/quotes"), action: "Open quote", kind: "booking" }),
   area_opened_staff: () => ({ href: "/admin/areas", action: "Areas", kind: "account" }),

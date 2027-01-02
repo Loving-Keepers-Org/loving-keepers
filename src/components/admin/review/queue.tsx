@@ -1,4 +1,7 @@
+"use client"
+
 import Link from "next/link"
+import { useState } from "react"
 import { cn } from "cn"
 import { STAGE_LABEL } from "@/lib/admin/pipeline"
 import { QUEUE_FILTERS, type QueueFilter, type QueueRow } from "@/lib/admin/review"
@@ -19,7 +22,10 @@ function Ring({ done, total }: { done: number; total: number }) {
 }
 
 /** The list of applicants on the left of the review screen. */
-export function ReviewQueue({ filter, rows, counts, currentId }: { filter: QueueFilter; rows: QueueRow[]; counts: Record<QueueFilter, number>; currentId?: string }) {
+export function ReviewQueue({ filter, rows: all, counts, currentId }: { filter: QueueFilter; rows: QueueRow[]; counts: Record<QueueFilter, number>; currentId?: string }) {
+  const [find, setFind] = useState("")
+  const term = find.trim().toLowerCase()
+  const rows = term ? all.filter((r) => `${r.name} ${r.area ?? ""}`.toLowerCase().includes(term)) : all
   return (
     <div className="flex min-h-0 flex-col">
       <nav aria-label="Lists" className="border-b border-line p-3">
@@ -37,9 +43,16 @@ export function ReviewQueue({ filter, rows, counts, currentId }: { filter: Queue
           ))}
         </ul>
         <p className="mt-2 px-1 text-sm text-muted-foreground">{filter === "waiting" ? "Oldest first" : filter === "draft" ? "Started an application but haven't sent it" : "Most recent first"}</p>
+        {all.length > 6 && (
+          <div className="mt-2">
+            <label htmlFor="queue-find" className="sr-only">Find by name or area</label>
+            <input id="queue-find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find by name or area" className="min-h-10 w-full rounded-full border border-line bg-card px-4 text-base focus-visible:outline-3 focus-visible:outline-ring" />
+          </div>
+        )}
+        {all.length < counts[filter] && <p className="mt-2 px-1 text-sm text-muted-foreground">Showing the first {all.length} of {counts[filter]}.</p>}
       </nav>
       {!rows.length ? (
-        <p className="p-5 text-muted-foreground">Nobody here right now.</p>
+        <p className="p-5 text-muted-foreground">{term ? "Nobody matches." : "Nobody here right now."}</p>
       ) : (
         <ul className="min-h-0 flex-1 overflow-y-auto">
           {rows.map((r) => {

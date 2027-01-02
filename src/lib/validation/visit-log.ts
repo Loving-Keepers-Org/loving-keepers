@@ -48,13 +48,22 @@ export function tasksForService(serviceCode: string | null | undefined) {
   return list.length ? list : [...VISIT_TASKS]
 }
 
-export const INTAKE = [
-  ["good", "Good: ate or drank well"],
-  ["fair", "Fair: about half"],
-  ["poor", "Poor: very little"],
-  ["none", "Nothing at all"],
+export const EATING = [
+  ["good", "Ate well"],
+  ["fair", "Ate about half"],
+  ["poor", "Ate very little"],
+  ["none", "Ate nothing"],
   ["not_applicable", "Not part of this visit"],
 ] as const satisfies Choice<string>
+export const DRINKING = [
+  ["good", "Drank well"],
+  ["fair", "Drank about half"],
+  ["poor", "Drank very little"],
+  ["none", "Drank nothing"],
+  ["not_applicable", "Not part of this visit"],
+] as const satisfies Choice<string>
+/** The stored codes are the same for eating and drinking; only the wording differs. */
+export const INTAKE = EATING
 export type Intake = (typeof INTAKE)[number][0]
 
 export const MOOD = [
@@ -76,7 +85,8 @@ export type Medicine = (typeof MEDICINE)[number][0]
 
 const codes = <T extends string>(list: Choice<T>) => list.map(([c]) => c) as [T, ...T[]]
 const labels = <T extends string>(list: Choice<T>) => Object.fromEntries(list) as Record<T, string>
-export const INTAKE_LABEL = labels(INTAKE)
+export const EATING_LABEL = labels(EATING)
+export const DRINKING_LABEL = labels(DRINKING)
 export const MOOD_LABEL = labels(MOOD)
 export const MEDICINE_LABEL = labels(MEDICINE)
 

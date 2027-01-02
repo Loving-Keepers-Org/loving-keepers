@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
+import { Pager } from "@/components/admin/pager"
+import { paging } from "@/lib/admin/paging"
 import { FileText, Plus } from "lucide-react"
 import { cn } from "cn"
 import { Button } from "@/components/ui/button"
@@ -20,11 +22,12 @@ const FILTERS = [
 ] as const
 type Filter = (typeof FILTERS)[number]["key"]
 
-export default async function AdminBlogPage({ searchParams }: { searchParams: Promise<{ show?: string; q?: string }> }) {
+export default async function AdminBlogPage({ searchParams }: { searchParams: Promise<{ show?: string; q?: string; page?: string }> }) {
   const access = await requireArea("admin")
   if (!access.allowed) return null
   if (access.session.profile.role !== "admin") return <p className="rounded-xl bg-card p-6 text-muted-foreground">Only admins can write and publish blog posts.</p>
-  const { show, q } = await searchParams
+  const { show, q, page } = await searchParams
+  const pg = paging(page, 20)
   const filter: Filter = FILTERS.some((f) => f.key === show) ? (show as Filter) : "all"
   const search = (q ?? "").trim().slice(0, 80)
 
@@ -43,6 +46,7 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Pr
   const rows = all
     .filter((p) => filter === "all" || kind(p) === filter)
     .filter((p) => !search || `${p.title} ${p.tags.join(" ")}`.toLowerCase().includes(search.toLowerCase()))
+  const pageRows = rows.slice(pg.from, pg.to + 1)
 
   return (
     <>
@@ -89,7 +93,7 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Pr
         </div>
       ) : (
         <ul className="mt-6 flex flex-col gap-3">
-          {rows.map((p) => {
+          {pageRows.map((p) => {
             const k = kind(p)
             const cover = blogImageUrl(p.cover_path)
             return (
@@ -118,6 +122,7 @@ export default async function AdminBlogPage({ searchParams }: { searchParams: Pr
           })}
         </ul>
       )}
+      <Pager path="/admin/blog" params={{ show: filter === "all" ? null : filter, q: search || null }} page={pg.page} size={pg.size} total={rows.length} noun="posts" />
     </>
   )
 }

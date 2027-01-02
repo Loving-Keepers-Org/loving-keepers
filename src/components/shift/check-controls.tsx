@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FormMessage } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 import { checkIn, checkOut } from "@/app/caregiver/shift-actions"
-import { INTAKE, MEDICINE, MOOD, SUMMARY_MIN, tasksForService, type Intake, type Medicine, type Mood, type VisitTask } from "@/lib/validation/visit-log"
+import { DRINKING, EATING, MEDICINE, MOOD, SUMMARY_MIN, tasksForService, type Intake, type Medicine, type Mood, type VisitTask } from "@/lib/validation/visit-log"
 import { CheckGroup, RadioGroup, YesNo } from "./choice"
 import { IncidentForm } from "./incident-form"
 import { getPosition } from "./location"
@@ -87,8 +87,8 @@ export function CheckOutForm({
       {error && <FormMessage tone="error">{error}</FormMessage>}
 
       <CheckGroup name={id("tasks")} legend="What did you do during the visit?" hint="Tick everything you did." options={taskOptions} value={tasks} onChange={setTasks} error={errors.tasks} />
-      <RadioGroup name={id("ate")} legend={`How much did ${name} eat?`} options={INTAKE} value={ate} onChange={setAte} error={errors.ate} columns />
-      <RadioGroup name={id("drank")} legend={`How much did ${name} drink?`} options={INTAKE} value={drank} onChange={setDrank} error={errors.drank} columns />
+      <RadioGroup name={id("ate")} legend={`How much did ${name} eat?`} options={EATING} value={ate} onChange={setAte} error={errors.ate} columns />
+      <RadioGroup name={id("drank")} legend={`How much did ${name} drink?`} options={DRINKING} value={drank} onChange={setDrank} error={errors.drank} columns />
       <RadioGroup name={id("mood")} legend={`How did ${name} seem?`} options={MOOD} value={mood} onChange={setMood} error={errors.mood} columns />
       <RadioGroup
         name={id("medicine")}

@@ -34,7 +34,7 @@ export const queueCounts = cache(async (): Promise<Record<QueueFilter, number>> 
 /** The people in one list, oldest application first for the waiting list, newest first otherwise. */
 export const loadQueue = cache(async (filter: QueueFilter): Promise<QueueRow[]> => {
   const db = await createClient()
-  let q = db.from("caregivers").select("id, status, application_submitted_at, created_at, updated_at, profiles(full_name), service_areas(name)").limit(200)
+  let q = db.from("caregivers").select("id, status, application_submitted_at, created_at, updated_at, profiles(full_name), service_areas(name)").limit(filter === "waiting" ? 200 : 1000)
   if (filter === "draft") q = q.is("application_submitted_at", null).order("created_at", { ascending: false })
   else {
     q = q.not("application_submitted_at", "is", null)

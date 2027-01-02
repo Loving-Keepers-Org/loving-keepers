@@ -2,11 +2,13 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Pager } from "@/components/admin/pager"
 import { Badge, Row, RowHead, RowList, StatusTabs, byDay, dayLabel, lagosTime } from "@/components/admin/list-ui"
 import { Label } from "@/components/ui/label"
 import { DateFilter } from "@/components/ui/pickers"
 import { Select } from "@/components/ui/select"
 import { lagosDayStart } from "@/lib/admin/audit"
+import { paging } from "@/lib/admin/paging"
 import { requireArea } from "@/lib/auth/session"
 import { lagosDateTime } from "@/lib/dates"
 import type { BookingStatus } from "@/lib/family/booking"
@@ -28,7 +30,7 @@ const FILTERS: { key: BookingStatus; label: string }[] = [
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-type Q = { status?: string; from?: string; to?: string; area?: string; service?: string }
+type Q = { status?: string; from?: string; to?: string; area?: string; service?: string; page?: string }
 
 export default async function BookingsPage({ searchParams }: { searchParams: Promise<Q> }) {
   const access = await requireArea("admin")
@@ -39,6 +41,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   const to = q.to && DATE.test(q.to) ? q.to : null
   const area = q.area && UUID.test(q.area) ? q.area : null
   const service = q.service && /^[a-z_]{2,40}$/.test(q.service) ? q.service : null
+  const pg = paging(q.page)
   const upcoming = status === "awaiting_payment" || status === "confirmed" || status === "in_progress"
 
   const keep = new URLSearchParams(Object.entries({ from, to, area, service }).filter((e): e is [string, string] => !!e[1]))
@@ -64,17 +67,19 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     .in("status", ["awaiting_payment", "confirmed"])
     .order("start_at")
     .limit(50)
-  const [{ data: rows, error }, { data: areas }, { data: services }, ...counts] = await Promise.all([
+  const [{ data: rows, error, count: total }, { data: areas }, { data: services }, ...counts] = await Promise.all([
     filtered(
       supabase
         .from("bookings")
         .select(
           "id, start_at, end_at, service_kobo, care_recipients(name), booking_requests!inner(area_id, service_code, services(name), service_areas(name)), caregivers(profiles!caregivers_profile_id_fkey(full_name))",
+          { count: "exact" },
         )
         .eq("status", status),
     )
       .order("start_at", { ascending: upcoming })
-      .limit(100),
+      .order("id")
+      .range(pg.from, pg.to),
     supabase.from("service_areas").select("id, name, city").order("city").order("name"),
     supabase.from("services").select("code, name").order("sort_order"),
     ...FILTERS.map((f) =>
@@ -193,11 +198,12 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         <p role="alert" className="mt-6 font-bold text-destructive">
           The list could not be loaded. Refresh the page.
         </p>
+      ) : !rows?.length && pg.page > 1 ? (
+        <p className="mt-6 rounded-xl bg-card p-6 text-muted-foreground">This page is past the end of the list. <Link href={`/admin/bookings?status=${status}`} className="underline underline-offset-4">Back to the first page</Link></p>
       ) : !rows?.length ? (
         <p className="mt-6 rounded-xl bg-card p-6 text-muted-foreground">{anyFilter ? "No bookings match these filters." : "Nothing here right now."}</p>
       ) : (
         <div className="mt-6 flex flex-col gap-6">
-          {rows.length === 100 && <p className="text-muted-foreground">Showing the first 100. Narrow the dates to see the rest.</p>}
           {groups.map((g) => (
             <section key={g.label} aria-label={g.label}>
               <h2 className="mb-2 text-lg">
@@ -229,6 +235,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
               </RowList>
             </section>
           ))}
+          <Pager path="/admin/bookings" params={{ status, from, to, area, service }} page={pg.page} size={pg.size} total={total ?? 0} noun="bookings" />
         </div>
       )}
     </>

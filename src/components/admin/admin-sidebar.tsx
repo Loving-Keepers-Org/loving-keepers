@@ -12,6 +12,7 @@ import {
   HandHeart,
   History,
   Inbox,
+  Landmark,
   LayoutDashboard,
   ListOrdered,
   MapPin,
@@ -53,8 +54,9 @@ const GROUPS: { title: string; links: NavLink[] }[] = [
   {
     title: "Money",
     links: [
+      { href: "/admin/finance", label: "Finance", icon: Landmark },
       { href: "/admin/payouts", label: "Payouts", icon: Banknote },
-      { href: "/admin/money", label: "Money", icon: Wallet },
+      { href: "/admin/money", label: "Paystack checks", icon: Wallet },
     ],
   },
   {

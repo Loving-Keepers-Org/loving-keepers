@@ -2,7 +2,8 @@ import { lagosDateTime } from "@/lib/dates"
 import {
   INCIDENT_CATEGORY_LABEL,
   INCIDENT_TOLD_LABEL,
-  INTAKE_LABEL,
+  DRINKING_LABEL,
+  EATING_LABEL,
   MEDICINE_LABEL,
   MOOD_LABEL,
   VISIT_TASK_LABEL,
@@ -66,8 +67,8 @@ export function VisitLogView({ log, recipientFirstName, showFlags = false }: { l
       )}
       <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
         <Row term="Did">{log.tasks.map((t) => label(VISIT_TASK_LABEL, t as VisitTask)).join(", ")}</Row>
-        <Row term="Ate">{label(INTAKE_LABEL, log.ate as Intake)}</Row>
-        <Row term="Drank">{label(INTAKE_LABEL, log.drank as Intake)}</Row>
+        <Row term="Ate">{label(EATING_LABEL, log.ate as Intake)}</Row>
+        <Row term="Drank">{label(DRINKING_LABEL, log.drank as Intake)}</Row>
         <Row term={`How ${recipientFirstName} seemed`}>{label(MOOD_LABEL, log.mood as Mood)}</Row>
         <Row term="Medicines">{label(MEDICINE_LABEL, log.medicine as Medicine)}</Row>
         <Row term="Different from usual">{log.changed ? log.change_details : "Nothing"}</Row>
